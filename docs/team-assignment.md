@@ -15,3 +15,4 @@ Nhóm gồm ba sinh viên. Phân công dưới đây xác định người chị
 - SV1 sở hữu trải nghiệm học và dữ liệu tiến độ cá nhân; SV2 sở hữu nội dung/đánh giá và dữ liệu bài nộp/chấm. Các thuộc tính tiến độ/flashcard chưa có trong tám collection ban đầu phải được cả nhóm thống nhất trước khi triển khai.
 - Design System gồm biến CSS, màu sắc, kiểu chữ, khoảng cách, nút, biểu mẫu, thẻ, bảng và thông báo trạng thái. SV3 đề xuất quy ước ban đầu; cả nhóm cùng áp dụng và rà soát.
 - Tích hợp diễn ra qua Pull Request từ `feature/...` vào `dev`. Người phụ trách tính năng kiểm tra phần việc của mình; SV3 hỗ trợ xử lý xung đột và kiểm tra tính nhất quán toàn hệ thống. `main` chỉ nhận phiên bản ổn định đã thống nhất.
+-Trang thai moc 1: Da hoan thanh kiem ke va dac ta.
