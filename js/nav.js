@@ -9,14 +9,6 @@ window.CL_NAV = (function () {
 
   const CLOSE_ICON = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 
-  const IN_PAGES = /\/pages\//.test(location.pathname.replace(/\\/g, "/"));
-  function resolveHref(href) {
-    if (!href || /^(https?:|#|mailto:|tel:)/i.test(href)) return href;
-    const isRootFile = /^index\.html(\?|#|$)/.test(href);
-    if (IN_PAGES) return isRootFile ? "../" + href : href;
-    return isRootFile ? href : "pages/" + href;
-  }
-
   const LINKS = {
     guest: [
       { label: "Trang chủ", href: "index.html" },
@@ -88,14 +80,14 @@ window.CL_NAV = (function () {
     const file = link.href.split("?")[0];
     const active = file === currentFile();
     return '<a class="nav-link' + (extraClass ? " " + extraClass : "") + (active ? " is-active" : "") +
-      '" href="' + resolveHref(link.href) + '"' + (active ? ' aria-current="page"' : "") + ">" +
+      '" href="' + link.href + '"' + (active ? ' aria-current="page"' : "") + ">" +
       escapeText(link.label) + "</a>";
   }
 
   function bellMarkup(role) {
     const count = unreadNotifications(role);
     const label = count > 0 ? "Thông báo, " + count + " chưa đọc" : "Thông báo";
-    return '<a class="icon-btn bell" href="' + resolveHref("notifications.html") + '" aria-label="' + label + '">' +
+    return '<a class="icon-btn bell" href="notifications.html" aria-label="' + label + '">' +
       BELL_ICON + (count > 0 ? '<span class="bell-dot" aria-hidden="true"></span>' : "") + "</a>";
   }
 
@@ -108,8 +100,8 @@ window.CL_NAV = (function () {
       '<span class="account-chevron">' + CHEVRON_ICON + "</span>" +
       "</button>" +
       '<div class="account-menu" id="account-menu" role="menu" hidden>' +
-      '<a href="' + resolveHref("profile.html") + '" role="menuitem">Hồ sơ</a>' +
-      '<a href="' + resolveHref("settings.html") + '" role="menuitem">Cài đặt</a>' +
+      '<a href="profile.html" role="menuitem">Hồ sơ</a>' +
+      '<a href="settings.html" role="menuitem">Cài đặt</a>' +
       '<div class="menu-sep" role="separator"></div>' +
       '<button type="button" role="menuitem" class="menu-danger" data-logout>Đăng xuất</button>' +
       "</div></div>";
@@ -122,7 +114,9 @@ window.CL_NAV = (function () {
     });
     content += "</nav>";
     if (!user) {
-      content += '<div class="drawer-divider"></div><a class="btn btn-primary btn-block" href="' + resolveHref("login.html") + '">Đăng nhập</a>';
+      content += '<div class="drawer-divider"></div><div class="drawer-guest-actions">' +
+        '<a class="btn btn-outline btn-block" href="login.html">Đăng nhập</a>' +
+        '<a class="btn btn-primary btn-block" href="register.html">Đăng ký</a></div>';
       return content;
     }
     content += '<div class="drawer-divider"></div><div class="drawer-account">' +
@@ -130,9 +124,9 @@ window.CL_NAV = (function () {
       '<span class="account-meta"><span class="account-name">' + escapeText(user.name) + "</span>" +
       '<span class="account-role">' + escapeText(CL_AUTH.roleLabel(user.role)) + "</span></span></div>" +
       '<div class="drawer-actions">' +
-      '<a href="' + resolveHref("profile.html") + '">Hồ sơ</a>' +
-      '<a href="' + resolveHref("settings.html") + '">Cài đặt</a>' +
-      (role === "teacher" || role === "admin" ? '<a href="' + resolveHref("notifications.html") + '">Thông báo</a>' : "") +
+      '<a href="profile.html">Hồ sơ</a>' +
+      '<a href="settings.html">Cài đặt</a>' +
+      (role === "teacher" || role === "admin" ? '<a href="notifications.html">Thông báo</a>' : "") +
       '<button type="button" class="menu-danger" data-logout>Đăng xuất</button>' +
       "</div></div>";
     return content;
@@ -140,7 +134,9 @@ window.CL_NAV = (function () {
 
   function rightSideMarkup(user, role) {
     if (!user) {
-      return '<a class="btn btn-primary btn-sm" href="' + resolveHref("login.html") + '">Đăng nhập</a>';
+      return '<div class="nav-guest-actions">' +
+        '<a class="btn btn-outline btn-sm" href="login.html">Đăng nhập</a>' +
+        '<a class="btn btn-primary btn-sm" href="register.html">Đăng ký</a></div>';
     }
     let content = "";
     if (role === "teacher" || role === "admin") {
@@ -217,7 +213,7 @@ window.CL_NAV = (function () {
     header.querySelectorAll("[data-logout]").forEach(function (button) {
       button.addEventListener("click", function () {
         CL_AUTH.logout();
-        location.href = resolveHref("login.html");
+        location.href = CLStore.syncUrl("index.html");
       });
     });
   }
@@ -227,9 +223,9 @@ window.CL_NAV = (function () {
       '<div class="footer-brand"><strong>Hiểu bản chất. Từng bước một.</strong>' +
       "<p>Không gian tự học Toán cao cấp bằng tiếng Việt.</p></div>" +
       '<div class="footer-col"><h3>Khám phá</h3>' +
-      '<a href="' + resolveHref("index.html#chu-de") + '">Chuyên đề</a>' +
-      '<a href="' + resolveHref("gallery.html") + '">Tài liệu tự học</a>' +
-      '<a href="' + resolveHref("index.html#phuong-phap") + '">Phương pháp học</a>' +
+      '<a href="index.html#chu-de">Chuyên đề</a>' +
+      '<a href="gallery.html">Tài liệu tự học</a>' +
+      '<a href="index.html#phuong-phap">Phương pháp học</a>' +
       "</div></div>";
   }
 
@@ -248,7 +244,7 @@ window.CL_NAV = (function () {
     const user = CL_AUTH.currentUser();
     const role = user ? user.role : "guest";
     let inner = '<div class="navbar-inner container">' +
-      '<a class="brand" href="' + resolveHref("index.html") + '" aria-label="CalculusLab, về trang chủ">' +
+      '<a class="brand" href="index.html" aria-label="CalculusLab, về trang chủ">' +
       '<span class="brand-mark">' + LOGO_ICON + "</span>" +
       '<span class="brand-name">CalculusLab</span></a>' +
       '<nav class="nav-links" aria-label="Điều hướng chính">';

@@ -31,9 +31,16 @@ window.CLAPI = (function () {
     });
   }
 
+  function publicAccount(account) {
+    const safe = Object.assign({}, account);
+    delete safe.password;
+    return safe;
+  }
+
   function collection(name) {
     return run(function () {
-      return CLStore.getCollection(name, CL_DATA[name] || []);
+      const items = CLStore.getCollection(name, CL_DATA[name] || []);
+      return name === "accounts" ? items.map(publicAccount) : items;
     });
   }
 
@@ -46,7 +53,7 @@ window.CLAPI = (function () {
 
   function fetchAccounts() {
     return run(function () {
-      return CL_AUTH.getAccounts();
+      return CL_AUTH.getAccounts().map(publicAccount);
     });
   }
 

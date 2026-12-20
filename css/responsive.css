@@ -2529,14 +2529,3 @@
     margin-top: 2px;
   }
 }
-
-html, body { overflow-x: clip; }
-.table-wrap, .admin-table-wrap, .weak-table-wrap, .bank-table-wrap, .assignment-table-wrap {
-  max-width: 100%;
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-@media (max-width: 375px) {
-  .container { width: calc(100% - 24px); }
-  .btn, .page-title { overflow-wrap: anywhere; }
-}

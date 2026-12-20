@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/register.css">
+</head>
+<body class="auth-body register-body">
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+
+  <header class="auth-topbar">
+    <div class="auth-topbar-inner">
+      <a class="brand auth-brand" href="index.html" aria-label="CalculusLab, về trang chủ">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M15.6 4.2c-1.9-1.1-3.7-.4-4 1.6l-2 11.4c-.3 2-2.1 2.7-4 1.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-name">CalculusLab</span>
+      </a>
+      <a class="auth-home-link" href="index.html"><span aria-hidden="true">←</span> Trang chủ</a>
+      <p class="auth-switch">Đã có tài khoản? <a href="login.html">Đăng nhập</a></p>
+    </div>
+  </header>
+
+  <main class="auth-split" id="main">
+    <section class="auth-visual" aria-labelledby="hero-title">
+      <span class="math-watermark auth-wm-1" aria-hidden="true">∫</span>
+      <span class="math-watermark auth-wm-2" aria-hidden="true">∇</span>
+      <span class="math-watermark auth-wm-3" aria-hidden="true">lim</span>
+      <span class="math-watermark auth-wm-4" aria-hidden="true">∑</span>
+      <span class="math-watermark auth-wm-5" aria-hidden="true">∂</span>
+      <div class="auth-visual-inner">
+        <p class="auth-visual-badge">Interactive Math Atelier</p>
+        <h1 id="hero-title">Bắt đầu hành trình,<br><span class="grad-text-light">theo cách của bạn.</span></h1>
+        <p class="auth-visual-lead">Tạo tài khoản để lưu tiến độ, hỏi ngay phần chưa hiểu và luyện tập cùng CalculusLab.</p>
+
+        <svg class="auth-curve" viewBox="0 0 440 190" role="img" aria-label="Đường cong hàm số với đường tiếp tuyến tại một điểm">
+          <defs>
+            <linearGradient id="curveStrokeReg" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#5EEAD4"/>
+              <stop offset="1" stop-color="#A5B4FC"/>
+            </linearGradient>
+          </defs>
+          <g stroke="rgba(224, 231, 255, 0.16)" stroke-width="1">
+            <path d="M20 30h400M20 70h400M20 110h400M20 150h400"/>
+            <path d="M80 14v162M180 14v162M280 14v162M380 14v162"/>
+          </g>
+          <path d="M24 160h396M24 160V18" stroke="rgba(224, 231, 255, 0.4)" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M30 152C110 148 150 132 200 96S300 30 410 22" fill="none" stroke="url(#curveStrokeReg)" stroke-width="3" stroke-linecap="round"/>
+          <path d="M132 150L318 66" stroke="#FBBF24" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="7 6"/>
+          <circle cx="222" cy="86" r="7" fill="#0B1020" stroke="#FBBF24" stroke-width="3"/>
+          <text x="236" y="80" fill="#FDE68A" font-size="15" font-style="italic" font-family="'STIX Two Text', Georgia, serif">f'(x₀)</text>
+          <text x="342" y="122" fill="#A5B4FC" font-size="16" font-style="italic" font-family="'STIX Two Text', Georgia, serif">y = f(x)</text>
+        </svg>
+
+        <blockquote class="auth-metaphor">
+          <p>“Đạo hàm = con số trên công-tơ-mét tại đúng 1 giây.”</p>
+          <span>Mỗi công thức được nối với một hình ảnh đời thường, để bạn hiểu bản chất trước khi nhớ máy móc.</span>
+        </blockquote>
+
+        <ul class="auth-hero-points">
+          <li>Ví dụ đời thường cho đủ 10 chương Giải tích 1 &amp; 2</li>
+          <li>Sổ tay lỗi sai riêng cho từng tài khoản</li>
+          <li>Giáo viên nhận cảnh báo khi học sinh báo khó hiểu</li>
+        </ul>
+
+        <ul class="auth-stats" aria-label="Số liệu nhanh của hệ thống">
+          <li class="auth-stat"><strong>10</strong><span>chương Giải tích 1 &amp; 2 trực quan</span></li>
+          <li class="auth-stat"><strong>30+</strong><span>chủ đề có đồ thị &amp; bẫy kinh điển</span></li>
+          <li class="auth-stat"><strong>3</strong><span>vai trò học sinh · giáo viên · quản trị</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="auth-panel" aria-labelledby="register-title">
+      <div class="auth-card">
+        <div class="session-notice" id="session-notice" hidden>
+          <span class="session-notice-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <div class="session-notice-body">
+            <strong>Bạn đang đăng nhập</strong>
+            <p><span id="session-notice-name"></span> · <span id="session-notice-role"></span></p>
+          </div>
+          <div class="session-notice-actions">
+            <a class="btn btn-primary btn-sm" id="session-home-link" href="index.html">Vào trang làm việc của tôi</a>
+            <button class="btn btn-outline btn-sm" type="button" id="session-logout">Đăng xuất</button>
+          </div>
+        </div>
+
+        <h2 class="auth-title" id="register-title">Tạo tài khoản</h2>
+        <p class="auth-sub">Chọn vai trò rồi điền thông tin để đăng ký CalculusLab.</p>
+
+        <div class="form-lock" id="register-lock" role="status" hidden>
+          <span class="form-lock-icon" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="5" y="10.5" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          </span>
+          <div>
+            <strong>Đăng ký mới đang tạm tắt</strong>
+            <p>Quản trị viên đang tạm tắt việc đăng ký tài khoản mới để rà soát dữ liệu. Vui lòng quay lại sau hoặc dùng tài khoản demo để trải nghiệm.</p>
+          </div>
+        </div>
+
+        <div class="form-alert" id="register-alert" role="alert" hidden>
+          <span class="form-alert-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" fill="#F8D3D3"/><path d="M10 6v5" stroke="#9B1C1C" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14" r="1.1" fill="#9B1C1C"/></svg>
+          </span>
+          <span id="register-alert-text"></span>
+        </div>
+
+        <form class="auth-form" id="register-form" novalidate>
+          <div class="role-field">
+            <span class="field-label" id="role-label">Bạn đăng ký với vai trò nào?</span>
+            <div class="role-cards" role="radiogroup" aria-labelledby="role-label" id="role-cards">
+              <label class="role-card is-selected" data-role-card="student">
+                <input class="role-radio" type="radio" name="role" value="student" checked>
+                <span class="role-card-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M3 9.5 12 5l9 4.5-9 4.5-9-4.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="M7 11.8V16c1.4 1.2 3 1.8 5 1.8s3.6-.6 5-1.8v-4.2M21 9.5V14" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                </span>
+                <span class="role-card-title">Học sinh</span>
+                <span class="role-card-desc">Học Giải tích 1–2, lưu tiến độ, sổ tay lỗi sai, thi thử.</span>
+              </label>
+              <label class="role-card" data-role-card="teacher">
+                <input class="role-radio" type="radio" name="role" value="teacher">
+                <span class="role-card-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="4" y="4.5" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.75"/><path d="M8 20h8M12 16.5V20M8 9h8M8 12.5h5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/></svg>
+                </span>
+                <span class="role-card-title">Giáo viên</span>
+                <span class="role-card-desc">Soạn ví dụ đời thường, đồ thị, chấm bài, nhận cảnh báo phần khó hiểu.</span>
+              </label>
+              <label class="role-card" data-role-card="admin">
+                <input class="role-radio" type="radio" name="role" value="admin">
+                <span class="role-card-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 3.5 19 6v5.6c0 4.3-2.8 7.4-7 8.9-4.2-1.5-7-4.6-7-8.9V6l7-2.5Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/><path d="m9 12 2.2 2.2L15.4 10" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span class="role-card-title">Quản trị viên</span>
+                <span class="role-card-desc">Duyệt tài khoản, gán khóa học và cấu hình hệ thống.</span>
+                <span class="role-card-badge">Cần mã mời nội bộ</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="full-name">Họ và tên</label>
+            <input class="input" id="full-name" name="name" type="text" autocomplete="name" placeholder="Nguyễn Văn A" aria-describedby="full-name-error">
+            <p class="field-error" id="full-name-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="email">Email</label>
+            <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="ban@example.com" aria-describedby="email-error">
+            <p class="field-error" id="email-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="password">Mật khẩu</label>
+            <div class="input-wrap">
+              <input class="input" id="password" name="password" type="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" aria-describedby="password-error password-strength-text">
+              <button class="input-action" type="button" data-toggle="password" aria-label="Hiện mật khẩu">Hiện</button>
+            </div>
+            <div class="strength" id="password-strength" hidden>
+              <div class="strength-bars" aria-hidden="true">
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+              </div>
+              <span class="strength-text" id="password-strength-text">Độ mạnh: Yếu</span>
+            </div>
+            <p class="field-error" id="password-error" hidden></p>
+          </div>
+
+          <div class="field">
+            <label class="field-label" for="confirm-password">Xác nhận mật khẩu</label>
+            <div class="input-wrap">
+              <input class="input" id="confirm-password" name="confirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" aria-describedby="confirm-password-error">
+              <button class="input-action" type="button" data-toggle="confirm" aria-label="Hiện mật khẩu xác nhận">Hiện</button>
+            </div>
+            <p class="field-error" id="confirm-password-error" hidden></p>
+          </div>
+
+          <div class="role-fields" id="fields-student">
+            <div class="role-fields-head">
+              <span class="role-fields-title">Thông tin học sinh</span>
+              <span class="role-fields-sub">Dùng để xếp lớp và cá nhân hóa lộ trình học.</span>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="student-code">Mã sinh viên</label>
+                <input class="input" id="student-code" name="studentCode" type="text" inputmode="numeric" placeholder="2551361234" aria-describedby="student-code-error">
+                <p class="field-error" id="student-code-error" hidden></p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="class-name">Lớp hành chính</label>
+                <input class="input" id="class-name" name="className" type="text" placeholder="67TTNT1" aria-describedby="class-name-error">
+                <p class="field-error" id="class-name-error" hidden></p>
+              </div>
+            </div>
+            <div class="field">
+              <span class="field-label">Môn muốn học trước</span>
+              <div class="check-chips" role="group" aria-label="Môn muốn học trước">
+                <label class="check-chip"><input type="checkbox" name="targetCourse" value="c1" checked><span>Giải tích 1</span></label>
+                <label class="check-chip"><input type="checkbox" name="targetCourse" value="c2"><span>Giải tích 2</span></label>
+              </div>
+              <p class="field-error" id="target-course-error" hidden></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="learning-goal">Mục tiêu học tập</label>
+              <select class="select" id="learning-goal" name="learningGoal">
+                <option value="pass">Đạt qua môn</option>
+                <option value="good" selected>Nắm chắc để đạt điểm khá</option>
+                <option value="excellent">Chinh phục điểm giỏi – xuất sắc</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="role-fields" id="fields-teacher" hidden>
+            <div class="role-fields-head">
+              <span class="role-fields-title">Thông tin giảng viên</span>
+              <span class="role-fields-sub">Quản trị viên sẽ gán khóa học phụ trách sau khi duyệt hồ sơ.</span>
+            </div>
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label" for="teacher-code">Mã giảng viên</label>
+                <input class="input" id="teacher-code" name="teacherCode" type="text" placeholder="GV202601" aria-describedby="teacher-code-error">
+                <p class="field-error" id="teacher-code-error" hidden></p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="academic-title">Học vị</label>
+                <select class="select" id="academic-title" name="academicTitle">
+                  <option value="ThS." selected>ThS.</option>
+                  <option value="TS.">TS.</option>
+                  <option value="GV">GV</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label" for="department">Khoa / Bộ môn</label>
+              <input class="input" id="department" name="department" type="text" placeholder="Bộ môn Toán" aria-describedby="department-error">
+              <p class="field-error" id="department-error" hidden></p>
+            </div>
+            <div class="field">
+              <span class="field-label">Môn dự kiến giảng dạy</span>
+              <div class="check-chips" role="group" aria-label="Môn dự kiến giảng dạy">
+                <label class="check-chip"><input type="checkbox" name="teachingSubject" value="Giải tích 1" checked><span>Giải tích 1</span></label>
+                <label class="check-chip"><input type="checkbox" name="teachingSubject" value="Giải tích 2"><span>Giải tích 2</span></label>
+                <label class="check-chip"><input type="checkbox" name="teachingSubject" value="Toán cao cấp"><span>Toán cao cấp</span></label>
+              </div>
+              <p class="field-error" id="teaching-subject-error" hidden></p>
+            </div>
+          </div>
+
+          <div class="role-fields" id="fields-admin" hidden>
+            <div class="role-fields-head">
+              <span class="role-fields-title">Thông tin quản trị</span>
+              <span class="role-fields-sub">Cần mã mời nội bộ do hệ thống cấp để xác thực yêu cầu quản trị.</span>
+            </div>
+            <div class="field">
+              <label class="field-label" for="admin-department">Phòng ban phụ trách</label>
+              <input class="input" id="admin-department" name="adminDepartment" type="text" placeholder="Phòng Đào tạo" aria-describedby="admin-department-error">
+              <p class="field-error" id="admin-department-error" hidden></p>
+            </div>
+            <div class="field">
+              <label class="field-label" for="admin-invite">Mã mời quản trị</label>
+              <input class="input" id="admin-invite" name="adminInvite" type="text" autocomplete="off" placeholder="CL-ADMIN-XXXX" aria-describedby="admin-invite-error">
+              <p class="field-error" id="admin-invite-error" hidden></p>
+              <details class="invite-hint">
+                <summary>Gợi ý mã mời demo</summary>
+                <p>Mã demo cho giảng viên chấm bài: <code>CL-ADMIN-2026</code></p>
+              </details>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-block btn-auth-submit" type="submit" id="register-submit">Đăng ký</button>
+
+          <div class="divider">hoặc</div>
+
+          <a class="btn btn-outline btn-block" href="login.html" id="register-login-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/><path d="M10 8l4 4-4 4M14 12H3" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Đăng nhập
+          </a>
+          <p class="auth-switch-row">Đã có tài khoản? <a href="login.html">Đăng nhập ngay</a></p>
+        </form>
+
+        <div class="auth-success register-success" id="register-success" hidden>
+          <span class="auth-success-icon" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>Đăng ký thành công</h3>
+          <span class="pending-pill">Chờ quản trị viên duyệt</span>
+          <p>Tài khoản <strong id="register-success-email"></strong> của <strong id="register-success-name"></strong> đã được ghi nhận với vai trò <strong id="register-success-role"></strong>.</p>
+          <p class="success-pending-note">Hồ sơ đang ở trạng thái <strong>Chờ duyệt</strong>. Quản trị viên đã nhận được thông báo đăng ký của bạn; sau khi được phê duyệt, bạn có thể đăng nhập bằng email hoặc mã định danh vừa đăng ký.</p>
+          <p class="success-demo-tip">Bản demo: đăng nhập bằng <code>demo.admin</code> (mật khẩu <code>123456</code>), mở <strong>Quản lý tài khoản</strong> và bấm <strong>Duyệt</strong> để kích hoạt hồ sơ này.</p>
+          <p class="success-demo-tip" id="success-storage-tip" hidden></p>
+          <div class="success-steps">
+            <span><strong>1</strong> Gửi hồ sơ</span>
+            <span><strong>2</strong> Quản trị viên duyệt</span>
+            <span><strong>3</strong> Đăng nhập học ngay</span>
+          </div>
+          <button class="btn btn-primary btn-block" type="button" id="demo-login-btn">Trải nghiệm ngay bằng tài khoản demo Học sinh</button>
+          <a class="btn btn-outline btn-block" href="login.html" id="success-login-link">Đăng nhập</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script defer src="js/mock-data.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/validate.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      function showBootAlert(message) {
+        const box = document.getElementById("register-alert");
+        const text = document.getElementById("register-alert-text");
+        const submit = document.getElementById("register-submit");
+        const form = document.getElementById("register-form");
+        const tabs = document.getElementById("role-tabs");
+        if (form) {
+          form.hidden = true;
+        }
+        if (tabs) {
+          tabs.hidden = true;
+        }
+        if (submit) {
+          submit.disabled = true;
+        }
+        if (box && text) {
+          text.textContent = message;
+          box.hidden = false;
+        }
+      }
+      if (!window.CL_DATA || !window.CLStore || !window.CL_AUTH || !window.CLUI || !window.CLValidate) {
+        showBootAlert("Không tải được mã nguồn của CalculusLab vì thiếu thư mục js/ bên cạnh tệp HTML này. Nếu bạn đang mở tệp từ trong tệp nén .zip hoặc một tệp HTML sao chép lẻ, hãy giải nén trọn thư mục calculuslab rồi mở lại index.html.");
+        return;
+      }
+      const config = CLStore.getObject("systemConfig", CL_DATA.systemConfig);
+      const form = document.getElementById("register-form");
+      const lockBox = document.getElementById("register-lock");
+      const roleCards = document.getElementById("role-cards");
+      const alertBox = document.getElementById("register-alert");
+      const alertText = document.getElementById("register-alert-text");
+      const successBox = document.getElementById("register-success");
+      const storageTip = document.getElementById("success-storage-tip");
+      const successEmail = document.getElementById("register-success-email");
+      const successName = document.getElementById("register-success-name");
+      const successRole = document.getElementById("register-success-role");
+      const demoButton = document.getElementById("demo-login-btn");
+      const submitButton = document.getElementById("register-submit");
+      const loginLink = document.getElementById("register-login-link");
+      const successLoginLink = document.getElementById("success-login-link");
+      const sessionNotice = document.getElementById("session-notice");
+      const sessionName = document.getElementById("session-notice-name");
+      const sessionRole = document.getElementById("session-notice-role");
+      const sessionHomeLink = document.getElementById("session-home-link");
+      const sessionLogout = document.getElementById("session-logout");
+      const nameInput = document.getElementById("full-name");
+      const emailInput = document.getElementById("email");
+      const passwordInput = document.getElementById("password");
+      const confirmInput = document.getElementById("confirm-password");
+      const studentCodeInput = document.getElementById("student-code");
+      const classNameInput = document.getElementById("class-name");
+      const learningGoalSelect = document.getElementById("learning-goal");
+      const teacherCodeInput = document.getElementById("teacher-code");
+      const academicTitleSelect = document.getElementById("academic-title");
+      const departmentInput = document.getElementById("department");
+      const adminDepartmentInput = document.getElementById("admin-department");
+      const adminInviteInput = document.getElementById("admin-invite");
+      const strengthBox = document.getElementById("password-strength");
+      const strengthText = document.getElementById("password-strength-text");
+      const strengthBars = Array.prototype.slice.call(document.querySelectorAll(".strength-bar"));
+      const studentPanel = document.getElementById("fields-student");
+      const teacherPanel = document.getElementById("fields-teacher");
+      const adminPanel = document.getElementById("fields-admin");
+      const ROLE_LABELS = { student: "Học sinh", teacher: "Giáo viên", admin: "Quản trị viên" };
+      const DEMO_CODES = { student: "demo.sv", teacher: "demo.gv", admin: "demo.admin" };
+      const MEMORY_BLOCK_MESSAGE = "Trình duyệt đang chặn hoàn toàn bộ nhớ cục bộ của trang (thường gặp khi mở qua khung xem trước) nên không thể tạo tài khoản. Hãy mở trực tiếp tệp index.html bằng Chrome hoặc Edge rồi thử lại.";
+      const DEV_MODE = location.protocol === "file:" || /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+      const GOAL_LABELS = {
+        pass: "Đạt qua môn",
+        good: "Nắm chắc để đạt điểm khá",
+        excellent: "Chinh phục điểm giỏi – xuất sắc"
+      };
+      let activeRole = "student";
+      let submitting = false;
+      let demoCode = "demo.sv";
+
+      function hideAlert() {
+        alertBox.hidden = true;
+        alertText.textContent = "";
+      }
+
+      function showAlert(message) {
+        alertText.textContent = message;
+        alertBox.hidden = false;
+        alertBox.classList.remove("form-alert-success");
+      }
+
+      function checkedValues(name) {
+        return Array.prototype.slice.call(form.querySelectorAll("input[name='" + name + "']:checked")).map(function (input) {
+          return input.value;
+        });
+      }
+
+      function isLocked() {
+        return config.allowRegistration === false;
+      }
+
+      if (isLocked()) {
+        lockBox.hidden = false;
+        form.hidden = true;
+        CLUI.toast("Quản trị viên đang tạm tắt đăng ký tài khoản mới.", "warning", 5000);
+      }
+
+      function selectRole(role) {
+        activeRole = ROLE_LABELS[role] ? role : "student";
+        demoCode = DEMO_CODES[activeRole];
+        Array.prototype.slice.call(roleCards.querySelectorAll(".role-card")).forEach(function (card) {
+          const selected = card.dataset.roleCard === activeRole;
+          card.classList.toggle("is-selected", selected);
+          const radio = card.querySelector(".role-radio");
+          if (radio) {
+            radio.checked = selected;
+          }
+        });
+        studentPanel.hidden = activeRole !== "student";
+        teacherPanel.hidden = activeRole !== "teacher";
+        adminPanel.hidden = activeRole !== "admin";
+        demoButton.textContent = "Trải nghiệm ngay bằng tài khoản demo " + ROLE_LABELS[activeRole];
+        loginLink.href = "login.html?role=" + activeRole;
+        successLoginLink.href = "login.html?role=" + activeRole;
+        hideAlert();
+      }
+
+      Array.prototype.slice.call(roleCards.querySelectorAll(".role-radio")).forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          selectRole(radio.value);
+        });
+      });
+
+      function updateStrength() {
+        const value = passwordInput.value;
+        if (!value) {
+          strengthBox.hidden = true;
+          return;
+        }
+        let score = 0;
+        if (value.length >= 6) {
+          score += 1;
+        }
+        if (value.length >= 10) {
+          score += 1;
+        }
+        if (/[A-Za-z]/.test(value) && /\d/.test(value)) {
+          score += 1;
+        }
+        if (/[^A-Za-z0-9]/.test(value) || (/[a-z]/.test(value) && /[A-Z]/.test(value))) {
+          score += 1;
+        }
+        score = Math.max(1, Math.min(4, score));
+        const labels = ["", "Yếu", "Trung bình", "Khá", "Mạnh"];
+        strengthBox.hidden = false;
+        strengthBox.dataset.score = String(score);
+        strengthText.textContent = "Độ mạnh: " + labels[score];
+        strengthBars.forEach(function (bar, index) {
+          bar.classList.toggle("is-on", index < score);
+        });
+      }
+
+      function rulesFor(input) {
+        if (input === nameInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập họ và tên." },
+            { type: "minLength", min: 2, message: "Họ và tên tối thiểu 2 ký tự." }
+          ];
+        }
+        if (input === emailInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập email." },
+            { type: "email", message: "Email chưa đúng định dạng." }
+          ];
+        }
+        if (input === passwordInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập mật khẩu." },
+            { type: "minLength", min: 6, message: "Mật khẩu tối thiểu 6 ký tự." }
+          ];
+        }
+        if (input === confirmInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập lại mật khẩu." },
+            { type: "match", value: passwordInput.value, message: "Mật khẩu xác nhận chưa khớp." }
+          ];
+        }
+        if (input === studentCodeInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập mã sinh viên." },
+            { type: "minLength", min: 6, message: "Mã sinh viên tối thiểu 6 ký tự." },
+            { type: "maxLength", max: 15, message: "Mã sinh viên tối đa 15 ký tự." }
+          ];
+        }
+        if (input === classNameInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập lớp hành chính." },
+            { type: "minLength", min: 2, message: "Tên lớp tối thiểu 2 ký tự." }
+          ];
+        }
+        if (input === teacherCodeInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập mã giảng viên." },
+            { type: "minLength", min: 5, message: "Mã giảng viên tối thiểu 5 ký tự." },
+            { type: "maxLength", max: 15, message: "Mã giảng viên tối đa 15 ký tự." }
+          ];
+        }
+        if (input === departmentInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập khoa hoặc bộ môn." },
+            { type: "minLength", min: 2, message: "Tên khoa/bộ môn tối thiểu 2 ký tự." }
+          ];
+        }
+        if (input === adminDepartmentInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập phòng ban phụ trách." },
+            { type: "minLength", min: 2, message: "Tên phòng ban tối thiểu 2 ký tự." }
+          ];
+        }
+        if (input === adminInviteInput) {
+          return [{ type: "required", message: "Vui lòng nhập mã mời quản trị." }];
+        }
+        return [];
+      }
+
+      const allInputs = [
+        nameInput, emailInput, passwordInput, confirmInput, studentCodeInput, classNameInput,
+        teacherCodeInput, departmentInput, adminDepartmentInput, adminInviteInput
+      ];
+
+      allInputs.forEach(function (input) {
+        CLValidate.attach(input, rulesFor(input));
+      });
+
+      passwordInput.addEventListener("input", function () {
+        updateStrength();
+        if (confirmInput.value && confirmInput.getAttribute("aria-invalid") === "true") {
+          CLValidate.validateInput(confirmInput, rulesFor(confirmInput));
+        }
+      });
+
+      Array.prototype.slice.call(document.querySelectorAll("[data-toggle]")).forEach(function (button) {
+        button.addEventListener("click", function () {
+          const input = button.dataset.toggle === "confirm" ? confirmInput : passwordInput;
+          const showing = input.type === "text";
+          input.type = showing ? "password" : "text";
+          button.textContent = showing ? "Hiện" : "Ẩn";
+          button.setAttribute("aria-label", (showing ? "Hiện" : "Ẩn") +
+            (input === confirmInput ? " mật khẩu xác nhận" : " mật khẩu"));
+        });
+      });
+
+      function showGroupError(errorId, message) {
+        const element = document.getElementById(errorId);
+        element.textContent = message;
+        element.hidden = false;
+      }
+
+      function clearGroupError(errorId) {
+        const element = document.getElementById(errorId);
+        element.textContent = "";
+        element.hidden = true;
+      }
+
+      function duplicateField(accounts, field, value, excludeId) {
+        const needle = String(value || "").trim().toLowerCase();
+        return accounts.some(function (account) {
+          return account.id !== excludeId && String(account[field] || "").trim().toLowerCase() === needle;
+        });
+      }
+
+      function activeInputs() {
+        if (activeRole === "student") {
+          return [nameInput, emailInput, passwordInput, confirmInput, studentCodeInput, classNameInput];
+        }
+        if (activeRole === "teacher") {
+          return [nameInput, emailInput, passwordInput, confirmInput, teacherCodeInput, departmentInput];
+        }
+        return [nameInput, emailInput, passwordInput, confirmInput, adminDepartmentInput, adminInviteInput];
+      }
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (submitting || isLocked()) {
+          return;
+        }
+        if (CLStore.storageMode === "memory") {
+          showAlert(MEMORY_BLOCK_MESSAGE);
+          return;
+        }
+        hideAlert();
+        clearGroupError("target-course-error");
+        clearGroupError("teaching-subject-error");
+        const inputs = activeInputs();
+        const checks = inputs.map(function (input) {
+          return CLValidate.validateInput(input, rulesFor(input));
+        });
+        if (activeRole === "student" && checkedValues("targetCourse").length === 0) {
+          showGroupError("target-course-error", "Chọn ít nhất một môn bạn muốn học trước.");
+          checks.push(false);
+        }
+        if (activeRole === "teacher" && checkedValues("teachingSubject").length === 0) {
+          showGroupError("teaching-subject-error", "Chọn ít nhất một môn dự kiến giảng dạy.");
+          checks.push(false);
+        }
+        if (checks.indexOf(false) !== -1) {
+          const firstInvalid = inputs.filter(function (input) {
+            return input.getAttribute("aria-invalid") === "true";
+          })[0];
+          if (firstInvalid) {
+            firstInvalid.focus();
+          }
+          return;
+        }
+
+        const accounts = CL_AUTH.getAccounts();
+        const email = emailInput.value.trim().toLowerCase();
+        if (duplicateField(accounts, "email", email)) {
+          CLValidate.showError(emailInput, "Email này đã được sử dụng. Vui lòng đăng nhập hoặc dùng email khác.");
+          showAlert("Không thể tạo tài khoản vì email đã tồn tại trong hệ thống.");
+          emailInput.focus();
+          return;
+        }
+        if (activeRole === "student" && duplicateField(accounts, "studentCode", studentCodeInput.value.trim())) {
+          CLValidate.showError(studentCodeInput, "Mã sinh viên này đã được đăng ký. Vui lòng kiểm tra lại.");
+          showAlert("Mã sinh viên đã tồn tại trong hệ thống.");
+          studentCodeInput.focus();
+          return;
+        }
+        if (activeRole === "teacher" && duplicateField(accounts, "teacherCode", teacherCodeInput.value.trim())) {
+          CLValidate.showError(teacherCodeInput, "Mã giảng viên này đã được đăng ký. Vui lòng kiểm tra lại.");
+          showAlert("Mã giảng viên đã tồn tại trong hệ thống.");
+          teacherCodeInput.focus();
+          return;
+        }
+        if (activeRole === "admin" && adminInviteInput.value.trim().toUpperCase() !== String(config.adminInviteCode || "").toUpperCase()) {
+          CLValidate.showError(adminInviteInput, "Mã mời quản trị chưa đúng. Vui lòng xem gợi ý mã mời demo.");
+          showAlert("Mã mời quản trị không khớp. Hồ sơ quản trị viên chỉ được tạo khi có mã mời nội bộ hợp lệ.");
+          adminInviteInput.focus();
+          return;
+        }
+
+        submitting = true;
+        CLUI.setButtonLoading(submitButton, "Đang tạo tài khoản…");
+        window.setTimeout(function () {
+          const timestamp = Date.now();
+          const now = new Date();
+          const fullName = nameInput.value.trim();
+          const suffix = String(timestamp).slice(-6);
+          const account = {
+            id: "u-" + timestamp,
+            code: "",
+            name: fullName,
+            email: email,
+            role: activeRole,
+            status: "pending",
+            joinedAt: now.toISOString().slice(0, 10),
+            createdAt: now.toISOString(),
+            approvedAt: null,
+            cancelledAt: null,
+            cancelledReason: "",
+            password: passwordInput.value
+          };
+          let detail = "";
+          if (activeRole === "student") {
+            const courseIds = checkedValues("targetCourse");
+            const courseTitles = { c1: "Giải tích 1", c2: "Giải tích 2" };
+            account.code = "sv." + studentCodeInput.value.trim().toLowerCase();
+            account.studentCode = studentCodeInput.value.trim();
+            account.className = classNameInput.value.trim();
+            account.targetCourseIds = courseIds;
+            account.learningGoal = learningGoalSelect.value;
+            detail = "Học sinh · Lớp " + account.className + " · Mã SV " + account.studentCode +
+              " · Môn học: " + courseIds.map(function (id) {
+                return courseTitles[id] || id;
+              }).join(", ") + " · Mục tiêu: " + (GOAL_LABELS[account.learningGoal] || account.learningGoal);
+          } else if (activeRole === "teacher") {
+            account.code = "gv." + teacherCodeInput.value.trim().toLowerCase();
+            account.teacherCode = teacherCodeInput.value.trim();
+            account.department = departmentInput.value.trim();
+            account.academicTitle = academicTitleSelect.value;
+            account.teachingSubjects = checkedValues("teachingSubject");
+            detail = "Giáo viên · " + account.academicTitle + " " + account.department + " · Mã GV " + account.teacherCode +
+              " · Môn dự kiến: " + account.teachingSubjects.join(", ");
+          } else {
+            account.code = "admin." + suffix;
+            account.adminDepartment = adminDepartmentInput.value.trim();
+            account.inviteVerified = true;
+            detail = "Quản trị viên · " + account.adminDepartment + " · Đã xác thực mã mời nội bộ";
+          }
+          const storedAccounts = CL_AUTH.getAccounts();
+          storedAccounts.push(account);
+          if (!CLStore.setCollection("accounts", storedAccounts)) {
+            submitting = false;
+            CLUI.resetButton(submitButton);
+            showAlert("Không thể lưu tài khoản mới: trình duyệt đã chặn lưu trữ hoặc bộ nhớ cục bộ đã đầy. Vui lòng tắt chế độ riêng tư, giải phóng dung lượng lưu trữ rồi thử lại.");
+            return;
+          }
+
+          const notifications = CLStore.getCollection("notifications", CL_DATA.notifications || []);
+          notifications.unshift({
+            id: "n-register-" + timestamp,
+            role: "admin",
+            courseId: "",
+            userId: account.id,
+            title: "Đăng ký mới chờ duyệt: " + fullName,
+            description: detail,
+            time: "Vừa xong",
+            createdAt: now.toISOString(),
+            read: false
+          });
+          CLStore.setCollection("notifications", notifications);
+
+          submitting = false;
+          CLUI.resetButton(submitButton);
+          form.hidden = true;
+          alertBox.hidden = true;
+          successEmail.textContent = email;
+          successName.textContent = fullName;
+          successRole.textContent = ROLE_LABELS[activeRole];
+          if (storageTip) {
+            if (CLStore.storageMode === "session") {
+              storageTip.textContent = "Lưu ý: trình duyệt đang chặn lưu trữ lâu dài nên tài khoản chỉ được giữ trong tab này. Hãy duyệt và đăng nhập lại ngay trong tab hiện tại, đừng đóng tab.";
+              storageTip.hidden = false;
+            } else {
+              storageTip.hidden = true;
+            }
+          }
+          demoButton.textContent = "Trải nghiệm ngay bằng tài khoản demo " + ROLE_LABELS[activeRole];
+          successBox.hidden = false;
+          successBox.scrollIntoView({ block: "nearest" });
+          CLUI.toast("Đăng ký thành công. Tài khoản đang chờ quản trị viên duyệt.", "success", 4500);
+        }, 550);
+      });
+
+      function logDev(role, target) {
+        if (DEV_MODE) {
+          console.info("[CalculusLab][dev] Vai trò: " + role + " → đường dẫn đích: " + target);
+        }
+      }
+
+      demoButton.addEventListener("click", function () {
+        if (CLStore.storageMode === "memory") {
+          CLUI.toast("Trình duyệt đang chặn hoàn toàn bộ nhớ cục bộ nên không thể đăng nhập. Hãy mở trực tiếp tệp index.html bằng Chrome hoặc Edge.", "error", 5000);
+          return;
+        }
+        const result = CL_AUTH.login({ identifier: demoCode, password: "123456", role: activeRole });
+        if (result.ok) {
+          const target = CL_AUTH.getHomeUrlByRole(result.account.role);
+          logDev(result.account.role, target);
+          window.location.assign(CLStore.syncUrl(target));
+          return;
+        }
+        CLUI.toast("Không thể đăng nhập tài khoản demo. Vui lòng thử lại từ trang Đăng nhập.", "error", 4500);
+      });
+
+      function renderSessionNotice() {
+        const user = CL_AUTH.currentUser();
+        if (!user) {
+          sessionNotice.hidden = true;
+          return;
+        }
+        sessionName.textContent = user.name;
+        sessionRole.textContent = ROLE_LABELS[user.role] || user.role;
+        sessionHomeLink.href = CL_AUTH.getHomeUrlByRole(user.role);
+        sessionNotice.hidden = false;
+      }
+
+      sessionLogout.addEventListener("click", function () {
+        CL_AUTH.logout();
+        CLUI.toast("Đã đăng xuất. Bạn có thể đăng ký tài khoản mới.", "info", 3200);
+        renderSessionNotice();
+      });
+
+      const requestedRole = (new URLSearchParams(location.search).get("role") || "").toLowerCase();
+      selectRole(ROLE_LABELS[requestedRole] ? requestedRole : "student");
+      if (!isLocked() && CLStore.storageMode === "memory") {
+        showAlert(MEMORY_BLOCK_MESSAGE);
+      }
+      renderSessionNotice();
+    });
+  </script>
+</body>
+</html>

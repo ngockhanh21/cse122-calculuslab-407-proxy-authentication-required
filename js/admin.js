@@ -12,7 +12,7 @@ window.CLAdmin = (function () {
     archived: { label: "Đã lưu trữ", className: "badge-muted" }
   };
 
-  const HIDDEN_ACCOUNT_IDS = ["u-001", "u-002", "u-107"];
+  const HIDDEN_ACCOUNT_IDS = ["u-001", "u-002", "u-003", "u-107"];
 
   const PENCIL_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4.5 16.5 9.8-9.8 3 3-9.8 9.8-4.2 1.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m12.8 8.2 3 3" stroke="currentColor" stroke-width="1.7"/></svg>';
 
@@ -59,13 +59,54 @@ window.CLAdmin = (function () {
   }
 
   function managedAccounts() {
-    return CL_AUTH.getAccounts().filter(function (account) {
-      if (account.role === "admin") {
-        return false;
-      }
+    const list = CL_AUTH.getAccounts().filter(function (account) {
       return HIDDEN_ACCOUNT_IDS.indexOf(account.id) === -1;
     });
+    const pending = list.filter(function (account) {
+      return account.status === "pending";
+    }).sort(function (a, b) {
+      return String(b.createdAt || b.joinedAt || "").localeCompare(String(a.createdAt || a.joinedAt || ""));
+    });
+    const rest = list.filter(function (account) {
+      return account.status !== "pending";
+    });
+    return pending.concat(rest);
   }
+
+  function courseTitleMap() {
+    const titles = {};
+    CLStore.getCollection("courses", CL_DATA.courses || []).forEach(function (course) {
+      titles[course.id] = course.shortTitle || course.title || course.id;
+    });
+    return titles;
+  }
+
+  function roleDetailHtml(account) {
+    const titles = courseTitleMap();
+    const goals = { pass: "Đạt qua môn", good: "Đạt điểm khá", excellent: "Điểm giỏi – xuất sắc" };
+    if (account.role === "student") {
+      const courseText = (account.targetCourseIds || []).map(function (id) {
+        return titles[id] || id;
+      }).join(", ") || "Chưa chọn";
+      return '<div class="role-detail">' +
+        "<strong>Mã SV: " + CLUI.escapeHtml(account.studentCode || "Chưa có") + " · Lớp " + CLUI.escapeHtml(account.className || "Chưa có") + "</strong>" +
+        "<span>Môn học: " + CLUI.escapeHtml(courseText) + " · Mục tiêu: " + CLUI.escapeHtml(goals[account.learningGoal] || "Chưa chọn") + "</span>" +
+        "</div>";
+    }
+    if (account.role === "teacher") {
+      const subjects = Array.isArray(account.teachingSubjects) && account.teachingSubjects.length ?
+        account.teachingSubjects.join(", ") : "Chưa chọn";
+      return '<div class="role-detail">' +
+        "<strong>Mã GV: " + CLUI.escapeHtml(account.teacherCode || "Chưa có") + " · " + CLUI.escapeHtml((account.academicTitle || "") + " " + (account.department || "")) + "</strong>" +
+        "<span>Môn dự kiến: " + CLUI.escapeHtml(subjects) + "</span>" +
+        "</div>";
+    }
+    return '<div class="role-detail">' +
+      "<strong>Phòng ban: " + CLUI.escapeHtml(account.adminDepartment || "Chưa có") + "</strong>" +
+      "<span>Mã mời nội bộ: " + (account.inviteVerified === true ? "Đã xác thực" : "Chưa xác thực") + "</span>" +
+      "</div>";
+  }
+
   function initUsers() {
     const table = document.getElementById("users-table");
     const rowsBox = document.getElementById("users-rows");
@@ -93,14 +134,17 @@ window.CLAdmin = (function () {
       return accounts.filter(function (account) {
         const roleOk = roleSelect.value === "all" || account.role === roleSelect.value;
         const statusOk = statusSelect.value === "all" || account.status === statusSelect.value;
-        const searchOk = !needle || account.name.toLowerCase().indexOf(needle) !== -1 ||
-          account.email.toLowerCase().indexOf(needle) !== -1;
+        const haystack = [
+          account.name, account.email, account.code, account.studentCode,
+          account.teacherCode, account.className
+        ].join(" ").toLowerCase();
+        const searchOk = !needle || haystack.indexOf(needle) !== -1;
         return roleOk && statusOk && searchOk;
       });
     }
 
     function syncCount() {
-      countBadge.textContent = accounts.length + " tài khoản mẫu";
+      countBadge.textContent = accounts.length + " tài khoản";
     }
 
     function rowMarkup(account) {
@@ -110,13 +154,19 @@ window.CLAdmin = (function () {
         '<button class="btn btn-sm btn-cancel-soft" type="button" data-user-action="cancelled" data-user-id="' + account.id + '">Hủy</button>' :
         account.status === "approved" ?
           '<button class="btn btn-sm btn-cancel-soft" type="button" data-user-action="cancelled" data-user-id="' + account.id + '">Hủy</button>' :
-          '<button class="btn btn-sm btn-approve" type="button" data-user-action="approved" data-user-id="' + account.id + '">Duyệt</button>';
+          '<button class="btn btn-sm btn-approve" type="button" data-user-action="approved" data-user-id="' + account.id + '">Duyệt lại</button>';
+      const reasonNote = account.status === "cancelled" && account.cancelledReason ?
+        '<span class="admin-row-sub admin-cancel-reason">Lý do: ' + CLUI.escapeHtml(account.cancelledReason) + "</span>" : "";
+      const approvedNote = account.status === "approved" && account.approvedAt ?
+        '<span class="admin-row-sub">Duyệt lúc ' + CLUI.formatDateTime(account.approvedAt) + "</span>" : "";
       return '<tr>' +
-        '<td data-label="Họ tên"><strong class="admin-name">' + CLUI.escapeHtml(account.name) + "</strong></td>" +
+        '<td data-label="Họ tên"><strong class="admin-name">' + CLUI.escapeHtml(account.name) + "</strong>" +
+          '<span class="admin-row-sub admin-code">' + CLUI.escapeHtml(account.code || "") + "</span></td>" +
         '<td data-label="Email"><span class="admin-email">' + CLUI.escapeHtml(account.email) + "</span></td>" +
         '<td data-label="Vai trò">' + CLUI.escapeHtml(CL_AUTH.roleLabel(account.role)) + "</td>" +
-        '<td data-label="Trạng thái"><span class="badge ' + status.className + '">' + status.label + "</span></td>" +
-        '<td data-label="Ngày đăng ký">' + CLUI.formatDate(account.joinedAt) + "</td>" +
+        '<td data-label="Thông tin vai trò">' + roleDetailHtml(account) + "</td>" +
+        '<td data-label="Trạng thái"><span class="badge ' + status.className + '">' + status.label + "</span>" + reasonNote + approvedNote + "</td>" +
+        '<td data-label="Ngày đăng ký">' + CLUI.formatDate(account.createdAt || account.joinedAt) + "</td>" +
         '<td data-label="Thao tác"><div class="admin-row-actions">' + actions + "</div></td></tr>";
     }
 
@@ -189,6 +239,136 @@ window.CLAdmin = (function () {
       renderMode();
     }
 
+    function decisionDialog(options) {
+      const account = options.account;
+      const approving = options.approving;
+      const courses = options.courses || [];
+      return new Promise(function (resolve) {
+        const dialog = document.createElement("dialog");
+        dialog.className = "modal account-decision-modal";
+        dialog.setAttribute("role", "dialog");
+        dialog.setAttribute("aria-modal", "true");
+        dialog.setAttribute("aria-labelledby", "decision-title");
+        const teacherAssign = approving && account.role === "teacher";
+        const cancelMode = !approving;
+        const roleText = CL_AUTH.roleLabel(account.role) + " · " + account.email;
+        let courseListHtml = "";
+        if (teacherAssign) {
+          if (courses.length) {
+            courseListHtml = courses.map(function (course) {
+              const assigned = Array.isArray(course.instructorIds) && course.instructorIds.indexOf(account.id) !== -1;
+              return '<label class="course-check">' +
+                '<input type="checkbox" value="' + CLUI.escapeHtml(course.id) + '"' + (assigned ? " checked" : "") + ">" +
+                '<span class="course-check-text"><strong>' + CLUI.escapeHtml(course.title) + "</strong>" +
+                "<span>" + CLUI.escapeHtml(course.code || course.id) + " · " + CLUI.escapeHtml(course.teacher || "Chưa phân công") + "</span></span>" +
+                "</label>";
+            }).join("");
+          } else {
+            courseListHtml = '<p class="decision-empty">Chưa có khóa học nào để gán. Bạn có thể phân công sau.</p>';
+          }
+        }
+        dialog.innerHTML = '<div class="modal-body decision-body">' +
+          '<h2 class="modal-title" id="decision-title"></h2>' +
+          '<p class="modal-text" id="decision-text"></p>' +
+          '<div class="decision-summary">' +
+            '<span class="decision-avatar" aria-hidden="true">' + CLUI.escapeHtml(account.name.charAt(0).toUpperCase()) + "</span>" +
+            "<div><strong></strong><span></span></div>" +
+          "</div>" +
+          (!teacherAssign ? "" :
+            '<div class="decision-block">' +
+              '<span class="field-label">Gán khóa học phụ trách</span>' +
+              '<p class="decision-hint">Khóa học được chọn sẽ tự động thêm tài khoản này vào danh sách giảng viên phụ trách (instructorIds).</p>' +
+              '<div class="course-check-list">' + courseListHtml + "</div>" +
+            "</div>") +
+          (!cancelMode ? "" :
+            '<div class="decision-block">' +
+              '<label class="field-label" for="account-cancel-reason">Lý do hủy / từ chối</label>' +
+              '<textarea class="textarea" id="account-cancel-reason" rows="3" maxlength="240" placeholder="Ví dụ: Mã giảng viên chưa khớp hồ sơ nhân sự của bộ môn."></textarea>' +
+              '<p class="decision-hint">Lý do này sẽ hiển thị cho người dùng khi họ đăng nhập.</p>' +
+              '<p class="field-error" id="account-cancel-error" hidden></p>' +
+            "</div>") +
+          '<div class="modal-actions">' +
+            '<button type="button" class="btn btn-outline" data-cancel>' + (cancelMode ? "Giữ nguyên" : "Hủy bỏ") + "</button>" +
+            '<button type="button" class="' + (cancelMode ? "btn btn-danger" : "btn btn-primary") + '" data-confirm></button>' +
+          "</div>" +
+        "</div>";
+        dialog.querySelector(".decision-summary strong").textContent = account.name;
+        dialog.querySelector(".decision-summary div span").textContent = roleText;
+        dialog.querySelector(".modal-title").textContent = cancelMode ? "Hủy tài khoản?" : (teacherAssign ? "Duyệt tài khoản giáo viên" : "Duyệt tài khoản?");
+        dialog.querySelector(".modal-text").textContent = cancelMode ?
+          "Tài khoản của " + account.name + " sẽ bị tạm ngừng truy cập cho đến khi được duyệt lại. Hãy ghi rõ lý do để người dùng biết khi đăng nhập." :
+          "Tài khoản của " + account.name + " sẽ được phép đăng nhập vào CalculusLab." +
+            (teacherAssign ? " Chọn khóa học để tự động thêm vào danh sách phụ trách." : "");
+        const cancelButton = dialog.querySelector("[data-cancel]");
+        const confirmButton = dialog.querySelector("[data-confirm]");
+        confirmButton.textContent = cancelMode ? "Xác nhận hủy" : (teacherAssign ? "Duyệt và gán khóa học" : "Duyệt tài khoản");
+        const reasonInput = dialog.querySelector("#account-cancel-reason");
+        const reasonError = dialog.querySelector("#account-cancel-error");
+        document.body.appendChild(dialog);
+        let finished = false;
+        function finish(value) {
+          if (finished) {
+            return;
+          }
+          finished = true;
+          dialog.close();
+          resolve(value);
+        }
+        cancelButton.addEventListener("click", function () {
+          finish(null);
+        });
+        confirmButton.addEventListener("click", function () {
+          if (cancelMode) {
+            const reason = reasonInput.value.trim();
+            if (reason.length < 4) {
+              reasonError.textContent = "Vui lòng nhập lý do hủy tối thiểu 4 ký tự.";
+              reasonError.hidden = false;
+              reasonInput.setAttribute("aria-invalid", "true");
+              reasonInput.focus();
+              return;
+            }
+            finish({ confirmed: true, reason: reason, courseIds: [] });
+            return;
+          }
+          const courseIds = teacherAssign ? Array.prototype.slice.call(dialog.querySelectorAll(".course-check input:checked")).map(function (input) {
+            return input.value;
+          }) : [];
+          finish({ confirmed: true, reason: "", courseIds: courseIds });
+        });
+        if (reasonInput) {
+          reasonInput.addEventListener("input", function () {
+            if (reasonError.hidden) {
+              return;
+            }
+            reasonError.hidden = true;
+            reasonInput.removeAttribute("aria-invalid");
+          });
+        }
+        dialog.addEventListener("cancel", function (event) {
+          event.preventDefault();
+          finish(null);
+        });
+        dialog.addEventListener("close", function () {
+          if (!finished) {
+            finished = true;
+            resolve(null);
+          }
+          dialog.remove();
+        });
+        dialog.addEventListener("click", function (event) {
+          if (event.target === dialog) {
+            finish(null);
+          }
+        });
+        dialog.showModal();
+        if (reasonInput) {
+          reasonInput.focus();
+        } else {
+          cancelButton.focus();
+        }
+      });
+    }
+
     async function changeStatus(id, status, button) {
       const account = accounts.find(function (item) {
         return item.id === id;
@@ -197,16 +377,12 @@ window.CLAdmin = (function () {
         return;
       }
       const approving = status === "approved";
-      const confirmed = await CLUI.confirmDialog({
-        title: approving ? "Duyệt tài khoản?" : "Hủy tài khoản?",
-        message: approving ?
-          "Tài khoản của " + account.name + " sẽ được phép đăng nhập vào CalculusLab." :
-          "Tài khoản của " + account.name + " sẽ bị tạm ngừng truy cập cho đến khi được duyệt lại.",
-        confirmLabel: approving ? "Duyệt tài khoản" : "Hủy tài khoản",
-        cancelLabel: "Giữ nguyên",
-        danger: !approving
-      });
-      if (!confirmed) {
+      const courses = approving && account.role === "teacher" ?
+        CLStore.getCollection("courses", CL_DATA.courses || []).filter(function (course) {
+          return course.status !== "archived";
+        }) : [];
+      const decision = await decisionDialog({ account: account, approving: approving, courses: courses });
+      if (!decision || !decision.confirmed) {
         return;
       }
       CLUI.setButtonLoading(button, approving ? "Đang duyệt…" : "Đang hủy…");
@@ -217,12 +393,44 @@ window.CLAdmin = (function () {
         const target = all.find(function (item) {
           return item.id === id;
         });
+        let assignedCount = 0;
         if (target) {
+          const nowIso = new Date().toISOString();
           target.status = status;
+          if (approving) {
+            target.approvedAt = nowIso;
+            target.cancelledAt = null;
+            target.cancelledReason = "";
+          } else {
+            target.cancelledAt = nowIso;
+            target.cancelledReason = decision.reason;
+          }
           CLStore.setCollection("accounts", all);
+          if (approving && target.role === "teacher" && decision.courseIds.length) {
+            const storedCourses = CLStore.getCollection("courses", CL_DATA.courses || []);
+            storedCourses.forEach(function (course) {
+              if (decision.courseIds.indexOf(course.id) === -1) {
+                return;
+              }
+              if (!Array.isArray(course.instructorIds)) {
+                course.instructorIds = [];
+              }
+              if (course.instructorIds.indexOf(target.id) === -1) {
+                course.instructorIds.push(target.id);
+                assignedCount += 1;
+              }
+            });
+            CLStore.setCollection("courses", storedCourses);
+          }
         }
         refreshAccounts();
-        CLUI.toast(approving ? "Đã duyệt tài khoản " + account.name + "." : "Đã hủy quyền truy cập của " + account.name + ".", "success");
+        if (approving) {
+          CLUI.toast(assignedCount ?
+            "Đã duyệt tài khoản " + account.name + " và gán " + assignedCount + " khóa học." :
+            "Đã duyệt tài khoản " + account.name + ".", "success");
+        } else {
+          CLUI.toast("Đã hủy quyền truy cập của " + account.name + ".", "success");
+        }
       }).catch(function () {
         CLUI.resetButton(button);
         CLUI.toast("Không cập nhật được tài khoản. Vui lòng thử lại.", "error");
@@ -293,7 +501,8 @@ window.CLAdmin = (function () {
     syncCount();
     renderMode();
   }
-function initCourses() {
+
+  function initCourses() {
     const loadingBox = document.getElementById("courses-loading");
     const errorBox = document.getElementById("courses-error");
     const content = document.getElementById("courses-content");
@@ -691,6 +900,7 @@ function initCourses() {
     retryButton.addEventListener("click", load);
     load();
   }
+
   function initDashboard() {
     const loadingBox = document.getElementById("dashboard-loading");
     const errorBox = document.getElementById("dashboard-error");
@@ -736,11 +946,11 @@ function initCourses() {
         const last = index === months.length - 1;
         return '<div class="enrollment-bar">' +
           '<span class="bar-value">' + item.value + "</span>" +
-          '<span class="bar-fill' + (last ? " is-last" : "") + '" data-bar-h-px="' + height + '"></span>' +
+          '<span class="bar-fill' + (last ? " is-last" : "") + '" data-bar-height="' + height + '"></span>' +
           '<span class="bar-label">' + CLUI.escapeHtml(item.label) + "</span></div>";
       }).join("");
-      barsBox.querySelectorAll("[data-bar-h-px]").forEach(function (bar) {
-        bar.style.height = bar.dataset.barHPx + "px";
+      barsBox.querySelectorAll("[data-bar-height]").forEach(function (bar) {
+        bar.style.height = bar.getAttribute("data-bar-height") + "px";
       });
       barsBox.style.gridTemplateColumns = "repeat(" + months.length + ", minmax(0, 1fr))";
       const summary = months.map(function (item) {
@@ -755,10 +965,10 @@ function initCourses() {
         return '<div class="performance-row">' +
           '<span class="performance-course">' + CLUI.escapeHtml(course.title) + "</span>" +
           '<span class="performance-enrolled">' + CLUI.formatNumber(course.enrolled) + "</span>" +
-          '<div class="performance-progress"><div class="progress" role="img" aria-label="Tỷ lệ hoàn thành ' + course.completion + '%"><div class="progress-bar" data-bar-w="' + course.completion + '"></div></div><span>' + course.completion + "%</span></div></div>";
+          '<div class="performance-progress"><div class="progress" role="img" aria-label="Tỷ lệ hoàn thành ' + course.completion + '%"><div class="progress-bar" data-progress="' + course.completion + '"></div></div><span>' + course.completion + "%</span></div></div>";
       }).join("");
-      performanceBody.querySelectorAll("[data-bar-w]").forEach(function (bar) {
-        bar.style.width = bar.dataset.barW + "%";
+      performanceBody.querySelectorAll("[data-progress]").forEach(function (bar) {
+        bar.style.width = bar.getAttribute("data-progress") + "%";
       });
     }
 
@@ -815,13 +1025,13 @@ function initCourses() {
       CLAPI.run(function () {
         return true;
       }, { min: 260, max: 520 }).then(function () {
-        config = {
+        config = mergedConfig({
           systemName: name,
           supportEmail: email,
           timezone: document.getElementById("config-timezone").value,
           allowRegistration: document.getElementById("config-registration").checked,
           maintenanceMode: document.getElementById("config-maintenance").checked
-        };
+        });
         CLStore.write("systemConfig", config);
         CLUI.resetButton(saveButton);
         CLUI.toast("Đã lưu cấu hình hệ thống.", "success");
@@ -893,7 +1103,7 @@ function initCourses() {
       CLAPI.run(function () {
         return {
           analytics: CL_DATA.analytics,
-          config: mergedConfig(CLStore.read("systemConfig", CL_DATA.systemConfig))
+          config: mergedConfig(CLStore.getObject("systemConfig", CL_DATA.systemConfig))
         };
       }, { min: 300, max: 650 }).then(function (data) {
         analytics = data.analytics;
@@ -924,4 +1134,3 @@ function initCourses() {
     initDashboard: initDashboard
   };
 })();
- 

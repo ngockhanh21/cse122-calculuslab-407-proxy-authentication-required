@@ -1,12 +1,4 @@
 window.CL_AUTH = (function () {
-  const IN_PAGES = /\/pages\//.test(location.pathname.replace(/\\/g, "/"));
-  function resolveHref(href) {
-    if (!href || /^(https?:|#|mailto:|tel:)/i.test(href)) return href;
-    const isRootFile = /^index\.html(\?|#|$)/.test(href);
-    if (IN_PAGES) return isRootFile ? "../" + href : href;
-    return isRootFile ? href : "pages/" + href;
-  }
-
   const ROLE_LABELS = {
     student: "Học sinh",
     teacher: "Giáo viên",
@@ -18,6 +10,59 @@ window.CL_AUTH = (function () {
     teacher: "lesson-editor.html",
     admin: "admin-dashboard.html"
   };
+
+  const ROLE_PAGES = {
+    student: [
+      "index.html", "courses.html", "lesson-view.html", "practice.html", "exam-taking.html",
+      "flashcards.html", "my-progress.html", "gallery.html", "notifications.html", "profile.html", "settings.html"
+    ],
+    teacher: [
+      "lesson-editor.html", "assignment-manager.html", "question-bank.html", "grading.html",
+      "class-stats.html", "gallery.html", "notifications.html", "profile.html", "settings.html"
+    ],
+    admin: [
+      "admin-users.html", "admin-courses.html", "admin-dashboard.html",
+      "gallery.html", "notifications.html", "profile.html", "settings.html"
+    ]
+  };
+
+  function basePrefix() {
+    let prefix = "";
+    try {
+      const scripts = document.getElementsByTagName("script");
+      for (let index = 0; index < scripts.length; index += 1) {
+        const src = scripts[index].getAttribute("src") || "";
+        const match = src.match(/^(.*)js\/auth\.js(\?.*)?$/);
+        if (match) {
+          prefix = match[1];
+          break;
+        }
+      }
+    } catch (error) {
+      prefix = "";
+    }
+    return prefix;
+  }
+
+  function getHomeUrlByRole(role) {
+    const key = String(role || "").trim().toLowerCase();
+    return basePrefix() + (ROLE_HOME[key] || "index.html");
+  }
+
+  function resolvePostLoginUrl(role, next) {
+    const key = String(role || "").trim().toLowerCase();
+    const home = getHomeUrlByRole(key);
+    const value = String(next || "").trim();
+    const allowed = ROLE_PAGES[key] || [];
+    if (!value || !/^[a-z0-9][a-z0-9._-]*\.html(\?[a-z0-9=&%._-]*)?$/i.test(value)) {
+      return home;
+    }
+    const file = value.split("?")[0].toLowerCase();
+    if (allowed.indexOf(file) === -1) {
+      return home;
+    }
+    return basePrefix() + value;
+  }
 
   const STATUS_LABELS = {
     approved: "Đã duyệt",
@@ -41,7 +86,8 @@ window.CL_AUTH = (function () {
     return getAccounts().find(function (account) {
       return normalize(account.code) === needle ||
         normalize(account.email) === needle ||
-        normalize(account.studentCode) === needle;
+        normalize(account.studentCode) === needle ||
+        normalize(account.teacherCode) === needle;
     }) || null;
   }
 
@@ -58,6 +104,7 @@ window.CL_AUTH = (function () {
       return {
         ok: false,
         code: "role",
+        accountRole: account.role,
         message: "Tài khoản này không thuộc vai trò đã chọn. Hãy chọn đúng vai trò rồi thử lại."
       };
     }
@@ -65,14 +112,17 @@ window.CL_AUTH = (function () {
       return {
         ok: false,
         code: "pending",
-        message: "Tài khoản đang chờ duyệt. Vui lòng quay lại sau khi quản trị viên phê duyệt."
+        message: "Hồ sơ " + (ROLE_LABELS[account.role] || "tài khoản").toLowerCase() + " của " + account.name +
+          " đang ở trạng thái Chờ duyệt. Quản trị viên chưa phê duyệt nên bạn chưa thể đăng nhập; vui lòng thử lại sau."
       };
     }
     if (account.status === "cancelled") {
+      const reason = account.cancelledReason ? " Lý do: " + account.cancelledReason : "";
       return {
         ok: false,
         code: "cancelled",
-        message: "Tài khoản đã bị hủy. Vui lòng liên hệ bộ phận hỗ trợ để được trợ giúp."
+        message: "Tài khoản " + account.name + " đã bị hủy hoặc từ chối phê duyệt." + reason +
+          " Vui lòng liên hệ quản trị viên để được xem xét lại."
       };
     }
     const session = {
@@ -80,7 +130,13 @@ window.CL_AUTH = (function () {
       role: account.role,
       loginAt: new Date().toISOString()
     };
-    CLStore.write("session", session);
+    if (!CLStore.write("session", session)) {
+      return {
+        ok: false,
+        code: "storage",
+        message: "Trình duyệt không cho phép lưu phiên đăng nhập. Vui lòng kiểm tra chế độ riêng tư hoặc bật lưu trữ trang web rồi thử lại."
+      };
+    }
     return {
       ok: true,
       account: getPublicAccount(account),
@@ -97,8 +153,20 @@ window.CL_AUTH = (function () {
       role: account.role,
       status: account.status,
       joinedAt: account.joinedAt,
+      createdAt: account.createdAt || "",
+      approvedAt: account.approvedAt || null,
+      cancelledAt: account.cancelledAt || null,
+      cancelledReason: account.cancelledReason || "",
       studentCode: account.studentCode || "",
-      className: account.className || ""
+      className: account.className || "",
+      targetCourseIds: Array.isArray(account.targetCourseIds) ? account.targetCourseIds.slice() : [],
+      learningGoal: account.learningGoal || "",
+      teacherCode: account.teacherCode || "",
+      department: account.department || "",
+      academicTitle: account.academicTitle || "",
+      teachingSubjects: Array.isArray(account.teachingSubjects) ? account.teachingSubjects.slice() : [],
+      adminDepartment: account.adminDepartment || "",
+      inviteVerified: account.inviteVerified === true
     };
   }
 
@@ -122,7 +190,7 @@ window.CL_AUTH = (function () {
   }
 
   function homeForRole(role) {
-    return resolveHref(ROLE_HOME[role] || "index.html");
+    return getHomeUrlByRole(role);
   }
 
   function roleLabel(role) {
@@ -138,11 +206,11 @@ window.CL_AUTH = (function () {
     const user = currentUser();
     if (!user) {
       const next = location.pathname.split("/").pop() + location.search;
-      location.href = resolveHref("login.html?next=" + encodeURIComponent(next));
+      location.href = CLStore.syncUrl(basePrefix() + "login.html?next=" + encodeURIComponent(next));
       return null;
     }
     if (allowed.length > 0 && allowed.indexOf(user.role) === -1) {
-      location.href = resolveHref("403.html");
+      location.href = CLStore.syncUrl("403.html");
       return null;
     }
     return user;
@@ -155,9 +223,19 @@ window.CL_AUTH = (function () {
     currentUser: currentUser,
     getAccounts: getAccounts,
     findAccount: findAccount,
+    getHomeUrlByRole: getHomeUrlByRole,
+    resolvePostLoginUrl: resolvePostLoginUrl,
     homeForRole: homeForRole,
     roleLabel: roleLabel,
     statusLabel: statusLabel,
     requireRole: requireRole
   };
+})();
+
+window.CLAuth = window.CL_AUTH;
+
+(function () {
+  const user = CL_AUTH.currentUser();
+  const settings = CLStore.read(user ? "settings-" + user.id : "settings-guest", null);
+  document.documentElement.setAttribute("data-theme", settings && settings.theme === "dark" ? "dark" : "light");
 })();
