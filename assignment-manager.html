@@ -1,0 +1,1173 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý bài tập &amp; đề kiểm tra · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header" class="navbar"></header>
+
+  <main class="page-main teacher-main" id="main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Đường dẫn">
+        <a href="lesson-editor.html">Không gian giảng viên</a>
+        <span class="crumb-sep" aria-hidden="true">›</span>
+        <span aria-current="page">Quản lý bài &amp; đề</span>
+      </nav>
+
+      <div class="teacher-head">
+        <div class="teacher-head-text">
+          <h1 class="page-title">Quản lý Bài tập &amp; Đề kiểm tra</h1>
+          <p class="page-sub">Tổ chức bài tập, theo dõi tiến độ và đánh giá hiệu quả học tập.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="create-assignment">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Tạo bài tập / Đề mới
+        </button>
+      </div>
+
+      <div id="assignments-loading" aria-hidden="true">
+        <div class="assignment-kpis">
+          <div class="card card-pad"><div class="skeleton skeleton-line u-w-50"></div><div class="skeleton skeleton-line u-w-32 u-h-30"></div><div class="skeleton skeleton-line u-w-70"></div></div>
+          <div class="card card-pad"><div class="skeleton skeleton-line u-w-50"></div><div class="skeleton skeleton-line u-w-32 u-h-30"></div><div class="skeleton skeleton-line u-w-70"></div></div>
+          <div class="card card-pad"><div class="skeleton skeleton-line u-w-50"></div><div class="skeleton skeleton-line u-w-32 u-h-30"></div><div class="skeleton skeleton-line u-w-70"></div></div>
+          <div class="card card-pad"><div class="skeleton skeleton-line u-w-50"></div><div class="skeleton skeleton-line u-w-32 u-h-30"></div><div class="skeleton skeleton-line u-w-70"></div></div>
+        </div>
+        <div class="card card-pad">
+          <div class="skeleton skeleton-line u-w-34 u-h-32"></div>
+          <div class="skeleton skeleton-line u-w-100 u-h-54"></div>
+          <div class="skeleton skeleton-line u-w-100 u-h-260"></div>
+        </div>
+      </div>
+
+      <div class="error-state" id="assignments-error" role="alert" hidden>
+        <div>
+          <strong>Không tải được danh sách bài tập</strong>
+          <p>Đã có lỗi khi kết nối dữ liệu. Vui lòng thử lại.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" id="assignments-retry">Thử lại</button>
+      </div>
+
+      <div id="assignments-content" hidden>
+        <div class="assignment-kpis">
+          <article class="card assignment-kpi">
+            <span class="assignment-kpi-icon is-primary" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 3.5h8l4 4v13H6z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M14 3.5v4h4M9 12h6M9 15.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <div class="assignment-kpi-main">
+              <div class="assignment-kpi-top">
+                <span class="kpi-label">Tổng bài &amp; đề</span>
+                <span class="badge badge-muted" id="kpi-semester">Học kỳ I</span>
+              </div>
+              <strong class="assignment-kpi-value" id="kpi-total">24</strong>
+              <p class="kpi-meta" id="kpi-breakdown">18 bài tập · 6 đề kiểm tra</p>
+            </div>
+          </article>
+          <article class="card assignment-kpi">
+            <span class="assignment-kpi-icon is-success" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.8"/><path d="m8 12.2 2.6 2.6 5.4-5.4" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </span>
+            <div class="assignment-kpi-main">
+              <div class="assignment-kpi-top"><span class="kpi-label">Đang mở</span></div>
+              <strong class="assignment-kpi-value" id="kpi-open">12</strong>
+              <p class="kpi-meta">Sẵn sàng nhận bài nộp</p>
+            </div>
+          </article>
+          <article class="card assignment-kpi">
+            <span class="assignment-kpi-icon is-warning" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="m4.5 16.5 9.8-9.8 3 3-9.8 9.8-4.2 1.2z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m12.8 8.2 3 3M14.3 4.8h5.2M17 2.5v4.6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+            <div class="assignment-kpi-main">
+              <div class="assignment-kpi-top"><span class="kpi-label">Bản nháp</span></div>
+              <strong class="assignment-kpi-value" id="kpi-draft">05</strong>
+              <p class="kpi-meta">Chưa xuất bản cho sinh viên</p>
+            </div>
+          </article>
+          <article class="card assignment-kpi">
+            <span class="assignment-kpi-icon is-muted" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M4 6.5h16M9.5 3.8v4M14.5 3.8v4M5.5 6.5v14h13v-14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 11.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <div class="assignment-kpi-main">
+              <div class="assignment-kpi-top"><span class="kpi-label">Đã đóng</span></div>
+              <strong class="assignment-kpi-value" id="kpi-closed">07</strong>
+              <p class="kpi-meta">Đã kết thúc nhận bài</p>
+            </div>
+          </article>
+        </div>
+
+        <section class="card assignment-card" aria-labelledby="assignment-table-title">
+          <div class="assignment-tabs-row">
+            <div class="tabs assignment-tabs" role="tablist" aria-label="Lọc theo loại bài">
+              <button class="tab" type="button" role="tab" aria-selected="true" data-type="all">Tất cả <span class="tab-count" id="tab-count-all">24</span></button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-type="assignment">Bài tập tự luyện <span class="tab-count" id="tab-count-assignment">18</span></button>
+              <button class="tab" type="button" role="tab" aria-selected="false" data-type="exam">Đề kiểm tra <span class="tab-count" id="tab-count-exam">06</span></button>
+            </div>
+            <button class="btn btn-outline btn-sm export-btn" type="button" id="export-csv">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3.5v11m0 0 4-4m-4 4-4-4M4.5 17.5v3h15v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Xuất danh sách
+            </button>
+          </div>
+
+          <div class="assignment-filters">
+            <div class="search-box assignment-search">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input class="input" id="filter-search" type="search" placeholder="Tìm tên bài tập, đề kiểm tra..." aria-label="Tìm tên bài tập hoặc đề kiểm tra">
+            </div>
+            <label class="filter-field">
+              <span class="visually-hidden">Môn học</span>
+              <select class="select" id="filter-course">
+                <option value="all">Tất cả môn học</option>
+                <option value="Giải tích 1">Giải tích 1</option>
+                <option value="Giải tích 2">Giải tích 2</option>
+                <option value="Đại số tuyến tính">Đại số tuyến tính</option>
+                <option value="Phương trình vi phân">Phương trình vi phân</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span class="visually-hidden">Trạng thái</span>
+              <select class="select" id="filter-status">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="open">Đang mở</option>
+                <option value="draft">Bản nháp</option>
+                <option value="closed">Đã đóng</option>
+              </select>
+            </label>
+            <button class="btn btn-outline btn-sm more-filter" type="button" id="more-filter" aria-expanded="false" aria-controls="advanced-filters">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              Bộ lọc khác
+            </button>
+            <span class="filter-result" id="filter-result">24 kết quả</span>
+          </div>
+
+          <div class="advanced-filters" id="advanced-filters" hidden>
+            <label class="filter-field">
+              <span class="filter-label">Chương</span>
+              <select class="select" id="filter-chapter">
+                <option value="all">Tất cả chương</option>
+                <option value="Chương 1">Chương 1</option>
+                <option value="Chương 2">Chương 2</option>
+                <option value="Chương 3">Chương 3</option>
+                <option value="Chương 4">Chương 4</option>
+                <option value="Chương 5">Chương 5</option>
+                <option value="Toàn phần">Toàn phần</option>
+              </select>
+            </label>
+            <button class="btn btn-ghost btn-sm" type="button" id="reset-filters">Xóa bộ lọc</button>
+          </div>
+
+          <div class="bulk-bar" id="bulk-bar" hidden>
+            <span>Đã chọn <strong id="selected-count">0</strong> mục</span>
+            <button class="btn btn-outline btn-sm" type="button" id="bulk-archive">Lưu trữ mục đã chọn</button>
+            <button class="btn btn-ghost btn-sm" type="button" id="clear-selection">Bỏ chọn</button>
+          </div>
+
+          <div class="table-wrap assignment-table-wrap">
+            <table class="table assignment-table" id="assignment-table">
+              <caption class="visually-hidden">Danh sách bài tập và đề kiểm tra</caption>
+              <thead>
+                <tr>
+                  <th class="check-cell"><label class="checkbox table-check"><input type="checkbox" id="select-all" aria-label="Chọn tất cả trên trang"><span class="visually-hidden">Chọn tất cả</span></label></th>
+                  <th>
+                    <button class="sort-btn" type="button" id="sort-name" aria-label="Sắp xếp theo tên">Tên bài / đề
+                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    </button>
+                  </th>
+                  <th>Loại</th>
+                  <th>Môn học</th>
+                  <th>Số câu &amp; Thời gian</th>
+                  <th>Hạn nộp</th>
+                  <th>Trạng thái</th>
+                  <th class="action-head">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="assignment-rows"></tbody>
+            </table>
+            <div id="assignment-empty" hidden></div>
+          </div>
+
+          <div class="assignment-foot">
+            <span id="range-text">Hiển thị 1–6 trong 24 bài tập &amp; đề kiểm tra</span>
+            <div class="assignment-pager">
+              <label class="page-size">Số dòng:
+                <select class="select" id="page-size" aria-label="Số dòng mỗi trang">
+                  <option value="6">6</option>
+                  <option value="12">12</option>
+                  <option value="24">24</option>
+                </select>
+              </label>
+              <div class="pagination" id="assignment-pagination" aria-label="Phân trang bài tập"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="assignment-tip-row">
+          <p class="assignment-tip">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1" fill="currentColor"/></svg>
+            Mẹo: Nhân bản một bài tập để tái sử dụng câu hỏi cho lớp học khác.
+          </p>
+          <span class="semester-note">Học kỳ I, 2026–2027</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <dialog class="modal assignment-modal" id="assignment-modal" aria-labelledby="assignment-modal-title">
+    <form class="modal-body" id="assignment-form" novalidate>
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" id="assignment-modal-eyebrow">Nội dung mới</p>
+          <h2 class="modal-title" id="assignment-modal-title">Tạo bài tập / Đề mới</h2>
+        </div>
+        <button class="icon-btn" type="button" id="close-assignment-modal" aria-label="Đóng hộp thoại">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="as-title">Tên bài tập / Đề kiểm tra</label>
+        <input class="input" id="as-title" type="text" maxlength="120" autocomplete="off" placeholder="Ví dụ: Ứng dụng đạo hàm" aria-describedby="as-title-error">
+        <p class="field-error" id="as-title-error" hidden></p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="as-type">Loại</label>
+          <select class="select" id="as-type" aria-describedby="as-type-error">
+            <option value="assignment">Bài tập tự luyện</option>
+            <option value="exam">Đề kiểm tra</option>
+          </select>
+          <p class="field-error" id="as-type-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="as-status">Trạng thái</label>
+          <select class="select" id="as-status">
+            <option value="open">Đang mở</option>
+            <option value="draft">Bản nháp</option>
+            <option value="closed">Đã đóng</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="as-course">Môn học</label>
+          <select class="select" id="as-course" aria-describedby="as-course-error">
+            <option value="Giải tích 1">Giải tích 1</option>
+            <option value="Giải tích 2">Giải tích 2</option>
+            <option value="Đại số tuyến tính">Đại số tuyến tính</option>
+            <option value="Phương trình vi phân">Phương trình vi phân</option>
+          </select>
+          <p class="field-error" id="as-course-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="as-chapter">Chương</label>
+          <select class="select" id="as-chapter" aria-describedby="as-chapter-error">
+            <option value="Chương 1">Chương 1</option>
+            <option value="Chương 2">Chương 2</option>
+            <option value="Chương 3">Chương 3</option>
+            <option value="Chương 4">Chương 4</option>
+            <option value="Chương 5">Chương 5</option>
+            <option value="Toàn phần">Toàn phần</option>
+          </select>
+          <p class="field-error" id="as-chapter-error" hidden></p>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="as-questions">Số câu hỏi</label>
+          <input class="input" id="as-questions" type="number" min="1" max="200" step="1" inputmode="numeric" aria-describedby="as-questions-error">
+          <p class="field-error" id="as-questions-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="as-minutes">Thời gian (phút)</label>
+          <input class="input" id="as-minutes" type="number" min="1" max="600" step="1" inputmode="numeric" aria-describedby="as-minutes-error">
+          <p class="field-error" id="as-minutes-error" hidden></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="as-due">Hạn nộp</label>
+        <input class="input" id="as-due" type="datetime-local" aria-describedby="as-due-hint as-due-error">
+        <p class="field-hint" id="as-due-hint">Để trống nếu chưa thiết lập hạn nộp. Hạn nộp không được trước hôm nay.</p>
+        <p class="field-error" id="as-due-error" hidden></p>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" id="cancel-assignment">Hủy bỏ</button>
+        <button class="btn btn-primary" type="submit" id="submit-assignment">Lưu bài tập</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="modal assignment-view-modal" id="assignment-view-modal" aria-labelledby="assignment-view-title">
+    <div class="modal-body">
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow">Chi tiết bài &amp; đề</p>
+          <h2 class="modal-title" id="assignment-view-title"></h2>
+        </div>
+        <button class="icon-btn" type="button" id="close-view-modal" aria-label="Đóng chi tiết">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="view-detail-grid" id="assignment-view-body"></div>
+      <div class="modal-actions">
+        <button class="btn btn-primary" type="button" id="view-close-btn">Đóng</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script defer src="js/mock-data.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/nav.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/api.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.requireRole("teacher");
+      if (!user) {
+        return;
+      }
+
+      const loading = document.getElementById("assignments-loading");
+      const errorBox = document.getElementById("assignments-error");
+      const content = document.getElementById("assignments-content");
+      const retryButton = document.getElementById("assignments-retry");
+      const rowsBox = document.getElementById("assignment-rows");
+      const emptyBox = document.getElementById("assignment-empty");
+      const table = document.getElementById("assignment-table");
+      const searchInput = document.getElementById("filter-search");
+      const courseFilter = document.getElementById("filter-course");
+      const statusFilter = document.getElementById("filter-status");
+      const chapterFilter = document.getElementById("filter-chapter");
+      const moreFilter = document.getElementById("more-filter");
+      const advanced = document.getElementById("advanced-filters");
+      const resultLabel = document.getElementById("filter-result");
+      const pageSizeSelect = document.getElementById("page-size");
+      const pagination = document.getElementById("assignment-pagination");
+      const rangeText = document.getElementById("range-text");
+      const selectAll = document.getElementById("select-all");
+      const bulkBar = document.getElementById("bulk-bar");
+      const selectedCount = document.getElementById("selected-count");
+      const modal = document.getElementById("assignment-modal");
+      const form = document.getElementById("assignment-form");
+      const viewModal = document.getElementById("assignment-view-modal");
+      const STATUS = {
+        open: { label: "Đang mở", className: "is-open" },
+        draft: { label: "Bản nháp", className: "is-draft" },
+        closed: { label: "Đã đóng", className: "is-closed" }
+      };
+      let assignments = [];
+      let exams = [];
+      let typeFilter = "all";
+      let query = "";
+      let sortDirection = "asc";
+      let page = 1;
+      let pageSize = 6;
+      let selected = new Set();
+      let editingId = "";
+      let lastFocused = null;
+
+      function pad(value) {
+        return String(value).padStart(2, "0");
+      }
+
+      function statusInfo(status) {
+        return STATUS[status] || STATUS.draft;
+      }
+
+      function typeLabel(type) {
+        return type === "exam" ? "Đề kiểm tra" : "Bài tập";
+      }
+
+      function iconFor(type) {
+        if (type === "exam") {
+          return '<span class="row-type-icon is-exam" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3.5h8l4 4v13H6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3.5v4h4M9 12h6M9 15h4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span>';
+        }
+        return '<span class="row-type-icon is-assignment" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 3.5h8l4 4v13H6z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3.5v4h4M9.5 12.2l1.5 1.5 3-3.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+      }
+
+      function dueParts(value) {
+        const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/);
+        if (!match) {
+          return null;
+        }
+        return {
+          date: match[3] + "/" + match[2] + "/" + match[1],
+          time: match[4] + ":" + match[5]
+        };
+      }
+
+      function dueText(value) {
+        const parts = dueParts(value);
+        return parts ? parts.date + " " + parts.time : "—";
+      }
+
+      function dueMarkup(dueAt) {
+        const parts = dueParts(dueAt);
+        if (!parts) {
+          return '<span class="due-empty">Chưa thiết lập</span>';
+        }
+        return '<span class="due-date">' + parts.date + '</span><span class="due-time">' + parts.time + "</span>";
+      }
+
+      function filteredItems() {
+        const normalized = query.trim().toLowerCase();
+        const list = assignments.filter(function (item) {
+          const typeOk = typeFilter === "all" || item.type === typeFilter;
+          const courseOk = courseFilter.value === "all" || item.course === courseFilter.value;
+          const statusOk = statusFilter.value === "all" || item.status === statusFilter.value;
+          const chapterOk = chapterFilter.value === "all" || item.chapter === chapterFilter.value;
+          const searchOk = !normalized || item.title.toLowerCase().indexOf(normalized) !== -1 ||
+            (item.subtitle + " " + item.course).toLowerCase().indexOf(normalized) !== -1;
+          return typeOk && courseOk && statusOk && chapterOk && searchOk;
+        });
+        list.sort(function (a, b) {
+          const result = a.title.localeCompare(b.title, "vi");
+          return sortDirection === "asc" ? result : -result;
+        });
+        return list;
+      }
+
+      function renderKpis() {
+        const open = assignments.filter(function (item) { return item.status === "open"; }).length;
+        const draft = assignments.filter(function (item) { return item.status === "draft"; }).length;
+        const closed = assignments.filter(function (item) { return item.status === "closed"; }).length;
+        const exams = assignments.filter(function (item) { return item.type === "exam"; }).length;
+        document.getElementById("kpi-total").textContent = assignments.length;
+        document.getElementById("kpi-breakdown").textContent = (assignments.length - exams) + " bài tập · " + exams + " đề kiểm tra";
+        document.getElementById("kpi-open").textContent = open;
+        document.getElementById("kpi-draft").textContent = pad(draft);
+        document.getElementById("kpi-closed").textContent = pad(closed);
+        document.getElementById("tab-count-all").textContent = assignments.length;
+        document.getElementById("tab-count-assignment").textContent = pad(assignments.length - exams);
+        document.getElementById("tab-count-exam").textContent = pad(exams);
+      }
+
+      function buildPages(totalPages) {
+        const buttons = [];
+        let start = Math.max(1, page - 2);
+        let end = Math.min(totalPages, start + 4);
+        start = Math.max(1, end - 4);
+        for (let index = start; index <= end; index += 1) {
+          buttons.push(index);
+        }
+        return buttons;
+      }
+
+      function renderTable() {
+        const items = filteredItems();
+        const total = items.length;
+        const totalPages = Math.max(1, Math.ceil(total / pageSize));
+        if (page > totalPages) {
+          page = totalPages;
+        }
+        const startIndex = (page - 1) * pageSize;
+        const pageItems = items.slice(startIndex, startIndex + pageSize);
+        resultLabel.textContent = total + " kết quả";
+        table.hidden = total === 0;
+        emptyBox.hidden = total !== 0;
+        if (!total) {
+          emptyBox.innerHTML = CLUI.emptyState({
+            title: "Không tìm thấy bài tập phù hợp",
+            description: "Thử thay đổi từ khóa hoặc bộ lọc để xem thêm kết quả.",
+            actionHtml: '<button class="btn btn-outline btn-sm" type="button" data-clear-filters>Xóa bộ lọc</button>'
+          });
+        } else {
+          emptyBox.innerHTML = "";
+        }
+        rowsBox.innerHTML = pageItems.map(function (item) {
+          const status = statusInfo(item.status);
+          const checked = selected.has(item.id);
+          return '<tr data-id="' + item.id + '">' +
+            '<td class="check-cell" data-label="Chọn"><label class="checkbox table-check"><input type="checkbox" data-row-check="' +
+              item.id + '"' + (checked ? " checked" : "") + ' aria-label="Chọn ' + CLUI.escapeHtml(item.title) + '"><span class="visually-hidden">Chọn</span></label></td>' +
+            '<td data-label="Tên bài / đề"><div class="row-name">' + iconFor(item.type) +
+              '<div><strong>' + CLUI.escapeHtml(item.title) + '</strong><span class="row-sub">' + CLUI.escapeHtml(item.subtitle) + "</span></div></div></td>" +
+            '<td data-label="Loại"><span class="type-badge is-' + item.type + '">' + typeLabel(item.type) + "</span></td>" +
+            '<td data-label="Môn học" class="cell-course">' + CLUI.escapeHtml(item.course) + "</td>" +
+            '<td data-label="Số câu & Thời gian"><span class="cell-questions">' + item.questionCount + " câu • " + item.minutes + " phút</span></td>" +
+            '<td data-label="Hạn nộp"><span class="due-cell">' + dueMarkup(item.dueAt) + "</span></td>" +
+            '<td data-label="Trạng thái"><span class="status-chip ' + status.className + '"><i aria-hidden="true"></i>' + status.label + "</span></td>" +
+            '<td data-label="Thao tác"><div class="row-actions">' +
+              '<button class="row-icon-btn" type="button" data-edit="' + item.id + '" aria-label="Sửa ' + CLUI.escapeHtml(item.title) + '" title="Sửa"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m4.5 16.5 9.8-9.8 3 3-9.8 9.8-4.2 1.2z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m12.8 8.2 3 3" stroke="currentColor" stroke-width="1.7"/></svg></button>' +
+              '<button class="row-icon-btn" type="button" data-duplicate="' + item.id + '" aria-label="Nhân bản ' + CLUI.escapeHtml(item.title) + '" title="Nhân bản"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="8" y="8" width="11" height="12" rx="1.6" stroke="currentColor" stroke-width="1.7"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4H5.6A1.6 1.6 0 0 0 4 5.6v10.9A1.5 1.5 0 0 0 5.5 18H8" stroke="currentColor" stroke-width="1.7"/></svg></button>' +
+              '<details class="row-menu"><summary class="row-icon-btn" aria-label="Thao tác khác cho ' + CLUI.escapeHtml(item.title) + '" title="Thêm thao tác"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="6" cy="12" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="18" cy="12" r="1.4" fill="currentColor"/></svg></summary>' +
+                '<div class="row-menu-list"><button type="button" data-view="' + item.id + '">Xem chi tiết</button>' +
+                '<button type="button" class="menu-danger-text" data-archive="' + item.id + '"' + (item.status === "closed" ? " disabled" : "") + ">" +
+                (item.status === "closed" ?
+                  (item.type === "exam" ? "Đã hủy đề" : "Đã lưu trữ") :
+                  (item.type === "exam" ? "Hủy đề kiểm tra" : "Lưu trữ")) + "</button></div></details>" +
+            "</div></td></tr>";
+        }).join("");
+
+        rangeText.textContent = total ?
+          "Hiển thị " + (startIndex + 1) + "–" + Math.min(startIndex + pageSize, total) +
+          " trong " + total + " bài tập & đề kiểm tra" :
+          "Hiển thị 0 trong 0 bài tập & đề kiểm tra";
+
+        pagination.innerHTML = (() => {
+          if (totalPages <= 1) {
+            return "";
+          }
+          let html = '<button class="page-btn page-arrow" type="button" data-page="' + (page - 1) + '" aria-label="Trang trước"' + (page === 1 ? " disabled" : "") + ">‹</button>";
+          buildPages(totalPages).forEach(function (number) {
+            html += '<button class="page-btn" type="button" data-page="' + number + '"' +
+              (number === page ? ' aria-current="page"' : "") + ">" + number + "</button>";
+          });
+          html += '<button class="page-btn page-arrow" type="button" data-page="' + (page + 1) + '" aria-label="Trang sau"' + (page === totalPages ? " disabled" : "") + ">›</button>";
+          return html;
+        })();
+
+        const pageIds = pageItems.map(function (item) { return item.id; });
+        selectAll.checked = pageIds.length > 0 && pageIds.every(function (id) { return selected.has(id); });
+        selectAll.indeterminate = !selectAll.checked && pageIds.some(function (id) { return selected.has(id); });
+        renderBulk();
+      }
+
+      function renderBulk() {
+        bulkBar.hidden = selected.size === 0;
+        selectedCount.textContent = selected.size;
+      }
+
+      function renderAll() {
+        renderKpis();
+        renderTable();
+      }
+
+      function clearFormErrors() {
+        ["title", "type", "course", "chapter", "questions", "minutes", "due"].forEach(function (key) {
+          const input = document.getElementById("as-" + key);
+          const error = document.getElementById("as-" + key + "-error");
+          if (error) {
+            error.hidden = true;
+            error.textContent = "";
+          }
+          if (input) {
+            input.removeAttribute("aria-invalid");
+          }
+        });
+      }
+
+      function setError(key, message) {
+        const input = document.getElementById("as-" + key);
+        const error = document.getElementById("as-" + key + "-error");
+        if (input) {
+          input.setAttribute("aria-invalid", "true");
+        }
+        if (error) {
+          error.textContent = message;
+          error.hidden = false;
+        }
+      }
+
+      function localDateTime(value) {
+        if (!value) {
+          return "";
+        }
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) {
+          return "";
+        }
+        const local = new Date(date.getTime() - date.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0, 16);
+      }
+
+      function openModal(item) {
+        lastFocused = document.activeElement;
+        clearFormErrors();
+        editingId = item ? item.id : "";
+        document.getElementById("assignment-modal-title").textContent = item ? "Chỉnh sửa bài tập / Đề" : "Tạo bài tập / Đề mới";
+        document.getElementById("assignment-modal-eyebrow").textContent = item ? "Cập nhật nội dung" : "Nội dung mới";
+        document.getElementById("submit-assignment").textContent = item ? "Lưu thay đổi" : "Lưu bài tập";
+        document.getElementById("as-title").value = item ? item.title : "";
+        document.getElementById("as-type").value = item ? item.type : "assignment";
+        document.getElementById("as-status").value = item ? item.status : "draft";
+        document.getElementById("as-course").value = item ? item.course : "Giải tích 1";
+        document.getElementById("as-chapter").value = item ? item.chapter : "Chương 1";
+        document.getElementById("as-questions").value = item ? item.questionCount : 10;
+        document.getElementById("as-minutes").value = item ? item.minutes : 30;
+        const today = new Date();
+        const todayStamp = localDateTime(new Date(today.getFullYear(), today.getMonth(), today.getDate()));
+        const due = document.getElementById("as-due");
+        due.min = todayStamp;
+        due.value = item && item.dueAt ? String(item.dueAt).slice(0, 16) : "";
+        modal.showModal();
+        window.setTimeout(function () {
+          document.getElementById("as-title").focus();
+        }, 40);
+      }
+
+      function closeModal() {
+        modal.close();
+      }
+
+      function validateForm() {
+        clearFormErrors();
+        let ok = true;
+        const title = document.getElementById("as-title").value.trim();
+        if (!title) {
+          setError("title", "Vui lòng nhập tên bài tập hoặc đề kiểm tra.");
+          ok = false;
+        } else if (title.length < 5) {
+          setError("title", "Tên cần tối thiểu 5 ký tự.");
+          ok = false;
+        }
+        if (!document.getElementById("as-type").value) {
+          setError("type", "Vui lòng chọn loại.");
+          ok = false;
+        }
+        if (!document.getElementById("as-course").value) {
+          setError("course", "Vui lòng chọn môn học.");
+          ok = false;
+        }
+        if (!document.getElementById("as-chapter").value) {
+          setError("chapter", "Vui lòng chọn chương.");
+          ok = false;
+        }
+        const questionCount = Number(document.getElementById("as-questions").value);
+        if (!Number.isFinite(questionCount) || questionCount <= 0 || questionCount > 200 || questionCount % 1 !== 0) {
+          setError("questions", "Số câu hỏi phải là số nguyên lớn hơn 0.");
+          ok = false;
+        }
+        const minutes = Number(document.getElementById("as-minutes").value);
+        if (!Number.isFinite(minutes) || minutes <= 0 || minutes > 600) {
+          setError("minutes", "Thời gian phải lớn hơn 0 phút.");
+          ok = false;
+        }
+        const due = document.getElementById("as-due");
+        if (due.value) {
+          const dueDate = new Date(due.value);
+          const today = new Date();
+          today.setHours(0, 0, 0, 0);
+          if (Number.isNaN(dueDate.getTime()) || dueDate < today) {
+            setError("due", "Hạn nộp không được trước hôm nay.");
+            ok = false;
+          }
+        }
+        return ok;
+      }
+
+      function syncExamForAssignment(item) {
+        if (!item || item.type !== "exam") {
+          return;
+        }
+        const now = new Date().toISOString();
+        let exam = exams.find(function (entry) {
+          return entry.id === item.examId;
+        }) || exams.find(function (entry) {
+          return entry.assignmentId === item.id;
+        });
+        if (!exam) {
+          exam = {
+            id: "exam-" + Date.now() + "-" + String(Math.floor(Math.random() * 1000)),
+            assignmentId: item.id,
+            title: item.title,
+            course: item.course,
+            courseId: item.courseId,
+            classCode: "CTK46A",
+            semester: "HỌC KỲ II / NĂM HỌC 2025–2026",
+            durationSec: (item.minutes || 0) * 60,
+            questionCount: item.questionCount || 0,
+            totalPoints: 10,
+            scorePerQuestion: item.questionCount ? Math.round((10 / item.questionCount) * 100) / 100 : 0,
+            studentName: "",
+            studentCode: "",
+            studentClass: "",
+            status: "draft",
+            createdAt: now,
+            updatedAt: now,
+            publishedAt: null,
+            cancelledAt: null,
+            questions: []
+          };
+          exams.unshift(exam);
+        }
+        const target = item.status === "closed" ? "cancelled" : item.status === "open" ? "published" : "draft";
+        exam.assignmentId = item.id;
+        exam.title = item.title;
+        exam.course = item.course;
+        exam.courseId = item.courseId;
+        exam.durationSec = (item.minutes || 0) * 60;
+        exam.questionCount = item.questionCount || 0;
+        exam.scorePerQuestion = exam.questionCount ? Math.round((10 / exam.questionCount) * 100) / 100 : 0;
+        exam.updatedAt = now;
+        if (target === "published") {
+          exam.publishedAt = exam.publishedAt || now;
+        }
+        exam.cancelledAt = target === "cancelled" ? (exam.cancelledAt || now) : null;
+        exam.status = target;
+        item.examId = exam.id;
+        CLStore.setCollection("exams", exams);
+      }
+
+      function cancelLinkedExam(item) {
+        if (!item || !item.examId) {
+          return;
+        }
+        const exam = exams.find(function (entry) {
+          return entry.id === item.examId;
+        });
+        if (exam) {
+          exam.status = "cancelled";
+          exam.cancelledAt = exam.cancelledAt || new Date().toISOString();
+          exam.updatedAt = exam.cancelledAt;
+        }
+        CLStore.setCollection("exams", exams);
+      }
+
+      function submitAssignment() {
+        if (!validateForm()) {
+          return;
+        }
+        const courseName = document.getElementById("as-course").value;
+        const courseId = CLAPI.courseIdByName(courseName);
+        try {
+          CLAPI.requireInstructor(courseId);
+        } catch (error) {
+          CLUI.toast(error.message + " (403)", "error");
+          return;
+        }
+        const button = document.getElementById("submit-assignment");
+        CLUI.setButtonLoading(button, "Đang lưu…");
+        CLAPI.run(function () {
+          return true;
+        }, { min: 280, max: 520 }).then(function () {
+          const title = document.getElementById("as-title").value.trim();
+          const type = document.getElementById("as-type").value;
+          const chapter = document.getElementById("as-chapter").value;
+          const dueValue = document.getElementById("as-due").value;
+          const status = document.getElementById("as-status").value;
+          const now = new Date().toISOString();
+          const data = {
+            title: title,
+            type: type,
+            typeLabel: typeLabel(type),
+            subtitle: (type === "exam" ? "Đề kiểm tra" : "Bài tập tự luyện") + " · " + chapter,
+            course: courseName,
+            courseId: courseId,
+            chapter: chapter,
+            questionCount: Number(document.getElementById("as-questions").value),
+            minutes: Number(document.getElementById("as-minutes").value),
+            dueAt: dueValue ? dueValue + ":00.000Z" : null,
+            status: status,
+            closedAt: status === "closed" ? now : null,
+            archivedAt: null
+          };
+          if (editingId) {
+            const item = assignments.find(function (entry) {
+              return entry.id === editingId;
+            });
+            if (item) {
+              Object.assign(item, data);
+              if (type === "exam") {
+                syncExamForAssignment(item);
+              } else {
+                cancelLinkedExam(item);
+              }
+            }
+            CLUI.toast("Đã cập nhật “" + title + "”.", "success");
+          } else {
+            const created = Object.assign({ id: "a" + Date.now(), examId: "" }, data);
+            assignments.unshift(created);
+            if (type === "exam") {
+              syncExamForAssignment(created);
+            }
+            CLUI.toast("Đã tạo “" + title + "”.", "success");
+            page = 1;
+          }
+          CLAPI.saveOwnedCollection("assignments", assignments, courseId);
+          CLUI.resetButton(button);
+          modal.close();
+          renderAll();
+        }).catch(function () {
+          CLUI.resetButton(button);
+          CLUI.toast("Không lưu được bài tập. Vui lòng thử lại.", "error");
+        });
+      }
+
+      async function duplicateAssignment(id) {
+        const source = assignments.find(function (item) {
+          return item.id === id;
+        });
+        if (!source) {
+          return;
+        }
+        try {
+          CLAPI.requireInstructor(source.courseId || CLAPI.courseIdByName(source.course));
+        } catch (error) {
+          CLUI.toast(error.message + " (403)", "error");
+          return;
+        }
+        const copy = Object.assign({}, source, {
+          id: "a" + Date.now(),
+          title: source.title + " (bản sao)",
+          status: "draft",
+          dueAt: source.dueAt,
+          subtitle: source.subtitle,
+          examId: "",
+          closedAt: null,
+          archivedAt: null
+        });
+        assignments.unshift(copy);
+        if (copy.type === "exam") {
+          syncExamForAssignment(copy);
+        }
+        CLAPI.saveOwnedCollection("assignments", assignments, copy.courseId || CLAPI.courseIdByName(copy.course));
+        typeFilter = "all";
+        document.querySelectorAll(".assignment-tabs .tab").forEach(function (tab) {
+          tab.setAttribute("aria-selected", tab.getAttribute("data-type") === "all" ? "true" : "false");
+        });
+        page = 1;
+        renderAll();
+        CLUI.toast("Đã nhân bản “" + source.title + "” thành bản nháp.", "success");
+      }
+
+      async function archiveAssignment(id) {
+        const item = assignments.find(function (entry) {
+          return entry.id === id;
+        });
+        if (!item || item.status === "closed") {
+          return;
+        }
+        const isExam = item.type === "exam";
+        try {
+          CLAPI.requireInstructor(item.courseId || CLAPI.courseIdByName(item.course));
+        } catch (error) {
+          CLUI.toast(error.message + " (403)", "error");
+          return;
+        }
+        const confirmed = await CLUI.confirmDialog({
+          title: isExam ? "Hủy đề kiểm tra?" : "Lưu trữ bài tập?",
+          message: isExam ?
+            "“" + item.title + "” sẽ chuyển sang trạng thái Đã hủy, ghi nhận cancelledAt và không còn nhận bài làm." :
+            "“" + item.title + "” sẽ chuyển sang trạng thái Đã đóng và không còn nhận bài nộp. Bạn có thể mở lại bằng cách chỉnh sửa trạng thái.",
+          confirmLabel: isExam ? "Hủy đề" : "Lưu trữ",
+          cancelLabel: "Hủy bỏ",
+          danger: true
+        });
+        if (!confirmed) {
+          return;
+        }
+        item.status = "closed";
+        item.closedAt = new Date().toISOString();
+        if (isExam) {
+          syncExamForAssignment(item);
+        }
+        CLAPI.saveOwnedCollection("assignments", assignments, item.courseId || CLAPI.courseIdByName(item.course));
+        renderAll();
+        CLUI.toast(isExam ? "Đã hủy đề “" + item.title + "”." : "Đã lưu trữ “" + item.title + "”.", "success");
+      }
+
+      async function archiveSelected() {
+        const targets = assignments.filter(function (item) {
+          return selected.has(item.id) && item.status !== "closed";
+        });
+        if (!targets.length) {
+          CLUI.toast("Các mục đã chọn đều đã được lưu trữ.", "info");
+          return;
+        }
+        const confirmed = await CLUI.confirmDialog({
+          title: "Lưu trữ các mục đã chọn?",
+          message: targets.length + " bài tập / đề kiểm tra sẽ chuyển sang trạng thái Đã đóng.",
+          confirmLabel: "Lưu trữ",
+          cancelLabel: "Hủy bỏ",
+          danger: true
+        });
+        if (!confirmed) {
+          return;
+        }
+        try {
+          CLAPI.requireInstructor(targets.map(function (item) {
+            return item.courseId || CLAPI.courseIdByName(item.course);
+          }));
+        } catch (error) {
+          CLUI.toast(error.message + " (403)", "error");
+          return;
+        }
+        const now = new Date().toISOString();
+        targets.forEach(function (item) {
+          item.status = "closed";
+          item.closedAt = now;
+          if (item.type === "exam") {
+            syncExamForAssignment(item);
+          }
+        });
+        selected.clear();
+        CLAPI.saveOwnedCollection("assignments", assignments, targets.map(function (item) {
+          return item.courseId || CLAPI.courseIdByName(item.course);
+        }));
+        renderAll();
+        CLUI.toast("Đã lưu trữ " + targets.length + " mục.", "success");
+      }
+
+      function openView(id) {
+        const item = assignments.find(function (entry) {
+          return entry.id === id;
+        });
+        if (!item) {
+          return;
+        }
+        const status = statusInfo(item.status);
+        document.getElementById("assignment-view-title").textContent = item.title;
+        document.getElementById("assignment-view-body").innerHTML =
+          '<div><span>Loại</span><strong>' + typeLabel(item.type) + "</strong></div>" +
+          '<div><span>Môn học</span><strong>' + CLUI.escapeHtml(item.course) + "</strong></div>" +
+          '<div><span>Chương</span><strong>' + CLUI.escapeHtml(item.chapter) + "</strong></div>" +
+          '<div><span>Số câu hỏi</span><strong>' + item.questionCount + " câu</strong></div>" +
+          '<div><span>Thời gian</span><strong>' + item.minutes + " phút</strong></div>" +
+          '<div><span>Hạn nộp</span><strong>' + (item.dueAt ? dueText(item.dueAt) : "Chưa thiết lập") + "</strong></div>" +
+          '<div><span>Trạng thái</span><strong>' + status.label + "</strong></div>";
+        viewModal.showModal();
+      }
+
+      function exportCsv() {
+        const items = filteredItems();
+        if (!items.length) {
+          CLUI.toast("Không có dữ liệu phù hợp để xuất.", "warning");
+          return;
+        }
+        const header = ["Tên bài / đề", "Loại", "Môn học", "Chương", "Số câu", "Thời gian (phút)", "Hạn nộp", "Trạng thái"];
+        const lines = [header].concat(items.map(function (item) {
+          return [
+            item.title,
+            typeLabel(item.type),
+            item.course,
+            item.chapter,
+            item.questionCount,
+            item.minutes,
+            item.dueAt ? dueText(item.dueAt) : "Chưa thiết lập",
+            statusInfo(item.status).label
+          ];
+        }));
+        const csv = lines.map(function (line) {
+          return line.map(function (cell) {
+            return '"' + String(cell).replace(/"/g, '""') + '"';
+          }).join(",");
+        }).join("\r\n");
+        const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "calculuslab-bai-tap-de-kiem-tra.csv";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 1000);
+        CLUI.toast("Đã xuất " + items.length + " mục ra tệp CSV.", "success");
+      }
+
+      function clearFilters() {
+        searchInput.value = "";
+        courseFilter.value = "all";
+        statusFilter.value = "all";
+        chapterFilter.value = "all";
+        query = "";
+        page = 1;
+        renderTable();
+      }
+
+      function load() {
+        loading.hidden = false;
+        errorBox.hidden = true;
+        content.hidden = true;
+        CLAPI.run(function () {
+          return {
+            assignments: CLStore.getCollection("assignments", CL_DATA.assignments),
+            exams: CLStore.getCollection("exams", CL_DATA.exams)
+          };
+        }, { min: 280, max: 620 }).then(function (data) {
+          assignments = data.assignments.map(function (item) {
+            if (typeof item.closedAt === "undefined") {
+              item.closedAt = item.status === "closed" ?
+                new Date(item.dueAt || Date.now()).toISOString() : null;
+            }
+            if (typeof item.archivedAt === "undefined") {
+              item.archivedAt = null;
+            }
+            item.courseId = item.courseId || CLAPI.courseIdByName(item.course);
+            return item;
+          });
+          exams = data.exams || [];
+          loading.hidden = true;
+          content.hidden = false;
+          renderAll();
+        }).catch(function () {
+          loading.hidden = true;
+          errorBox.hidden = false;
+        });
+      }
+
+      document.getElementById("create-assignment").addEventListener("click", function () {
+        openModal(null);
+      });
+      document.getElementById("close-assignment-modal").addEventListener("click", closeModal);
+      document.getElementById("cancel-assignment").addEventListener("click", closeModal);
+      document.getElementById("close-view-modal").addEventListener("click", function () {
+        viewModal.close();
+      });
+      document.getElementById("view-close-btn").addEventListener("click", function () {
+        viewModal.close();
+      });
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+          closeModal();
+        }
+      });
+      viewModal.addEventListener("click", function (event) {
+        if (event.target === viewModal) {
+          viewModal.close();
+        }
+      });
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        submitAssignment();
+      });
+      ["as-title", "as-questions", "as-minutes", "as-due"].forEach(function (id) {
+        const input = document.getElementById(id);
+        input.addEventListener("blur", function () {
+          if (input.getAttribute("aria-invalid") === "true") {
+            validateForm();
+          }
+        });
+      });
+
+      document.querySelectorAll(".assignment-tabs .tab").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          typeFilter = tab.getAttribute("data-type");
+          document.querySelectorAll(".assignment-tabs .tab").forEach(function (item) {
+            item.setAttribute("aria-selected", item === tab ? "true" : "false");
+            item.tabIndex = item === tab ? 0 : -1;
+          });
+          page = 1;
+          renderTable();
+        });
+      });
+
+      searchInput.addEventListener("input", CLUI.debounce(function () {
+        query = searchInput.value;
+        page = 1;
+        renderTable();
+      }, 220));
+      [courseFilter, statusFilter, chapterFilter].forEach(function (select) {
+        select.addEventListener("change", function () {
+          page = 1;
+          renderTable();
+        });
+      });
+      pageSizeSelect.addEventListener("change", function () {
+        pageSize = Number(pageSizeSelect.value);
+        page = 1;
+        renderTable();
+      });
+      moreFilter.addEventListener("click", function () {
+        const open = advanced.hidden;
+        advanced.hidden = !open;
+        moreFilter.setAttribute("aria-expanded", open ? "true" : "false");
+      });
+      document.getElementById("reset-filters").addEventListener("click", clearFilters);
+      document.getElementById("sort-name").addEventListener("click", function () {
+        sortDirection = sortDirection === "asc" ? "desc" : "asc";
+        this.setAttribute("aria-label", "Sắp xếp theo tên " + (sortDirection === "asc" ? "tăng dần" : "giảm dần"));
+        renderTable();
+      });
+      pagination.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-page]");
+        if (!button || button.disabled) {
+          return;
+        }
+        page = Number(button.getAttribute("data-page"));
+        renderTable();
+      });
+      rowsBox.addEventListener("change", function (event) {
+        const checkbox = event.target.closest("[data-row-check]");
+        if (!checkbox) {
+          return;
+        }
+        const id = checkbox.getAttribute("data-row-check");
+        if (checkbox.checked) {
+          selected.add(id);
+        } else {
+          selected.delete(id);
+        }
+        renderTable();
+      });
+      selectAll.addEventListener("change", function () {
+        const items = filteredItems().slice((page - 1) * pageSize, page * pageSize);
+        items.forEach(function (item) {
+          if (selectAll.checked) {
+            selected.add(item.id);
+          } else {
+            selected.delete(item.id);
+          }
+        });
+        renderTable();
+      });
+      rowsBox.addEventListener("click", function (event) {
+        const edit = event.target.closest("[data-edit]");
+        if (edit) {
+          const item = assignments.find(function (entry) { return entry.id === edit.getAttribute("data-edit"); });
+          if (item) {
+            openModal(item);
+          }
+          return;
+        }
+        const duplicate = event.target.closest("[data-duplicate]");
+        if (duplicate) {
+          duplicateAssignment(duplicate.getAttribute("data-duplicate"));
+          return;
+        }
+        const view = event.target.closest("[data-view]");
+        if (view) {
+          openView(view.getAttribute("data-view"));
+          return;
+        }
+        const archive = event.target.closest("[data-archive]");
+        if (archive && !archive.disabled) {
+          archiveAssignment(archive.getAttribute("data-archive"));
+        }
+      });
+      rowsBox.addEventListener("toggle", function (event) {
+        const detail = event.target.closest(".row-menu");
+        if (!detail || !detail.open) {
+          return;
+        }
+        rowsBox.querySelectorAll(".row-menu[open]").forEach(function (menu) {
+          if (menu !== detail) {
+            menu.open = false;
+          }
+        });
+      }, true);
+      document.getElementById("bulk-archive").addEventListener("click", archiveSelected);
+      document.getElementById("clear-selection").addEventListener("click", function () {
+        selected.clear();
+        renderTable();
+      });
+      emptyBox.addEventListener("click", function (event) {
+        if (event.target.closest("[data-clear-filters]")) {
+          clearFilters();
+        }
+      });
+      document.getElementById("export-csv").addEventListener("click", exportCsv);
+      retryButton.addEventListener("click", load);
+      load();
+    });
+  </script>
+</body>
+</html>
