@@ -8,7 +8,7 @@ Tài liệu này đối chiếu từng màn hình với tệp HTML, vai trò đ�
 - **Học sinh:** tài khoản `demo.sv`.
 - **Giáo viên:** tài khoản `demo.gv`.
 - **Quản trị viên:** tài khoản `demo.admin`.
-- Các trang chỉ dành cho một vai trò sẽ chuyển khách tới `login.html?next=...` và chuyển sai vai trò tới `pages/403.html`.
+- Các trang chỉ dành cho một vai trò sẽ chuyển khách tới `pages/login.html?next=...` và chuyển sai vai trò tới `pages/403.html`.
 
 ## Danh sách màn hình
 
