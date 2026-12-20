@@ -1567,3 +1567,108 @@ html[data-theme="dark"] .notif-item.is-unread .notif-icon {
 .drawer-actions .menu-danger {
   color: var(--danger);
 }
+.auth-body {
+  background: var(--bg);
+}
+
+.auth-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) 460px;
+  align-items: center;
+  gap: 64px;
+  width: min(100% - 96px, 1200px);
+  min-height: 100vh;
+  margin-inline: auto;
+  padding: 56px 0;
+}
+
+.auth-hero {
+  max-width: 580px;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 64px;
+  color: var(--ink);
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.brand-lockup .brand-mark {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+
+.auth-hero h1 {
+  margin: 0 0 20px;
+  font-size: clamp(40px, 4.4vw, 62px);
+  font-weight: 800;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  color: var(--ink);
+}
+
+.auth-hero p {
+  max-width: 470px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+.auth-card {
+  padding: 32px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+
+.auth-title {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.auth-sub {
+  margin: 4px 0 24px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 22px;
+}
+
+.auth-form .field {
+  margin: 0;
+}
+
+.forgot-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -4px;
+}
+
+.forgot-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+.google-btn {
+  gap: 10px;
+}
+
+.google-btn svg {
+  width: 18px;
+  height: 18px;
+}
