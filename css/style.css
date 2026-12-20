@@ -9403,3 +9403,77 @@ html[data-theme="dark"] .notif-item.is-unread .notif-icon {
 .notif-note svg {
   flex: none;
 }
+
+/* === SV1 COMPONENTS === */
+/* === SV2 COMPONENTS === */
+
+/* === UTILITY CLASSES === */
+.cl-u-01 { height:10px;width:26px; }
+.cl-u-02 { height:92px;margin-top:12px; }
+.cl-u-03 { height:12px;margin-top:12px; }
+.cl-u-04 { height:12px;margin-top:8px;width:70%; }
+.cl-u-05 { height:24px;width:24px; }
+.cl-u-06 { height:118px;margin-top:12px; }
+.cl-u-07 { height:14px;margin-top:14px; }
+.cl-u-08 { height:14px;margin-top:8px;width:60%; }
+.cl-u-09 { height:14px;width:55%; }
+.cl-u-10 { height:12px;margin-top:8px;width:35%; }
+.cl-u-11 { width: 38%; }
+.cl-u-12 { width: 76%; height: 34px; }
+.cl-u-13 { width: 92%; }
+.cl-u-14 { width: 64%; }
+.cl-u-15 { margin-top: 24px; }
+.cl-u-16 { width: 46%; }
+.cl-u-17 { height: 300px; }
+.cl-u-18 { width: 30%; }
+.cl-u-19 { width: 68%; height: 28px; }
+.cl-u-20 { height: 120px; margin: 18px 0; }
+.cl-u-21 { width: 52%; }
+.cl-u-22 { width: 44%; }
+.cl-u-23 { width: 48%; }
+.cl-u-24 { height: 280px; }
+.cl-u-25 { width: 25%; }
+.cl-u-26 { width: 22%; }
+.cl-u-27 { width: 64%; height: 26px; }
+.cl-u-28 { height: 120px; margin: 20px 0; }
+.cl-u-29 { width: 70%; }
+.cl-u-30 { width: 56%; }
+.cl-u-31 { width: 62%; }
+.cl-u-32 { margin-bottom: 16px; }
+.cl-u-33 { width: 60%; }
+.cl-u-34 { height: 200px; }
+.cl-u-35 { width: 34%; height: 28px; }
+.cl-u-36 { height: 240px; }
+.cl-u-37 { --value: 80; }
+.cl-u-38 { height: 380px; }
+.cl-u-39 { height: 170px; }
+.cl-u-40 { height: 150px; }
+.cl-u-41 { width: 4%; }
+.cl-u-42 { --value: 0; }
+.cl-u-43 { width: 20%; }
+.cl-u-44 { width: 100%; height: 42px; }
+.cl-u-45 { width: 100%; height: 92px; }
+.cl-u-46 { width: 84%; height: 92px; }
+.cl-u-47 { width: 40%; }
+.cl-u-48 { width: 100%; height: 180px; }
+.cl-u-49 { width: 50%; }
+.cl-u-50 { width: 32%; height: 30px; }
+.cl-u-51 { width: 34%; height: 32px; }
+.cl-u-52 { width: 100%; height: 54px; }
+.cl-u-53 { width: 100%; height: 260px; }
+.cl-u-54 { width: 100%; height: 44px; }
+.cl-u-55 { width: 100%; height: 58px; }
+.cl-u-56 { margin-bottom: 18px; }
+.cl-u-57 { width: 66%; }
+.cl-u-58 { height: 220px; }
+.cl-u-59 { width: 100%; height: 120px; }
+.cl-u-60 { width: 30%; height: 34px; }
+.cl-u-61 { width: 34%; }
+.cl-u-62 { width: 26%; }
+.cl-u-63 { height: 210px; }
+.cl-u-64 { width: 28%; height: 30px; }
+.cl-u-65 { width: 100%; height: 280px; }
+.cl-u-66 { width: 100%; height: 48px; }
+.cl-u-67 { width: 28%; height: 24px; }
+.cl-u-68 { width: 72%; }
+.cl-u-69 { width: 78%; }
