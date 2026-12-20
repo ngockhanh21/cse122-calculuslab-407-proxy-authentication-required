@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body class="auth-body">
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <main class="auth-page" id="main">
+    <section class="auth-hero" aria-labelledby="hero-title">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M15.6 4.2c-1.9-1.1-3.7-.4-4 1.6l-2 11.4c-.3 2-2.1 2.7-4 1.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+        </span>
+        <span>Toán cao cấp</span>
+      </div>
+      <h1 id="hero-title">Học toán,<br>theo cách rõ ràng hơn.</h1>
+      <p>Biến những công thức khó thành điều dễ hiểu. Đăng nhập để tiếp tục hành trình của bạn.</p>
+    </section>
+
+    <section class="auth-card" aria-labelledby="login-title">
+      <h2 class="auth-title" id="login-title">Chào mừng trở lại!</h2>
+      <p class="auth-sub">Đăng nhập vào tài khoản của bạn.</p>
+
+      <div class="segmented" role="tablist" aria-label="Chọn vai trò đăng nhập">
+        <button type="button" role="tab" id="tab-student" aria-selected="true" aria-controls="login-form" tabindex="0" data-role="student">Học sinh</button>
+        <button type="button" role="tab" id="tab-teacher" aria-selected="false" aria-controls="login-form" tabindex="-1" data-role="teacher">Giáo viên</button>
+        <button type="button" role="tab" id="tab-admin" aria-selected="false" aria-controls="login-form" tabindex="-1" data-role="admin">Quản trị viên</button>
+      </div>
+
+      <div class="form-alert" id="login-alert" role="alert" hidden>
+        <span class="form-alert-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" fill="#F8D3D3"/><path d="M10 6v5" stroke="#9B1C1C" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14" r="1.1" fill="#9B1C1C"/></svg>
+        </span>
+        <span id="login-alert-text"></span>
+      </div>
+
+      <form class="auth-form" id="login-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="identifier" id="identifier-label">Mã học sinh hoặc email</label>
+          <input class="input" id="identifier" name="identifier" type="text" autocomplete="username" placeholder="Nhập mã học sinh hoặc email" aria-describedby="identifier-error">
+          <p class="field-error" id="identifier-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="password">Mật khẩu</label>
+          <div class="input-wrap">
+            <input class="input" id="password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" aria-describedby="password-error">
+            <button class="input-action" type="button" id="password-toggle" aria-label="Hiện mật khẩu">Hiện</button>
+          </div>
+          <p class="field-error" id="password-error" hidden></p>
+        </div>
+
+        <div class="forgot-row">
+          <a class="forgot-link" href="forgot-password.html">Quên mật khẩu?</a>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit" id="login-submit">Đăng nhập</button>
+
+        <div class="divider">hoặc</div>
+
+        <button class="btn btn-outline btn-block google-btn" type="button" id="google-login">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.4 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24Z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10 0 12s.4 3.8 1.2 5.4l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9Z"/></svg>
+          Đăng nhập bằng Google
+        </button>
+      </form>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script defer src="../js/mock-data.js"></script>
+  <script defer src="../js/store.js"></script>
+  <script defer src="../js/auth.js"></script>
+  <script defer src="../js/ui.js"></script>
+  <script defer src="../js/validate.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const roleCopy = {
+        student: { label: "Mã học sinh hoặc email", placeholder: "Nhập mã học sinh hoặc email" },
+        teacher: { label: "Email", placeholder: "Nhập email" },
+        admin: { label: "Email", placeholder: "Nhập email" }
+      };
+
+      const tabList = document.querySelector(".segmented");
+      const tabs = Array.prototype.slice.call(tabList.querySelectorAll("[role='tab']"));
+      const identifierInput = document.getElementById("identifier");
+      const identifierLabel = document.getElementById("identifier-label");
+      const passwordInput = document.getElementById("password");
+      const passwordToggle = document.getElementById("password-toggle");
+      const submitButton = document.getElementById("login-submit");
+      const loginForm = document.getElementById("login-form");
+      const alertBox = document.getElementById("login-alert");
+      const alertText = document.getElementById("login-alert-text");
+      let activeRole = "student";
+
+      function hideAlert() {
+        alertBox.hidden = true;
+        alertText.textContent = "";
+      }
+
+      function showAlert(message) {
+        alertText.textContent = message;
+        alertBox.hidden = false;
+      }
+
+      function selectRole(role, focusInput) {
+        activeRole = role;
+        tabs.forEach(function (tab) {
+          const selected = tab.dataset.role === role;
+          tab.setAttribute("aria-selected", selected ? "true" : "false");
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected && focusInput) {
+            tab.focus();
+          }
+        });
+        identifierLabel.textContent = roleCopy[role].label;
+        identifierInput.placeholder = roleCopy[role].placeholder;
+        CLValidate.clearError(identifierInput);
+        CLValidate.clearError(passwordInput);
+        hideAlert();
+      }
+
+      function nextTabIndex(current, step) {
+        return (current + step + tabs.length) % tabs.length;
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () {
+          selectRole(tab.dataset.role, false);
+          identifierInput.focus();
+        });
+        tab.addEventListener("keydown", function (event) {
+          let targetIndex = null;
+          if (event.key === "ArrowRight") {
+            targetIndex = nextTabIndex(index, 1);
+          } else if (event.key === "ArrowLeft") {
+            targetIndex = nextTabIndex(index, -1);
+          } else if (event.key === "Home") {
+            targetIndex = 0;
+          } else if (event.key === "End") {
+            targetIndex = tabs.length - 1;
+          }
+          if (targetIndex !== null) {
+            event.preventDefault();
+            selectRole(tabs[targetIndex].dataset.role, true);
+          }
+        });
+      });
+
+      function showPassword() {
+        passwordInput.type = "text";
+        passwordToggle.textContent = "Ẩn";
+        passwordToggle.setAttribute("aria-label", "Ẩn mật khẩu");
+        passwordInput.focus();
+      }
+
+      function hidePassword() {
+        passwordInput.type = "password";
+        passwordToggle.textContent = "Hiện";
+        passwordToggle.setAttribute("aria-label", "Hiện mật khẩu");
+        passwordInput.focus();
+      }
+
+      passwordToggle.addEventListener("click", function () {
+        if (passwordInput.type === "password") {
+          showPassword();
+        } else {
+          hidePassword();
+        }
+      });
+
+      function validateIdentifier() {
+        const message = CLValidate.firstError(identifierInput.value, [
+          { type: "required", message: "Vui lòng nhập mã học sinh hoặc email." }
+        ]);
+        if (message) {
+          CLValidate.showError(identifierInput, message);
+          return false;
+        }
+        CLValidate.clearError(identifierInput);
+        return true;
+      }
+
+      function validatePassword() {
+        const message = CLValidate.firstError(passwordInput.value, [
+          { type: "required", message: "Vui lòng nhập mật khẩu." },
+          { type: "minLength", min: 6, message: "Mật khẩu tối thiểu 6 ký tự." }
+        ]);
+        if (message) {
+          CLValidate.showError(passwordInput, message);
+          return false;
+        }
+        CLValidate.clearError(passwordInput);
+        return true;
+      }
+
+      identifierInput.addEventListener("blur", validateIdentifier);
+      passwordInput.addEventListener("blur", validatePassword);
+      identifierInput.addEventListener("input", function () {
+        if (identifierInput.getAttribute("aria-invalid") === "true") {
+          validateIdentifier();
+        }
+      });
+      passwordInput.addEventListener("input", function () {
+        if (passwordInput.getAttribute("aria-invalid") === "true") {
+          validatePassword();
+        }
+      });
+
+      document.getElementById("google-login").addEventListener("click", function () {
+        CLUI.toast("Đăng nhập bằng Google đang ở chế độ demo. Vui lòng dùng tài khoản mẫu.", "info", 5000);
+      });
+
+      loginForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        hideAlert();
+        const identifierOk = validateIdentifier();
+        const passwordOk = validatePassword();
+        if (!identifierOk || !passwordOk) {
+          if (!identifierOk) {
+            identifierInput.focus();
+          } else {
+            passwordInput.focus();
+          }
+          return;
+        }
+        CLUI.setButtonLoading(submitButton, "Đang đăng nhập…");
+        window.setTimeout(function () {
+          const result = CL_AUTH.login({
+            identifier: identifierInput.value.trim(),
+            password: passwordInput.value,
+            role: activeRole
+          });
+          if (!result.ok) {
+            CLUI.resetButton(submitButton);
+            showAlert(result.message);
+            return;
+          }
+          CLUI.resetButton(submitButton);
+          CLUI.toast("Đăng nhập thành công. Đang chuyển hướng…", "success", 3000);
+          const params = new URLSearchParams(location.search);
+          const next = params.get("next");
+          let target = CL_AUTH.homeForRole(result.account.role);
+          if (result.account.role === "student" && next && /^[a-z0-9._-]+\.html(\?.*)?$/i.test(next)) {
+            target = /^index\.html(\?.*)?$/i.test(next) ? "../" + next : next;
+          }
+          window.setTimeout(function () {
+            location.href = target;
+          }, 450);
+        }, 500);
+      });
+    });
+  </script>
+</body>
+</html>
