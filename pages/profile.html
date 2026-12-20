@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hồ sơ cá nhân · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header" class="navbar"></header>
+
+  <main class="page-main account-main" id="main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Đường dẫn">
+        <a href="../index.html">CalculusLab</a>
+        <span class="crumb-sep" aria-hidden="true">›</span>
+        <span aria-current="page">Hồ sơ cá nhân</span>
+      </nav>
+
+      <div class="account-head">
+        <div>
+          <h1 class="page-title">Hồ sơ cá nhân</h1>
+          <p class="page-sub">Quản lý thông tin hiển thị và bảo mật tài khoản của bạn.</p>
+        </div>
+        <a class="btn btn-outline" href="notifications.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.5 2.5h15L18 16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Xem thông báo
+        </a>
+      </div>
+
+      <div class="profile-grid">
+        <aside class="card profile-summary" aria-label="Thông tin tài khoản">
+          <div class="profile-avatar" id="profile-avatar" aria-hidden="true">M</div>
+          <h2 class="profile-name" id="profile-display-name">Minh An</h2>
+          <p class="profile-email" id="profile-summary-email">minhan@example.com</p>
+          <div class="profile-badges">
+            <span class="badge badge-primary" id="profile-role">Quản trị viên</span>
+            <span class="badge badge-success" id="profile-status">Đã duyệt</span>
+          </div>
+          <div class="profile-meta">
+            <div class="profile-meta-row">
+              <span>Mã tài khoản</span>
+              <strong id="profile-code">demo.admin</strong>
+            </div>
+            <div class="profile-meta-row">
+              <span>Ngày tham gia</span>
+              <strong id="profile-joined">20/12/2025</strong>
+            </div>
+            <div class="profile-meta-row" id="profile-student-row" hidden>
+              <span>Mã sinh viên</span>
+              <strong id="profile-student-code">2551361617</strong>
+            </div>
+            <div class="profile-meta-row" id="profile-class-row" hidden>
+              <span>Lớp</span>
+              <strong id="profile-class">67TTNT1</strong>
+            </div>
+          </div>
+          <p class="profile-hint">Ảnh đại diện được tạo tự động từ chữ cái đầu trong tên của bạn.</p>
+        </aside>
+
+        <div class="profile-column">
+          <section class="card profile-card" aria-labelledby="profile-info-title">
+            <div class="profile-card-head">
+              <div>
+                <h2 class="card-title" id="profile-info-title">Thông tin cá nhân</h2>
+                <p class="card-sub">Tên hiển thị trên thanh điều hướng và trong lớp học.</p>
+              </div>
+            </div>
+            <form class="profile-form" id="profile-form" novalidate>
+              <div class="field">
+                <label class="field-label" for="profile-name">Họ và tên</label>
+                <input class="input" id="profile-name" type="text" maxlength="60" autocomplete="name" aria-describedby="profile-name-error">
+                <p class="field-error" id="profile-name-error" hidden></p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="profile-email">Email</label>
+                <input class="input" id="profile-email" type="email" maxlength="120" autocomplete="email" aria-describedby="profile-email-error">
+                <p class="field-error" id="profile-email-error" hidden></p>
+              </div>
+              <div class="profile-actions">
+                <button class="btn btn-primary" type="submit" id="save-profile">Lưu thay đổi</button>
+              </div>
+            </form>
+          </section>
+
+          <section class="card profile-card" aria-labelledby="password-title">
+            <div class="profile-card-head">
+              <div>
+                <h2 class="card-title" id="password-title">Đổi mật khẩu</h2>
+                <p class="card-sub">Sử dụng mật khẩu tối thiểu 6 ký tự để bảo vệ tài khoản.</p>
+              </div>
+              <span class="profile-security-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8.5 10V7.5a3.5 3.5 0 0 1 7 0V10" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="15" r="1.3" fill="currentColor"/></svg>
+              </span>
+            </div>
+            <form class="profile-form" id="password-form" novalidate>
+              <div class="field">
+                <label class="field-label" for="password-current">Mật khẩu hiện tại</label>
+                <input class="input" id="password-current" type="password" maxlength="60" autocomplete="current-password" aria-describedby="password-current-error">
+                <p class="field-error" id="password-current-error" hidden></p>
+              </div>
+              <div class="field-row">
+                <div class="field">
+                  <label class="field-label" for="password-new">Mật khẩu mới</label>
+                  <input class="input" id="password-new" type="password" maxlength="60" autocomplete="new-password" aria-describedby="password-new-error">
+                  <p class="field-error" id="password-new-error" hidden></p>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="password-confirm">Nhập lại mật khẩu mới</label>
+                  <input class="input" id="password-confirm" type="password" maxlength="60" autocomplete="new-password" aria-describedby="password-confirm-error">
+                  <p class="field-error" id="password-confirm-error" hidden></p>
+                </div>
+              </div>
+              <div class="profile-actions">
+                <button class="btn btn-primary" type="submit" id="save-password">Cập nhật mật khẩu</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script defer src="../js/mock-data.js"></script>
+  <script defer src="../js/store.js"></script>
+  <script defer src="../js/auth.js"></script>
+  <script defer src="../js/nav.js"></script>
+  <script defer src="../js/ui.js"></script>
+  <script defer src="../js/api.js"></script>
+  <script defer src="../js/validate.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.requireRole([]);
+      if (!user) {
+        return;
+      }
+
+      const nameInput = document.getElementById("profile-name");
+      const emailInput = document.getElementById("profile-email");
+      const profileForm = document.getElementById("profile-form");
+      const passwordForm = document.getElementById("password-form");
+      const saveProfileButton = document.getElementById("save-profile");
+      const savePasswordButton = document.getElementById("save-password");
+
+      function fillSummary(account) {
+        document.getElementById("profile-avatar").textContent = (account.name.split(/\s+/).pop() || "?").charAt(0).toUpperCase();
+        document.getElementById("profile-display-name").textContent = account.name;
+        document.getElementById("profile-summary-email").textContent = account.email;
+        document.getElementById("profile-role").textContent = CL_AUTH.roleLabel(account.role);
+        const status = document.getElementById("profile-status");
+        status.textContent = CL_AUTH.statusLabel(account.status);
+        status.className = "badge " + (account.status === "approved" ? "badge-success" : account.status === "pending" ? "badge-warning" : "badge-danger");
+        document.getElementById("profile-code").textContent = account.code;
+        document.getElementById("profile-joined").textContent = CLUI.formatDate(account.joinedAt);
+        const studentRow = document.getElementById("profile-student-row");
+        const classRow = document.getElementById("profile-class-row");
+        studentRow.hidden = !account.studentCode;
+        classRow.hidden = !account.className;
+        document.getElementById("profile-student-code").textContent = account.studentCode || "";
+        document.getElementById("profile-class").textContent = account.className || "";
+      }
+
+      function clearError(input, errorId) {
+        input.removeAttribute("aria-invalid");
+        const error = document.getElementById(errorId);
+        error.hidden = true;
+        error.textContent = "";
+      }
+
+      function showError(input, errorId, message) {
+        input.setAttribute("aria-invalid", "true");
+        const error = document.getElementById(errorId);
+        error.textContent = message;
+        error.hidden = false;
+      }
+
+      function loadProfile() {
+        const account = CL_AUTH.getAccounts().find(function (item) {
+          return item.id === user.id;
+        }) || user;
+        nameInput.value = account.name;
+        emailInput.value = account.email;
+        fillSummary(account);
+      }
+
+      function validateProfile() {
+        clearError(nameInput, "profile-name-error");
+        clearError(emailInput, "profile-email-error");
+        let ok = true;
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        if (!name) {
+          showError(nameInput, "profile-name-error", "Vui lòng nhập họ và tên.");
+          ok = false;
+        } else if (name.length < 2) {
+          showError(nameInput, "profile-name-error", "Họ và tên cần tối thiểu 2 ký tự.");
+          ok = false;
+        }
+        if (!email) {
+          showError(emailInput, "profile-email-error", "Vui lòng nhập email.");
+          ok = false;
+        } else if (!CLValidate.emailPattern.test(email)) {
+          showError(emailInput, "profile-email-error", "Email chưa đúng định dạng.");
+          ok = false;
+        } else {
+          const accounts = CL_AUTH.getAccounts();
+          const duplicate = accounts.some(function (item) {
+            return item.id !== user.id && item.email.toLowerCase() === email.toLowerCase();
+          });
+          if (duplicate) {
+            showError(emailInput, "profile-email-error", "Email này đã được dùng cho tài khoản khác.");
+            ok = false;
+          }
+        }
+        return ok;
+      }
+
+      function saveProfile() {
+        if (!validateProfile()) {
+          return;
+        }
+        CLUI.setButtonLoading(saveProfileButton, "Đang lưu…");
+        CLAPI.run(function () {
+          return true;
+        }, { min: 260, max: 520 }).then(function () {
+          const accounts = CL_AUTH.getAccounts();
+          const account = accounts.find(function (item) {
+            return item.id === user.id;
+          });
+          if (account) {
+            account.name = nameInput.value.trim();
+            account.email = emailInput.value.trim();
+            CLStore.setCollection("accounts", accounts);
+            fillSummary(account);
+          }
+          CLUI.resetButton(saveProfileButton);
+          CL_NAV.render();
+          CLUI.toast("Đã cập nhật thông tin cá nhân.", "success");
+        }).catch(function () {
+          CLUI.resetButton(saveProfileButton);
+          CLUI.toast("Không lưu được thông tin. Vui lòng thử lại.", "error");
+        });
+      }
+
+      function validatePassword() {
+        const currentInput = document.getElementById("password-current");
+        const newInput = document.getElementById("password-new");
+        const confirmInput = document.getElementById("password-confirm");
+        [["password-current", "password-current-error"], ["password-new", "password-new-error"], ["password-confirm", "password-confirm-error"]].forEach(function (item) {
+          clearError(document.getElementById(item[0]), item[1]);
+        });
+        let ok = true;
+        const accounts = CL_AUTH.getAccounts();
+        const account = accounts.find(function (item) {
+          return item.id === user.id;
+        });
+        if (!currentInput.value) {
+          showError(currentInput, "password-current-error", "Vui lòng nhập mật khẩu hiện tại.");
+          ok = false;
+        } else if (!account || account.password !== currentInput.value) {
+          showError(currentInput, "password-current-error", "Mật khẩu hiện tại chưa đúng.");
+          ok = false;
+        }
+        if (!newInput.value) {
+          showError(newInput, "password-new-error", "Vui lòng nhập mật khẩu mới.");
+          ok = false;
+        } else if (newInput.value.length < 6) {
+          showError(newInput, "password-new-error", "Mật khẩu mới cần tối thiểu 6 ký tự.");
+          ok = false;
+        } else if (account && newInput.value === account.password) {
+          showError(newInput, "password-new-error", "Mật khẩu mới cần khác mật khẩu hiện tại.");
+          ok = false;
+        }
+        if (!confirmInput.value) {
+          showError(confirmInput, "password-confirm-error", "Vui lòng nhập lại mật khẩu mới.");
+          ok = false;
+        } else if (confirmInput.value !== newInput.value) {
+          showError(confirmInput, "password-confirm-error", "Mật khẩu nhập lại chưa khớp.");
+          ok = false;
+        }
+        return ok;
+      }
+
+      function savePassword() {
+        if (!validatePassword()) {
+          return;
+        }
+        CLUI.setButtonLoading(savePasswordButton, "Đang cập nhật…");
+        CLAPI.run(function () {
+          return true;
+        }, { min: 260, max: 520 }).then(function () {
+          const accounts = CL_AUTH.getAccounts();
+          const account = accounts.find(function (item) {
+            return item.id === user.id;
+          });
+          if (account) {
+            account.password = document.getElementById("password-new").value;
+            CLStore.setCollection("accounts", accounts);
+          }
+          passwordForm.reset();
+          CLUI.resetButton(savePasswordButton);
+          CLUI.toast("Đã cập nhật mật khẩu. Hãy dùng mật khẩu mới ở lần đăng nhập sau.", "success");
+        }).catch(function () {
+          CLUI.resetButton(savePasswordButton);
+          CLUI.toast("Không cập nhật được mật khẩu. Vui lòng thử lại.", "error");
+        });
+      }
+
+      profileForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        saveProfile();
+      });
+      passwordForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        savePassword();
+      });
+      nameInput.addEventListener("blur", function () {
+        if (this.getAttribute("aria-invalid") === "true") {
+          validateProfile();
+        }
+      });
+      emailInput.addEventListener("blur", function () {
+        if (this.getAttribute("aria-invalid") === "true") {
+          validateProfile();
+        }
+      });
+      loadProfile();
+    });
+  </script>
+</body>
+</html>
