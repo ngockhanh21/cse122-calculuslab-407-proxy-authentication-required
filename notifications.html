@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thông báo · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header" class="navbar"></header>
+
+  <main class="page-main account-main" id="main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Đường dẫn">
+        <a href="profile.html">Tài khoản</a>
+        <span class="crumb-sep" aria-hidden="true">›</span>
+        <span aria-current="page">Thông báo</span>
+      </nav>
+
+      <div class="account-head">
+        <div>
+          <h1 class="page-title">Thông báo</h1>
+          <p class="page-sub">Cập nhật mới nhất về lớp học, bài nộp và hoạt động của bạn.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="mark-all-read">Đánh dấu tất cả đã đọc</button>
+      </div>
+
+      <section class="card notif-card" aria-labelledby="notif-list-title">
+        <div class="notif-card-head">
+          <div class="tabs notif-tabs" role="tablist" aria-label="Lọc thông báo">
+            <button class="tab" type="button" role="tab" aria-selected="true" data-notif-filter="all">Tất cả <span class="tab-count" id="notif-all-count">0</span></button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-notif-filter="unread">Chưa đọc <span class="tab-count" id="notif-unread-count">0</span></button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-notif-filter="read">Đã đọc <span class="tab-count" id="notif-read-count">0</span></button>
+          </div>
+          <span class="notif-summary" id="notif-summary">0 thông báo</span>
+        </div>
+
+        <div id="notif-loading" aria-hidden="true">
+          <div class="notif-skeleton"><span class="skeleton skeleton-line u-w-34"></span><span class="skeleton skeleton-line u-w-72"></span></div>
+          <div class="notif-skeleton"><span class="skeleton skeleton-line u-w-40"></span><span class="skeleton skeleton-line u-w-64"></span></div>
+          <div class="notif-skeleton"><span class="skeleton skeleton-line u-w-30"></span><span class="skeleton skeleton-line u-w-78"></span></div>
+        </div>
+
+        <div class="error-state notif-error" id="notif-error" role="alert" hidden>
+          <div>
+            <strong>Không tải được thông báo</strong>
+            <p>Đã có lỗi khi kết nối dữ liệu. Vui lòng thử lại.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" type="button" id="notif-retry">Thử lại</button>
+        </div>
+
+        <div class="notif-list" id="notif-list" hidden></div>
+        <div id="notif-empty" hidden></div>
+      </section>
+
+      <p class="notif-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1" fill="currentColor"/></svg>
+        Thông báo được sắp xếp theo thời gian và chỉ hiển thị cho vai trò đang đăng nhập.
+      </p>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script defer src="js/mock-data.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/nav.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/api.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.requireRole([]);
+      if (!user) {
+        return;
+      }
+
+      const listBox = document.getElementById("notif-list");
+      const emptyBox = document.getElementById("notif-empty");
+      const loadingBox = document.getElementById("notif-loading");
+      const errorBox = document.getElementById("notif-error");
+      const retryButton = document.getElementById("notif-retry");
+      const markAllButton = document.getElementById("mark-all-read");
+      const summary = document.getElementById("notif-summary");
+      let items = [];
+      let filter = "all";
+
+      function roleItems() {
+        return CLStore.getCollection("notifications", CL_DATA.notifications).filter(function (item) {
+          return item.role === user.role;
+        });
+      }
+
+      function counts() {
+        const unread = items.filter(function (item) { return !item.read; }).length;
+        document.getElementById("notif-all-count").textContent = items.length;
+        document.getElementById("notif-unread-count").textContent = unread;
+        document.getElementById("notif-read-count").textContent = items.length - unread;
+        markAllButton.disabled = unread === 0;
+      }
+
+      function filteredItems() {
+        if (filter === "unread") {
+          return items.filter(function (item) { return !item.read; });
+        }
+        if (filter === "read") {
+          return items.filter(function (item) { return item.read; });
+        }
+        return items;
+      }
+
+      function iconMarkup(item) {
+        if (item.role === "admin") {
+          return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>';
+        }
+        if (item.title.toLowerCase().indexOf("chấm") !== -1 || item.title.toLowerCase().indexOf("điểm") !== -1) {
+          return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 4.5h14v15H5z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.5 12 2.4 2.4 4.6-5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        }
+        return '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.5 2.5h15L18 16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+      }
+
+      function itemMarkup(item) {
+        return '<article class="notif-item' + (item.read ? "" : " is-unread") + '" data-notif-id="' + item.id + '">' +
+          '<span class="notif-dot" aria-hidden="true"></span>' +
+          '<span class="notif-icon" aria-hidden="true">' + iconMarkup(item) + "</span>" +
+          '<div class="notif-content">' +
+            '<div class="notif-title-row"><h3>' + CLUI.escapeHtml(item.title) + "</h3><span class=\"notif-time\">" + CLUI.escapeHtml(item.time) + "</span></div>" +
+            '<p>' + CLUI.escapeHtml(item.description) + "</p>" +
+            (item.read ? '<span class="notif-read-label">Đã đọc</span>' : '<button class="link-btn notif-mark" type="button" data-mark-read="' + item.id + '">Đánh dấu đã đọc</button>') +
+          "</div></article>";
+      }
+
+      function render() {
+        counts();
+        const visible = filteredItems();
+        listBox.hidden = visible.length === 0;
+        emptyBox.hidden = visible.length !== 0;
+        listBox.innerHTML = visible.map(itemMarkup).join("");
+        summary.textContent = visible.length + " thông báo";
+        if (visible.length === 0) {
+          const unread = items.filter(function (item) { return !item.read; }).length;
+          if (filter === "unread" && unread === 0) {
+            emptyBox.innerHTML = CLUI.emptyState({
+              title: "Bạn đã đọc hết thông báo",
+              description: "Khi có cập nhật mới, thông báo sẽ xuất hiện tại đây.",
+              actionHtml: '<button class="btn btn-outline btn-sm" type="button" data-show-all>Xem tất cả</button>'
+            });
+          } else {
+            emptyBox.innerHTML = CLUI.emptyState({
+              title: "Chưa có thông báo phù hợp",
+              description: "Thử chọn bộ lọc khác để xem các thông báo đã có.",
+              actionHtml: '<button class="btn btn-outline btn-sm" type="button" data-show-all>Xem tất cả</button>'
+            });
+          }
+        }
+      }
+
+      function saveItems() {
+        const all = CLStore.getCollection("notifications", CL_DATA.notifications).map(function (item) {
+          const current = items.find(function (entry) { return entry.id === item.id; });
+          return current || item;
+        });
+        CLStore.setCollection("notifications", all);
+      }
+
+      function markRead(id) {
+        const item = items.find(function (entry) { return entry.id === id; });
+        if (!item || item.read) {
+          return;
+        }
+        item.read = true;
+        saveItems();
+        render();
+        CL_NAV.render();
+        CLUI.toast("Đã đánh dấu thông báo là đã đọc.", "success");
+      }
+
+      function markAllRead() {
+        const unread = items.filter(function (item) { return !item.read; });
+        if (unread.length === 0) {
+          return;
+        }
+        unread.forEach(function (item) {
+          item.read = true;
+        });
+        saveItems();
+        render();
+        CL_NAV.render();
+        CLUI.toast("Đã đánh dấu tất cả " + unread.length + " thông báo là đã đọc.", "success");
+      }
+
+      function load() {
+        loadingBox.hidden = false;
+        errorBox.hidden = true;
+        listBox.hidden = true;
+        emptyBox.hidden = true;
+        CLAPI.run(function () {
+          return roleItems();
+        }, { min: 280, max: 580 }).then(function (data) {
+          items = data;
+          loadingBox.hidden = true;
+          render();
+        }).catch(function () {
+          loadingBox.hidden = true;
+          errorBox.hidden = false;
+        });
+      }
+
+      document.querySelectorAll("[data-notif-filter]").forEach(function (tab) {
+        tab.addEventListener("click", function () {
+          filter = tab.getAttribute("data-notif-filter");
+          document.querySelectorAll("[data-notif-filter]").forEach(function (item) {
+            item.setAttribute("aria-selected", item === tab ? "true" : "false");
+            item.tabIndex = item === tab ? 0 : -1;
+          });
+          render();
+        });
+      });
+      listBox.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-mark-read]");
+        if (button) {
+          markRead(button.getAttribute("data-mark-read"));
+        }
+      });
+      emptyBox.addEventListener("click", function (event) {
+        if (event.target.closest("[data-show-all]")) {
+          filter = "all";
+          document.querySelectorAll("[data-notif-filter]").forEach(function (tab) {
+            tab.setAttribute("aria-selected", tab.getAttribute("data-notif-filter") === "all" ? "true" : "false");
+          });
+          render();
+        }
+      });
+      markAllButton.addEventListener("click", markAllRead);
+      retryButton.addEventListener("click", load);
+      load();
+    });
+  </script>
+</body>
+</html>
