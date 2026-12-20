@@ -293,4 +293,401 @@ window.CLAdmin = (function () {
     syncCount();
     renderMode();
   }
- 
+function initCourses() {
+    const loadingBox = document.getElementById("courses-loading");
+    const errorBox = document.getElementById("courses-error");
+    const content = document.getElementById("courses-content");
+    const retryButton = document.getElementById("courses-retry");
+    const table = document.getElementById("courses-table");
+    const rowsBox = document.getElementById("courses-rows");
+    const emptyBox = document.getElementById("courses-empty");
+    const foot = document.getElementById("courses-foot");
+    const rangeLabel = document.getElementById("courses-range");
+    const pagination = document.getElementById("courses-pagination");
+    const pageSizeSelect = document.getElementById("courses-page-size");
+    const searchInput = document.getElementById("courses-search");
+    const categorySelect = document.getElementById("courses-category");
+    const statusSelect = document.getElementById("courses-status");
+    const resultLabel = document.getElementById("courses-result");
+    const countBadge = document.getElementById("courses-count-badge");
+    const modal = document.getElementById("course-modal");
+    const form = document.getElementById("course-form");
+    const submitButton = document.getElementById("submit-course");
+    let courses = [];
+    let query = "";
+    let page = 1;
+    let pageSize = 6;
+    let editingId = "";
+
+    function filteredItems() {
+      const needle = query.trim().toLowerCase();
+      return courses.filter(function (course) {
+        const categoryOk = categorySelect.value === "all" || course.category === categorySelect.value;
+        const statusOk = statusSelect.value === "all" || course.status === statusSelect.value;
+        const searchOk = !needle || course.title.toLowerCase().indexOf(needle) !== -1 ||
+          course.code.toLowerCase().indexOf(needle) !== -1;
+        return categoryOk && statusOk && searchOk;
+      });
+    }
+
+    function rowMarkup(course) {
+      const status = COURSE_STATUS[course.status] || COURSE_STATUS.draft;
+      const action = course.status === "pending" ?
+        '<button class="btn btn-sm btn-primary" type="button" data-approve-course="' + course.id + '">Duyệt</button>' :
+        '<button class="btn btn-sm btn-outline" type="button" data-edit-course="' + course.id + '">' + PENCIL_ICON + "Chỉnh sửa</button>";
+      return '<tr>' +
+        '<td data-label="Khóa học"><div class="course-cell"><strong>' + CLUI.escapeHtml(course.title) + "</strong>" +
+          '<span class="admin-row-sub">Mã ' + CLUI.escapeHtml(course.code) + " • " + course.lessons + " bài học</span></div></td>" +
+        '<td data-label="Giáo viên">' + CLUI.escapeHtml(course.teacher) + "</td>" +
+        '<td data-label="Học viên"><strong class="course-students">' + CLUI.formatNumber(course.students) + "</strong></td>" +
+        '<td data-label="Trạng thái"><span class="badge ' + status.className + '">' + status.label + "</span></td>" +
+        '<td data-label="Cập nhật">' + CLUI.formatDate(course.updatedAt) + "</td>" +
+        '<td data-label="Thao tác"><div class="admin-row-actions">' + action +
+          '<a class="row-link" href="courses.html" target="_blank" rel="noopener">Xem</a></div></td></tr>';
+    }
+
+    function renderTable() {
+      const items = filteredItems();
+      const total = items.length;
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (page > totalPages) {
+        page = totalPages;
+      }
+      const start = (page - 1) * pageSize;
+      const pageItems = items.slice(start, start + pageSize);
+      rowsBox.innerHTML = pageItems.map(rowMarkup).join("");
+      table.hidden = total === 0;
+      emptyBox.hidden = total !== 0;
+      if (total === 0) {
+        const filtered = query.trim() !== "" || categorySelect.value !== "all" || statusSelect.value !== "all";
+        emptyBox.innerHTML = CLUI.emptyState({
+          title: filtered ? "Không tìm thấy khóa học" : "Chưa có khóa học",
+          description: filtered ? "Thử thay đổi từ khóa, danh mục hoặc trạng thái để xem thêm khóa học." : "Thêm khóa học đầu tiên để bắt đầu xây dựng nội dung.",
+          actionHtml: filtered ? '<button class="btn btn-outline btn-sm" type="button" data-clear-courses>Xóa bộ lọc</button>' : '<button class="btn btn-primary btn-sm" type="button" data-add-course>Thêm khóa học</button>'
+        });
+      }
+      resultLabel.textContent = total + " kết quả";
+      rangeLabel.textContent = total ?
+        "Hiển thị " + (start + 1) + "–" + Math.min(start + pageSize, total) + " trong " + total + " khóa học" :
+        "Hiển thị 0 trong 0 khóa học";
+      pagination.innerHTML = paginationHtml(page, totalPages);
+    }
+
+    function renderCategoryOptions() {
+      const current = categorySelect.value;
+      const categories = [];
+      courses.forEach(function (course) {
+        if (course.category && categories.indexOf(course.category) === -1) {
+          categories.push(course.category);
+        }
+      });
+      categorySelect.innerHTML = '<option value="all">Tất cả danh mục</option>' + categories.map(function (category) {
+        return '<option value="' + CLUI.escapeHtml(category) + '">' + CLUI.escapeHtml(category) + "</option>";
+      }).join("");
+      categorySelect.value = current === "all" || categories.indexOf(current) !== -1 ? current : "all";
+    }
+
+    function renderAll() {
+      countBadge.textContent = courses.length + " khóa học mẫu";
+      renderCategoryOptions();
+      renderTable();
+    }
+
+    function clearErrors() {
+      ["code", "name", "teacher", "semester", "description"].forEach(function (key) {
+        const input = document.getElementById("c-" + key);
+        const error = document.getElementById("c-" + key + "-error");
+        if (input) {
+          input.removeAttribute("aria-invalid");
+        }
+        if (error) {
+          error.hidden = true;
+          error.textContent = "";
+        }
+      });
+      document.getElementById("c-code").removeAttribute("aria-invalid");
+    }
+
+    function setError(key, message) {
+      const input = document.getElementById("c-" + key);
+      const error = document.getElementById("c-" + key + "-error");
+      if (input) {
+        input.setAttribute("aria-invalid", "true");
+      }
+      if (error) {
+        error.textContent = message;
+        error.hidden = false;
+      }
+    }
+
+    function openModal(course) {
+      clearErrors();
+      editingId = course ? course.id : "";
+      document.getElementById("course-modal-title").textContent = course ? "Chỉnh sửa khóa học" : "Thêm khóa học";
+      document.getElementById("course-eyebrow").textContent = course ? "Mã " + course.code : "Khóa học mới";
+      submitButton.textContent = course ? "Lưu thay đổi" : "Tạo khóa học";
+      document.getElementById("c-code").value = course ? course.code : "";
+      document.getElementById("c-name").value = course ? course.title : "";
+      document.getElementById("c-teacher").value = course ? course.teacher : "Trần Khánh Linh";
+      document.getElementById("c-semester").value = course ? course.semester : "Học kỳ II · 2025–2026";
+      document.getElementById("c-description").value = course ? course.description : "";
+      document.getElementById("c-status").value = course ? course.status : "draft";
+      modal.showModal();
+      window.setTimeout(function () {
+        document.getElementById("c-code").focus();
+      }, 40);
+    }
+
+    function validateForm() {
+      clearErrors();
+      let ok = true;
+      const code = document.getElementById("c-code").value.trim().toUpperCase();
+      const name = document.getElementById("c-name").value.trim();
+      const teacher = document.getElementById("c-teacher").value;
+      const semester = document.getElementById("c-semester").value.trim();
+      const description = document.getElementById("c-description").value.trim();
+      if (!code) {
+        setError("code", "Vui lòng nhập mã khóa học.");
+        ok = false;
+      } else if (!/^KH\d{3}$/.test(code)) {
+        setError("code", "Mã khóa học có dạng KH001.");
+        ok = false;
+      } else {
+        const duplicate = courses.some(function (course) {
+          return course.code.toLowerCase() === code.toLowerCase() && course.id !== editingId;
+        });
+        if (duplicate) {
+          setError("code", "Mã khóa học này đã tồn tại. Vui lòng chọn mã khác.");
+          ok = false;
+        }
+      }
+      if (!name) {
+        setError("name", "Vui lòng nhập tên khóa học.");
+        ok = false;
+      } else if (name.length < 5) {
+        setError("name", "Tên khóa học cần tối thiểu 5 ký tự.");
+        ok = false;
+      }
+      if (!teacher) {
+        setError("teacher", "Vui lòng chọn giáo viên phụ trách.");
+        ok = false;
+      }
+      if (!semester) {
+        setError("semester", "Vui lòng nhập học kỳ.");
+        ok = false;
+      }
+      if (!description) {
+        setError("description", "Vui lòng nhập mô tả ngắn cho khóa học.");
+        ok = false;
+      } else if (description.length < 10) {
+        setError("description", "Mô tả cần tối thiểu 10 ký tự.");
+        ok = false;
+      }
+      return ok;
+    }
+
+    function saveCourse() {
+      if (!validateForm()) {
+        return;
+      }
+      CLUI.setButtonLoading(submitButton, "Đang lưu…");
+      CLAPI.run(function () {
+        return true;
+      }, { min: 280, max: 540 }).then(function () {
+        const code = document.getElementById("c-code").value.trim().toUpperCase();
+        const name = document.getElementById("c-name").value.trim();
+        const teacher = document.getElementById("c-teacher").value;
+        const semester = document.getElementById("c-semester").value.trim();
+        const description = document.getElementById("c-description").value.trim();
+        const status = document.getElementById("c-status").value;
+        const instructorIds = CL_AUTH.getAccounts().filter(function (account) {
+          return account.role === "teacher" && account.name === teacher;
+        }).map(function (account) {
+          return account.id;
+        });
+        if (editingId) {
+          const course = courses.find(function (item) {
+            return item.id === editingId;
+          });
+          if (course) {
+            const mergedIds = instructorIds.slice();
+            if ((course.instructorIds || []).indexOf("u-002") !== -1) {
+              mergedIds.push("u-002");
+            }
+            Object.assign(course, {
+              code: code,
+              title: name,
+              shortTitle: name,
+              category: course.category || name,
+              teacher: teacher,
+              instructorIds: mergedIds.filter(function (id, index, list) {
+                return list.indexOf(id) === index;
+              }),
+              semester: semester,
+              description: description,
+              status: status,
+              archivedAt: status === "archived" ? (course.archivedAt || new Date().toISOString()) : null,
+              closedAt: course.closedAt || null,
+              updatedAt: todayIso()
+            });
+          }
+          CLUI.toast("Đã cập nhật khóa học " + name + ".", "success");
+        } else {
+          courses.unshift({
+            id: "c" + Date.now(),
+            code: code,
+            title: name,
+            shortTitle: name,
+            category: name,
+            teacher: teacher,
+            instructorIds: instructorIds,
+            students: 0,
+            lessons: 0,
+            status: status,
+            semester: semester,
+            description: description,
+            archivedAt: status === "archived" ? new Date().toISOString() : null,
+            closedAt: null,
+            updatedAt: todayIso()
+          });
+          page = 1;
+          CLUI.toast("Đã thêm khóa học " + name + ".", "success");
+        }
+        CLStore.setCollection("courses", courses);
+        CLUI.resetButton(submitButton);
+        modal.close();
+        renderAll();
+      }).catch(function () {
+        CLUI.resetButton(submitButton);
+        CLUI.toast("Không lưu được khóa học. Vui lòng thử lại.", "error");
+      });
+    }
+
+    async function approveCourse(id, button) {
+      const course = courses.find(function (item) {
+        return item.id === id;
+      });
+      if (!course) {
+        return;
+      }
+      const confirmed = await CLUI.confirmDialog({
+        title: "Duyệt và xuất bản khóa học?",
+        message: "Khóa học " + course.title + " sẽ chuyển sang trạng thái Đang mở và hiển thị cho học sinh.",
+        confirmLabel: "Duyệt khóa học",
+        cancelLabel: "Hủy bỏ"
+      });
+      if (!confirmed) {
+        return;
+      }
+      CLUI.setButtonLoading(button, "Đang duyệt…");
+      CLAPI.run(function () {
+        return true;
+      }, { min: 260, max: 520 }).then(function () {
+        course.status = "open";
+        course.updatedAt = todayIso();
+        CLStore.setCollection("courses", courses);
+        CLUI.resetButton(button);
+        renderAll();
+        CLUI.toast("Đã duyệt và xuất bản khóa học " + course.title + ".", "success");
+      }).catch(function () {
+        CLUI.resetButton(button);
+        CLUI.toast("Không duyệt được khóa học. Vui lòng thử lại.", "error");
+      });
+    }
+
+    function clearFilters() {
+      searchInput.value = "";
+      categorySelect.value = "all";
+      statusSelect.value = "all";
+      query = "";
+      page = 1;
+      renderTable();
+    }
+
+    function load() {
+      loadingBox.hidden = false;
+      errorBox.hidden = true;
+      content.hidden = true;
+      CLAPI.run(function () {
+        return CLStore.getCollection("courses", CL_DATA.courses);
+      }, { min: 280, max: 620 }).then(function (items) {
+        courses = items;
+        loadingBox.hidden = true;
+        content.hidden = false;
+        renderAll();
+      }).catch(function () {
+        loadingBox.hidden = true;
+        errorBox.hidden = false;
+      });
+    }
+
+    document.getElementById("create-course").addEventListener("click", function () {
+      openModal(null);
+    });
+    document.getElementById("close-course-modal").addEventListener("click", function () {
+      modal.close();
+    });
+    document.getElementById("cancel-course").addEventListener("click", function () {
+      modal.close();
+    });
+    modal.addEventListener("click", function (event) {
+      if (event.target === modal) {
+        modal.close();
+      }
+    });
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      saveCourse();
+    });
+    searchInput.addEventListener("input", CLUI.debounce(function () {
+      query = searchInput.value;
+      page = 1;
+      renderTable();
+    }, 220));
+    [categorySelect, statusSelect].forEach(function (select) {
+      select.addEventListener("change", function () {
+        page = 1;
+        renderTable();
+      });
+    });
+    pageSizeSelect.addEventListener("change", function () {
+      pageSize = Number(pageSizeSelect.value);
+      page = 1;
+      renderTable();
+    });
+    pagination.addEventListener("click", function (event) {
+      const button = event.target.closest("[data-page]");
+      if (!button || button.disabled) {
+        return;
+      }
+      page = Number(button.getAttribute("data-page"));
+      renderTable();
+    });
+    rowsBox.addEventListener("click", function (event) {
+      const edit = event.target.closest("[data-edit-course]");
+      if (edit) {
+        const course = courses.find(function (item) {
+          return item.id === edit.getAttribute("data-edit-course");
+        });
+        if (course) {
+          openModal(course);
+        }
+        return;
+      }
+      const approve = event.target.closest("[data-approve-course]");
+      if (approve) {
+        approveCourse(approve.getAttribute("data-approve-course"), approve);
+      }
+    });
+    emptyBox.addEventListener("click", function (event) {
+      if (event.target.closest("[data-clear-courses]")) {
+        clearFilters();
+        return;
+      }
+      if (event.target.closest("[data-add-course]")) {
+        openModal(null);
+      }
+    });
+    retryButton.addEventListener("click", load);
+    load();
+  } 
