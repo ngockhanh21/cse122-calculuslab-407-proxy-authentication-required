@@ -690,4 +690,238 @@ function initCourses() {
     });
     retryButton.addEventListener("click", load);
     load();
-  } 
+  }
+  function initDashboard() {
+    const loadingBox = document.getElementById("dashboard-loading");
+    const errorBox = document.getElementById("dashboard-error");
+    const content = document.getElementById("dashboard-content");
+    const retryButton = document.getElementById("dashboard-retry");
+    const periodSelect = document.getElementById("report-period");
+    const barsBox = document.getElementById("enrollment-bars");
+    const chart = document.getElementById("enrollment-chart");
+    const reportCaption = document.getElementById("report-caption");
+    const performanceBody = document.getElementById("performance-rows");
+    const saveButton = document.getElementById("save-config");
+    const resetButton = document.getElementById("reset-config");
+    const exportButton = document.getElementById("export-report");
+    let analytics = null;
+    let config = null;
+    let period = "h1";
+    const PERIODS = {
+      h1: { label: "01/01/2026 – 30/06/2026", months: 6, caption: "Báo cáo tổng quan • 6 tháng đầu năm 2026" },
+      q1: { label: "01/01/2026 – 31/03/2026", months: 3, caption: "Báo cáo tổng quan • Quý I năm 2026" }
+    };
+
+    function mergedConfig(value) {
+      return Object.assign({}, CL_DATA.systemConfig, value || {});
+    }
+
+    function renderKpis() {
+      document.getElementById("kpi-accounts").textContent = CLUI.formatNumber(analytics.totalAccounts);
+      document.getElementById("kpi-account-growth").textContent = analytics.accountGrowth;
+      document.getElementById("kpi-courses").textContent = analytics.totalCourses;
+      document.getElementById("kpi-course-breakdown").textContent = analytics.courseBreakdown;
+      document.getElementById("kpi-enrollments").textContent = CLUI.formatNumber(analytics.totalEnrollments);
+      document.getElementById("kpi-enrollments-note").textContent = analytics.enrollmentsNote;
+      document.getElementById("kpi-completion").textContent = analytics.completionRate + "%";
+      document.getElementById("kpi-completion-growth").textContent = analytics.completionGrowth;
+    }
+
+    function renderChart() {
+      const settings = PERIODS[period];
+      const months = analytics.monthlyEnrollments.slice(0, settings.months);
+      const max = 150;
+      barsBox.innerHTML = months.map(function (item, index) {
+        const height = Math.max(10, Math.round(item.value / max * 180));
+        const last = index === months.length - 1;
+        return '<div class="enrollment-bar">' +
+          '<span class="bar-value">' + item.value + "</span>" +
+          '<span class="bar-fill' + (last ? " is-last" : "") + '" data-bar-h-px="' + height + '"></span>' +
+          '<span class="bar-label">' + CLUI.escapeHtml(item.label) + "</span></div>";
+      }).join("");
+      barsBox.querySelectorAll("[data-bar-h-px]").forEach(function (bar) {
+        bar.style.height = bar.dataset.barHPx + "px";
+      });
+      barsBox.style.gridTemplateColumns = "repeat(" + months.length + ", minmax(0, 1fr))";
+      const summary = months.map(function (item) {
+        return item.label + ": " + item.value + " lượt";
+      }).join(", ");
+      chart.setAttribute("aria-label", "Lượt ghi danh theo tháng. " + summary + ".");
+      reportCaption.textContent = settings.caption;
+    }
+
+    function renderPerformance() {
+      performanceBody.innerHTML = analytics.courseEffectiveness.map(function (course) {
+        return '<div class="performance-row">' +
+          '<span class="performance-course">' + CLUI.escapeHtml(course.title) + "</span>" +
+          '<span class="performance-enrolled">' + CLUI.formatNumber(course.enrolled) + "</span>" +
+          '<div class="performance-progress"><div class="progress" role="img" aria-label="Tỷ lệ hoàn thành ' + course.completion + '%"><div class="progress-bar" data-bar-w="' + course.completion + '"></div></div><span>' + course.completion + "%</span></div></div>";
+      }).join("");
+      performanceBody.querySelectorAll("[data-bar-w]").forEach(function (bar) {
+        bar.style.width = bar.dataset.barW + "%";
+      });
+    }
+
+    function fillConfig() {
+      document.getElementById("config-name").value = config.systemName;
+      document.getElementById("config-email").value = config.supportEmail;
+      document.getElementById("config-timezone").value = config.timezone;
+      document.getElementById("config-registration").checked = config.allowRegistration === true;
+      document.getElementById("config-maintenance").checked = config.maintenanceMode === true;
+      document.getElementById("config-name-error").hidden = true;
+      document.getElementById("config-email-error").hidden = true;
+      document.getElementById("config-name").removeAttribute("aria-invalid");
+      document.getElementById("config-email").removeAttribute("aria-invalid");
+    }
+
+    function renderAll() {
+      renderKpis();
+      renderChart();
+      renderPerformance();
+      fillConfig();
+    }
+
+    function saveConfig() {
+      const nameInput = document.getElementById("config-name");
+      const emailInput = document.getElementById("config-email");
+      const name = nameInput.value.trim();
+      const email = emailInput.value.trim();
+      let ok = true;
+      document.getElementById("config-name-error").hidden = true;
+      document.getElementById("config-email-error").hidden = true;
+      nameInput.removeAttribute("aria-invalid");
+      emailInput.removeAttribute("aria-invalid");
+      if (!name) {
+        document.getElementById("config-name-error").textContent = "Vui lòng nhập tên hệ thống.";
+        document.getElementById("config-name-error").hidden = false;
+        nameInput.setAttribute("aria-invalid", "true");
+        ok = false;
+      }
+      if (!email) {
+        document.getElementById("config-email-error").textContent = "Vui lòng nhập email hỗ trợ.";
+        document.getElementById("config-email-error").hidden = false;
+        emailInput.setAttribute("aria-invalid", "true");
+        ok = false;
+      } else if (!CLValidate.emailPattern.test(email)) {
+        document.getElementById("config-email-error").textContent = "Email hỗ trợ chưa đúng định dạng.";
+        document.getElementById("config-email-error").hidden = false;
+        emailInput.setAttribute("aria-invalid", "true");
+        ok = false;
+      }
+      if (!ok) {
+        return;
+      }
+      CLUI.setButtonLoading(saveButton, "Đang lưu…");
+      CLAPI.run(function () {
+        return true;
+      }, { min: 260, max: 520 }).then(function () {
+        config = {
+          systemName: name,
+          supportEmail: email,
+          timezone: document.getElementById("config-timezone").value,
+          allowRegistration: document.getElementById("config-registration").checked,
+          maintenanceMode: document.getElementById("config-maintenance").checked
+        };
+        CLStore.write("systemConfig", config);
+        CLUI.resetButton(saveButton);
+        CLUI.toast("Đã lưu cấu hình hệ thống.", "success");
+      }).catch(function () {
+        CLUI.resetButton(saveButton);
+        CLUI.toast("Không lưu được cấu hình. Vui lòng thử lại.", "error");
+      });
+    }
+
+    async function resetConfig() {
+      const confirmed = await CLUI.confirmDialog({
+        title: "Khôi phục cấu hình mặc định?",
+        message: "Các thay đổi chưa lưu sẽ trở về giá trị gốc của CalculusLab. Bấm Lưu cấu hình để áp dụng.",
+        confirmLabel: "Khôi phục",
+        cancelLabel: "Hủy bỏ"
+      });
+      if (!confirmed) {
+        return;
+      }
+      config = mergedConfig(CL_DATA.systemConfig);
+      fillConfig();
+      CLUI.toast("Đã khôi phục giá trị mặc định. Bấm Lưu cấu hình để áp dụng.", "info");
+    }
+
+    function exportReport() {
+      if (!analytics) {
+        CLUI.toast("Báo cáo chưa sẵn sàng để xuất.", "error");
+        return;
+      }
+      const settings = PERIODS[period];
+      const months = analytics.monthlyEnrollments.slice(0, settings.months);
+      const rows = [
+        ["CalculusLab – Báo cáo tổng quan"],
+        ["Khoảng thời gian", settings.label],
+        [],
+        ["Chỉ số", "Giá trị"],
+        ["Tổng tài khoản", analytics.totalAccounts],
+        ["Tăng trưởng tài khoản", analytics.accountGrowth],
+        ["Tổng khóa học", analytics.totalCourses],
+        ["Phân bổ khóa học", analytics.courseBreakdown],
+        ["Lượt ghi danh", analytics.totalEnrollments],
+        ["Tỷ lệ hoàn thành", analytics.completionRate + "%"],
+        [],
+        ["Tháng", "Lượt ghi danh"]
+      ];
+      months.forEach(function (item) {
+        rows.push([item.label, item.value]);
+      });
+      rows.push([]);
+      rows.push(["Khóa học nổi bật", "Ghi danh", "Hoàn thành (%)"]);
+      analytics.courseEffectiveness.forEach(function (course) {
+        rows.push([course.title, course.enrolled, course.completion]);
+      });
+      rows.push([]);
+      rows.push(["Cấu hình", "Giá trị"]);
+      rows.push(["Tên hệ thống", config.systemName]);
+      rows.push(["Email hỗ trợ", config.supportEmail]);
+      rows.push(["Múi giờ", config.timezone]);
+      rows.push(["Cho phép đăng ký mới", config.allowRegistration ? "Có" : "Không"]);
+      rows.push(["Chế độ bảo trì", config.maintenanceMode ? "Bật" : "Tắt"]);
+      downloadCsv("calculuslab-bao-cao-2026.csv", rows);
+      CLUI.toast("Đã xuất báo cáo CSV.", "success");
+    }
+
+    function load() {
+      loadingBox.hidden = false;
+      errorBox.hidden = true;
+      content.hidden = true;
+      CLAPI.run(function () {
+        return {
+          analytics: CL_DATA.analytics,
+          config: mergedConfig(CLStore.read("systemConfig", CL_DATA.systemConfig))
+        };
+      }, { min: 300, max: 650 }).then(function (data) {
+        analytics = data.analytics;
+        config = data.config;
+        loadingBox.hidden = true;
+        content.hidden = false;
+        renderAll();
+      }).catch(function () {
+        loadingBox.hidden = true;
+        errorBox.hidden = false;
+      });
+    }
+
+    periodSelect.addEventListener("change", function () {
+      period = periodSelect.value;
+      renderChart();
+    });
+    saveButton.addEventListener("click", saveConfig);
+    resetButton.addEventListener("click", resetConfig);
+    exportButton.addEventListener("click", exportReport);
+    retryButton.addEventListener("click", load);
+    load();
+  }
+
+  return {
+    initUsers: initUsers,
+    initCourses: initCourses,
+    initDashboard: initDashboard
+  };
+})();
+ 
