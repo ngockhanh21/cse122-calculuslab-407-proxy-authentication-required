@@ -2112,3 +2112,420 @@
     width: 46px;
   }
 }
+
+@media (max-width: 1023px) {
+  .admin-dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .profile-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-wide {
+    grid-column: auto;
+  }
+
+  .admin-filters {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .admin-filters .search-box {
+    grid-column: 1 / -1;
+  }
+
+  .admin-filters .filter-result {
+    grid-column: 1 / -1;
+    text-align: left;
+  }
+}
+
+@media (max-width: 767px) {
+  .admin-main,
+  .account-main {
+    padding-top: 18px;
+  }
+
+  .admin-head,
+  .account-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin: 14px 0 20px;
+  }
+
+  .admin-head .btn,
+  .account-head .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .admin-area-badge {
+    align-self: flex-start;
+  }
+
+  .admin-card-head {
+    padding: 18px;
+  }
+
+  .admin-card-head .badge {
+    flex: none;
+  }
+
+  .admin-filters {
+    grid-template-columns: 1fr;
+    padding: 16px 18px;
+  }
+
+  .admin-filters .search-box,
+  .admin-filters .filter-result {
+    grid-column: auto;
+  }
+
+  .admin-filters .filter-field .select {
+    width: 100%;
+  }
+
+  .admin-table-wrap {
+    overflow-x: visible;
+  }
+
+  .admin-table {
+    min-width: 0;
+    border-collapse: separate;
+  }
+
+  .admin-table thead {
+    display: none;
+  }
+
+  .admin-table tbody,
+  .admin-table tr,
+  .admin-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .admin-table tr {
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .admin-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .admin-table tbody tr:hover td {
+    background: transparent;
+  }
+
+  .admin-table td {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 6px 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .admin-table td::before {
+    content: attr(data-label);
+    flex: none;
+    padding-top: 2px;
+    color: var(--muted);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .admin-table td:first-child {
+    display: block;
+    padding: 0 0 8px;
+    text-align: left;
+  }
+
+  .admin-table td:first-child::before {
+    display: none;
+  }
+
+  .admin-table td:last-child {
+    display: block;
+    padding-top: 11px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .admin-table td:last-child::before {
+    display: none;
+  }
+
+  .admin-email {
+    word-break: break-word;
+  }
+
+  .admin-row-actions {
+    justify-content: flex-end;
+  }
+
+  .admin-row-actions .btn {
+    flex: 0 1 auto;
+  }
+
+  .admin-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 18px;
+  }
+
+  .admin-foot-right {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .admin-note-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .demo-states {
+    flex-wrap: wrap;
+    white-space: normal;
+  }
+
+  .admin-foot-brand {
+    white-space: normal;
+  }
+
+  .admin-modal .field-row {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-kpi {
+    padding: 18px;
+  }
+
+  .admin-kpi-value {
+    font-size: 27px;
+  }
+
+  .admin-panel {
+    padding: 20px;
+  }
+
+  .report-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .report-range-field .select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .enrollment-chart {
+    height: 220px;
+  }
+
+  .bar-label {
+    font-size: 9.5px;
+  }
+
+  .performance-row {
+    grid-template-columns: minmax(0, 1.2fr) 0.4fr minmax(105px, 1fr);
+    gap: 10px;
+    font-size: 12px;
+  }
+
+  .profile-summary,
+  .profile-card,
+  .settings-card {
+    padding: 20px;
+  }
+
+  .notif-card-head {
+    padding: 0 18px;
+  }
+
+  .notif-tabs {
+    width: 100%;
+  }
+
+  .notif-tabs .tab {
+    flex: 1;
+    padding: 15px 6px;
+    font-size: 12.5px;
+  }
+
+  .notif-summary {
+    padding-bottom: 12px;
+  }
+
+  .notif-item {
+    gap: 11px;
+    padding: 16px 18px;
+  }
+
+  .notif-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .notif-note {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 519px) {
+  .admin-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-card-head {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .admin-head .page-title,
+  .account-head .page-title {
+    font-size: 29px;
+  }
+
+  .admin-foot-right {
+    align-items: flex-start;
+  }
+
+  .demo-states > span {
+    flex: 1 0 100%;
+    margin-bottom: 2px;
+  }
+
+  .demo-state-btn {
+    flex: 1 1 auto;
+    padding: 0 10px;
+  }
+
+  .admin-row-actions {
+    flex-wrap: wrap;
+  }
+
+  .admin-row-actions .btn {
+    flex: 1 1 auto;
+  }
+
+  .admin-row-actions .row-link {
+    flex: 0 0 auto;
+  }
+
+  .theme-options {
+    grid-template-columns: 1fr;
+  }
+
+  .settings-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .settings-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .settings-toggle-row {
+    gap: 12px;
+  }
+
+  .profile-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .profile-badges {
+    margin-bottom: 16px;
+  }
+
+  .config-actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
+  .config-actions .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .enrollment-axis {
+    width: 24px;
+    font-size: 9.5px;
+  }
+
+  .bar-fill {
+    width: 70%;
+  }
+
+  .bar-label {
+    font-size: 8.5px;
+  }
+
+  .performance-head {
+    display: none;
+  }
+
+  .performance-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 6px;
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .performance-course {
+    grid-column: 1 / -1;
+  }
+
+  .performance-progress {
+    grid-column: 1 / -1;
+  }
+
+  .notif-card-head {
+    padding: 0 14px;
+  }
+
+  .notif-summary {
+    display: none;
+  }
+
+  .notif-tabs .tab {
+    font-size: 11px;
+    padding: 13px 3px;
+  }
+
+  .notif-tabs .tab-count {
+    margin-left: 2px;
+    font-size: 10px;
+  }
+
+  .notif-item {
+    padding: 14px;
+  }
+
+  .notif-title-row {
+    display: block;
+  }
+
+  .notif-time {
+    display: block;
+    margin-top: 2px;
+  }
+}
