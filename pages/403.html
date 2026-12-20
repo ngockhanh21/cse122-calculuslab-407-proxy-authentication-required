@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Không có quyền truy cập · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header"></header>
+
+  <main class="status-page" id="main">
+    <section class="status-card" aria-labelledby="status-title">
+      <div class="status-art" aria-hidden="true">
+        <svg viewBox="0 0 320 200" fill="none">
+          <ellipse cx="160" cy="108" rx="128" ry="80" fill="#EEEAFD"/>
+          <circle cx="58" cy="62" r="10" fill="#E6F4F1"/>
+          <circle cx="266" cy="148" r="14" fill="#FDECEC"/>
+          <path d="M84 58l12 7M252 54l-9 9" stroke="#C9C2F2" stroke-width="3" stroke-linecap="round"/>
+          <path d="M120 100V84a40 40 0 0 1 80 0v16" stroke="#4B2DC9" stroke-width="14" stroke-linecap="round"/>
+          <rect x="102" y="94" width="116" height="84" rx="18" fill="#5B3DE0"/>
+          <circle cx="160" cy="128" r="12" fill="#FFFFFF"/>
+          <rect x="156" y="134" width="8" height="24" rx="4" fill="#FFFFFF"/>
+          <path d="M238 96l16-8M82 150l-14 6" stroke="#C9C2F2" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="eyebrow">Lỗi 403</p>
+      <h1 class="status-title" id="status-title">Bạn không có quyền truy cập trang này.</h1>
+      <p class="status-text">Tài khoản hiện tại không được phép xem nội dung này. Hãy quay lại trang phù hợp với vai trò của bạn hoặc đăng nhập bằng một tài khoản khác.</p>
+      <div class="status-actions">
+        <a class="btn btn-primary" id="status-home" href="../index.html">Về trang chủ</a>
+        <a class="btn btn-outline" id="status-alt" href="login.html">Đăng nhập</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script defer src="../js/mock-data.js"></script>
+  <script defer src="../js/store.js"></script>
+  <script defer src="../js/auth.js"></script>
+  <script defer src="../js/ui.js"></script>
+  <script defer src="../js/nav.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.currentUser();
+      const homeLink = document.getElementById("status-home");
+      const altLink = document.getElementById("status-alt");
+      homeLink.href = user ? CL_AUTH.homeForRole(user.role) : "../index.html";
+      if (user) {
+        altLink.textContent = "Đăng nhập tài khoản khác";
+        altLink.addEventListener("click", function (event) {
+          event.preventDefault();
+          CL_AUTH.logout();
+          location.href = "login.html";
+        });
+      } else {
+        altLink.textContent = "Đăng nhập";
+        altLink.href = "login.html";
+      }
+    });
+  </script>
+</body>
+</html>

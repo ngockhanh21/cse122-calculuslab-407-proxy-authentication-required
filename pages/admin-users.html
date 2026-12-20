@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý tài khoản · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header" class="navbar"></header>
+
+  <main class="page-main admin-main" id="main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Đường dẫn">
+        <span>Quản trị hệ thống</span>
+        <span class="crumb-sep" aria-hidden="true">›</span>
+        <span aria-current="page">Quản lý tài khoản</span>
+      </nav>
+
+      <div class="teacher-head admin-head">
+        <div class="teacher-head-text">
+          <h1 class="page-title">Quản lý tài khoản</h1>
+          <p class="page-sub">Xét duyệt và quản lý quyền truy cập của học sinh, giáo viên.</p>
+        </div>
+        <span class="admin-area-badge">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6l-7-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.8 12 2.2 2.2 4.2-4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Khu vực quản trị viên
+        </span>
+      </div>
+
+      <section class="card admin-card" aria-labelledby="users-title">
+        <div class="admin-card-head">
+          <div>
+            <h2 class="card-title" id="users-title">Danh sách tài khoản</h2>
+            <p class="card-sub">Theo dõi tài khoản mới, phê duyệt hoặc tạm ngừng quyền truy cập.</p>
+          </div>
+          <span class="badge badge-muted" id="users-count-badge">6 tài khoản mẫu</span>
+        </div>
+
+        <div class="admin-filters users-filters">
+          <div class="search-box">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            <input class="input" id="users-search" type="search" placeholder="Tìm theo họ tên hoặc email..." aria-label="Tìm theo họ tên hoặc email">
+          </div>
+          <label class="filter-field">
+            <span class="visually-hidden">Vai trò</span>
+            <select class="select" id="users-role">
+              <option value="all">Tất cả vai trò</option>
+              <option value="student">Học sinh</option>
+              <option value="teacher">Giáo viên</option>
+              <option value="admin">Quản trị viên</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span class="visually-hidden">Trạng thái</span>
+            <select class="select" id="users-status">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="pending">Chờ duyệt</option>
+              <option value="approved">Đã duyệt</option>
+              <option value="cancelled">Đã hủy</option>
+            </select>
+          </label>
+          <span class="filter-result" id="users-result">6 kết quả</span>
+        </div>
+
+        <div class="admin-table-wrap">
+          <table class="table admin-table users-table" id="users-table">
+            <caption class="visually-hidden">Danh sách tài khoản học sinh và giáo viên</caption>
+            <thead>
+              <tr>
+                <th scope="col">Họ tên</th>
+                <th scope="col">Email</th>
+                <th scope="col">Vai trò</th>
+                <th scope="col">Trạng thái</th>
+                <th scope="col">Ngày đăng ký</th>
+                <th scope="col" class="admin-action-head">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="users-rows"></tbody>
+          </table>
+
+          <div id="users-empty" hidden></div>
+
+          <div class="admin-state-block" id="users-loading" hidden>
+            <div class="admin-loading-line"><span class="spinner" aria-hidden="true"></span> Đang tải danh sách tài khoản…</div>
+            <div class="skeleton skeleton-line cl-u-66"></div>
+            <div class="skeleton skeleton-line cl-u-66"></div>
+            <div class="skeleton skeleton-line cl-u-66"></div>
+          </div>
+
+          <div class="error-state admin-error" id="users-error" role="alert" hidden>
+            <div>
+              <strong>Không tải được danh sách tài khoản</strong>
+              <p>Đã có lỗi khi kết nối dữ liệu quản trị. Vui lòng thử lại.</p>
+            </div>
+            <button class="btn btn-outline btn-sm" type="button" id="users-retry">Thử lại</button>
+          </div>
+        </div>
+
+        <div class="admin-foot" id="users-foot">
+          <span id="users-range">Hiển thị 1–6 trong 6 tài khoản</span>
+          <div class="admin-foot-right">
+            <label class="page-size-label">Số dòng:
+              <select class="select" id="users-page-size" aria-label="Số dòng mỗi trang">
+                <option value="6" selected>6</option>
+                <option value="12">12</option>
+                <option value="24">24</option>
+              </select>
+            </label>
+            <div class="pagination" id="users-pagination" aria-label="Phân trang tài khoản"></div>
+          </div>
+        </div>
+      </section>
+
+      <div class="admin-note-row">
+        <p class="admin-note">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1" fill="currentColor"/></svg>
+          Chỉ quản trị viên có quyền xét duyệt tài khoản.
+        </p>
+        <div class="demo-states" role="group" aria-label="Trạng thái mẫu của danh sách tài khoản">
+          <span>Trạng thái mẫu:</span>
+          <button class="demo-state-btn is-active" type="button" data-demo-mode="data" aria-pressed="true">Dữ liệu</button>
+          <button class="demo-state-btn" type="button" data-demo-mode="processing" aria-pressed="false">Đang xử lý</button>
+          <button class="demo-state-btn" type="button" data-demo-mode="empty" aria-pressed="false">Trống</button>
+          <button class="demo-state-btn" type="button" data-demo-mode="error" aria-pressed="false">Lỗi tải</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script defer src="../js/mock-data.js"></script>
+  <script defer src="../js/store.js"></script>
+  <script defer src="../js/auth.js"></script>
+  <script defer src="../js/nav.js"></script>
+  <script defer src="../js/ui.js"></script>
+  <script defer src="../js/api.js"></script>
+  <script defer src="../js/admin.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.requireRole("admin");
+      if (!user) {
+        return;
+      }
+      CLAdmin.initUsers();
+    });
+  </script>
+</body>
+</html>

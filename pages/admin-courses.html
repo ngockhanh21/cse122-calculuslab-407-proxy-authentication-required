@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý khóa học · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header" class="navbar"></header>
+
+  <main class="page-main admin-main" id="main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Đường dẫn">
+        <span>Quản trị hệ thống</span>
+        <span class="crumb-sep" aria-hidden="true">›</span>
+        <span aria-current="page">Quản lý khóa học</span>
+      </nav>
+
+      <div class="teacher-head admin-head">
+        <div class="teacher-head-text">
+          <h1 class="page-title">Quản lý khóa học</h1>
+          <p class="page-sub">Tạo, xét duyệt và quản lý nội dung các khóa học trên hệ thống.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="create-course">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Thêm khóa học
+        </button>
+      </div>
+
+      <div id="courses-loading" aria-hidden="true">
+        <div class="card card-pad admin-loading-card">
+          <div class="skeleton skeleton-line cl-u-67"></div>
+          <div class="skeleton skeleton-line cl-u-54"></div>
+          <div class="skeleton skeleton-line cl-u-65"></div>
+        </div>
+      </div>
+
+      <div class="error-state" id="courses-error" role="alert" hidden>
+        <div>
+          <strong>Không tải được danh sách khóa học</strong>
+          <p>Đã có lỗi khi kết nối dữ liệu. Vui lòng thử lại.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" id="courses-retry">Thử lại</button>
+      </div>
+
+      <div id="courses-content" hidden>
+        <section class="card admin-card" aria-labelledby="courses-title">
+          <div class="admin-card-head">
+            <div>
+              <h2 class="card-title" id="courses-title">Danh sách khóa học</h2>
+              <p class="card-sub">Xem nhanh giáo viên phụ trách, số học viên và trạng thái xuất bản.</p>
+            </div>
+            <span class="badge badge-muted" id="courses-count-badge">6 khóa học mẫu</span>
+          </div>
+
+          <div class="admin-filters courses-filters">
+            <div class="search-box">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.8"/><path d="m16.5 16.5 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              <input class="input" id="courses-search" type="search" placeholder="Tìm theo tên hoặc mã khóa học..." aria-label="Tìm theo tên hoặc mã khóa học">
+            </div>
+            <label class="filter-field">
+              <span class="visually-hidden">Danh mục</span>
+              <select class="select" id="courses-category">
+                <option value="all">Tất cả danh mục</option>
+                <option value="Giải tích 1">Giải tích 1</option>
+                <option value="Giải tích 2">Giải tích 2</option>
+                <option value="Đại số tuyến tính">Đại số tuyến tính</option>
+                <option value="Xác suất thống kê">Xác suất thống kê</option>
+                <option value="Phương trình vi phân">Phương trình vi phân</option>
+                <option value="Ôn tập">Ôn tập</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span class="visually-hidden">Trạng thái</span>
+              <select class="select" id="courses-status">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="open">Đang mở</option>
+                <option value="pending">Chờ duyệt</option>
+                <option value="draft">Bản nháp</option>
+              </select>
+            </label>
+            <span class="filter-result" id="courses-result">6 kết quả</span>
+          </div>
+
+          <div class="admin-table-wrap">
+            <table class="table admin-table courses-table" id="courses-table">
+              <caption class="visually-hidden">Danh sách khóa học trên hệ thống</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Khóa học</th>
+                  <th scope="col">Giáo viên</th>
+                  <th scope="col">Học viên</th>
+                  <th scope="col">Trạng thái</th>
+                  <th scope="col">Cập nhật</th>
+                  <th scope="col" class="admin-action-head">Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="courses-rows"></tbody>
+            </table>
+            <div id="courses-empty" hidden></div>
+          </div>
+
+          <div class="admin-foot" id="courses-foot">
+            <span id="courses-range">Hiển thị 1–6 trong 6 khóa học</span>
+            <div class="admin-foot-right">
+              <label class="page-size-label">Số dòng:
+                <select class="select" id="courses-page-size" aria-label="Số dòng mỗi trang">
+                  <option value="6" selected>6</option>
+                  <option value="12">12</option>
+                  <option value="24">24</option>
+                </select>
+              </label>
+              <div class="pagination" id="courses-pagination" aria-label="Phân trang khóa học"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="admin-note-row is-single">
+          <p class="admin-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1" fill="currentColor"/></svg>
+            Chỉ quản trị viên có quyền xét duyệt và xuất bản khóa học.
+          </p>
+          <span class="admin-foot-brand">CalculusLab • Quản lý nội dung học tập</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <dialog class="modal admin-modal" id="course-modal" aria-labelledby="course-modal-title">
+    <form class="modal-body" id="course-form" novalidate>
+      <div class="modal-head">
+        <div>
+          <p class="eyebrow" id="course-eyebrow">Khóa học mới</p>
+          <h2 class="modal-title" id="course-modal-title">Thêm khóa học</h2>
+        </div>
+        <button class="icon-btn" type="button" id="close-course-modal" aria-label="Đóng hộp thoại">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="c-code">Mã khóa học</label>
+          <input class="input" id="c-code" type="text" maxlength="6" placeholder="KH007" autocomplete="off" aria-describedby="c-code-error">
+          <p class="field-error" id="c-code-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="c-status">Trạng thái</label>
+          <select class="select" id="c-status">
+            <option value="draft">Bản nháp</option>
+            <option value="open">Đang mở</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="c-name">Tên khóa học</label>
+        <input class="input" id="c-name" type="text" maxlength="90" placeholder="Ví dụ: Giải tích 3 — Chuỗi và phương trình" aria-describedby="c-name-error">
+        <p class="field-error" id="c-name-error" hidden></p>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label" for="c-teacher">Giáo viên phụ trách</label>
+          <select class="select" id="c-teacher">
+            <option value="Trần Khánh Linh">Trần Khánh Linh</option>
+            <option value="Phạm Ngọc Hân">Phạm Ngọc Hân</option>
+            <option value="Nguyễn Hoàng Nam">Nguyễn Hoàng Nam</option>
+            <option value="Vũ Phương Mai">Vũ Phương Mai</option>
+          </select>
+          <p class="field-error" id="c-teacher-error" hidden></p>
+        </div>
+        <div class="field">
+          <label class="field-label" for="c-semester">Học kỳ</label>
+          <input class="input" id="c-semester" type="text" maxlength="60" placeholder="Học kỳ II · 2025–2026" aria-describedby="c-semester-error">
+          <p class="field-error" id="c-semester-error" hidden></p>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="field-label" for="c-description">Mô tả khóa học</label>
+        <textarea class="textarea" id="c-description" rows="4" maxlength="320" placeholder="Tóm tắt nội dung chính và đối tượng học viên..." aria-describedby="c-description-error"></textarea>
+        <p class="field-error" id="c-description-error" hidden></p>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-outline" type="button" id="cancel-course">Hủy bỏ</button>
+        <button class="btn btn-primary" type="submit" id="submit-course">Tạo khóa học</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script defer src="../js/mock-data.js"></script>
+  <script defer src="../js/store.js"></script>
+  <script defer src="../js/auth.js"></script>
+  <script defer src="../js/nav.js"></script>
+  <script defer src="../js/ui.js"></script>
+  <script defer src="../js/api.js"></script>
+  <script defer src="../js/validate.js"></script>
+  <script defer src="../js/admin.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.requireRole("admin");
+      if (!user) {
+        return;
+      }
+      CLAdmin.initCourses();
+    });
+  </script>
+</body>
+</html>

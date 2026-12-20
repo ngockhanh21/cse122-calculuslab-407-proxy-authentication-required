@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Không tìm thấy trang · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header"></header>
+
+  <main class="status-page" id="main">
+    <section class="status-card" aria-labelledby="status-title">
+      <div class="status-art" aria-hidden="true">
+        <svg viewBox="0 0 320 200" fill="none">
+          <ellipse cx="160" cy="108" rx="128" ry="80" fill="#E6F4F1"/>
+          <circle cx="160" cy="102" r="54" stroke="#0F766E" stroke-width="12"/>
+          <circle cx="160" cy="102" r="36" stroke="#BFE3DC" stroke-width="4" stroke-dasharray="6 8"/>
+          <path d="M122 54l-9-11M198 54l9-11" stroke="#0F766E" stroke-width="6" stroke-linecap="round"/>
+          <path d="M160 76l14 36-14-10-14 10 14-36Z" fill="#FF7A00"/>
+          <circle cx="160" cy="102" r="6" fill="#5B3DE0"/>
+          <circle cx="66" cy="144" r="10" fill="#EEEAFD"/>
+          <circle cx="254" cy="72" r="8" fill="#FEF3C7"/>
+          <path d="M160 176v10M102 34l4-10M218 34l-4-10" stroke="#C9C2F2" stroke-width="3" stroke-linecap="round"/>
+          <path d="M62 96c14-18 32-26 54-28" stroke="#BFE3DC" stroke-width="3" stroke-dasharray="5 7" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <p class="eyebrow">Lỗi 404</p>
+      <h1 class="status-title" id="status-title">Không tìm thấy trang bạn tìm.</h1>
+      <p class="status-text">Đường dẫn có thể đã bị thay đổi hoặc nội dung chưa được tạo. Hãy kiểm tra lại địa chỉ, hoặc quay về trang chủ để tiếp tục hành trình học tập.</p>
+      <div class="status-actions">
+        <a class="btn btn-primary" id="status-home" href="../index.html">Về trang chủ</a>
+        <button class="btn btn-outline" id="status-back" type="button">Quay lại</button>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script defer src="../js/mock-data.js"></script>
+  <script defer src="../js/store.js"></script>
+  <script defer src="../js/auth.js"></script>
+  <script defer src="../js/ui.js"></script>
+  <script defer src="../js/nav.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.currentUser();
+      const homeLink = document.getElementById("status-home");
+      const backButton = document.getElementById("status-back");
+      const home = user ? CL_AUTH.homeForRole(user.role) : "../index.html";
+      homeLink.href = home;
+      backButton.addEventListener("click", function () {
+        if (history.length > 1) {
+          history.back();
+        } else {
+          location.href = home;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

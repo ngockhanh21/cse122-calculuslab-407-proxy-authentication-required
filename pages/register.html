@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body class="auth-body">
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <main class="auth-page" id="main">
+    <section class="auth-hero" aria-labelledby="hero-title">
+      <div class="brand-lockup">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M15.6 4.2c-1.9-1.1-3.7-.4-4 1.6l-2 11.4c-.3 2-2.1 2.7-4 1.6" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"/></svg>
+        </span>
+        <span>CalculusLab</span>
+      </div>
+      <h1 id="hero-title">Bắt đầu hành trình,<br>theo cách của bạn.</h1>
+      <p>Tạo tài khoản để lưu tiến độ, làm bài tập và theo dõi kết quả học tập cùng CalculusLab.</p>
+    </section>
+
+    <section class="auth-card" aria-labelledby="register-title">
+      <h2 class="auth-title" id="register-title">Tạo tài khoản</h2>
+      <p class="auth-sub">Điền thông tin để đăng ký CalculusLab.</p>
+
+      <div class="segmented" role="tablist" aria-label="Chọn vai trò đăng ký" id="role-tabs">
+        <button type="button" role="tab" id="role-student" aria-selected="true" aria-controls="register-form" tabindex="0" data-role="student">Học sinh</button>
+        <button type="button" role="tab" id="role-teacher" aria-selected="false" aria-controls="register-form" tabindex="-1" data-role="teacher">Giáo viên</button>
+      </div>
+
+      <div class="form-alert" id="register-alert" role="alert" hidden>
+        <span class="form-alert-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" fill="#F8D3D3"/><path d="M10 6v5" stroke="#9B1C1C" stroke-width="2" stroke-linecap="round"/><circle cx="10" cy="14" r="1.1" fill="#9B1C1C"/></svg>
+        </span>
+        <span id="register-alert-text"></span>
+      </div>
+
+      <form class="auth-form" id="register-form" novalidate>
+        <div class="field">
+          <label class="field-label" for="full-name">Họ và tên</label>
+          <input class="input" id="full-name" name="name" type="text" autocomplete="name" placeholder="Nguyễn Văn A" aria-describedby="full-name-error">
+          <p class="field-error" id="full-name-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="email">Email</label>
+          <input class="input" id="email" name="email" type="email" autocomplete="email" placeholder="ban@example.com" aria-describedby="email-error">
+          <p class="field-error" id="email-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="password">Mật khẩu</label>
+          <div class="input-wrap">
+            <input class="input" id="password" name="password" type="password" autocomplete="new-password" placeholder="Tối thiểu 6 ký tự" aria-describedby="password-error">
+            <button class="input-action" type="button" data-toggle="password" aria-label="Hiện mật khẩu">Hiện</button>
+          </div>
+          <p class="field-error" id="password-error" hidden></p>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="confirm-password">Xác nhận mật khẩu</label>
+          <div class="input-wrap">
+            <input class="input" id="confirm-password" name="confirm" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" aria-describedby="confirm-password-error">
+            <button class="input-action" type="button" data-toggle="confirm" aria-label="Hiện mật khẩu xác nhận">Hiện</button>
+          </div>
+          <p class="field-error" id="confirm-password-error" hidden></p>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="submit" id="register-submit">Đăng ký</button>
+
+        <div class="divider">hoặc</div>
+
+        <a class="btn btn-outline btn-block" href="login.html">Đã có tài khoản? Đăng nhập</a>
+      </form>
+
+      <div class="auth-success" id="register-success" hidden>
+        <span class="auth-success-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 24 24" fill="none"><path d="m5 12.5 4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <h3>Đăng ký thành công</h3>
+        <p>Tài khoản <strong id="register-success-email"></strong> đang chờ quản trị viên duyệt. Bạn có thể đăng nhập sau khi được phê duyệt.</p>
+        <a class="btn btn-primary" href="login.html">Quay lại đăng nhập</a>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script defer src="../js/mock-data.js"></script>
+  <script defer src="../js/store.js"></script>
+  <script defer src="../js/auth.js"></script>
+  <script defer src="../js/ui.js"></script>
+  <script defer src="../js/validate.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const tabList = document.getElementById("role-tabs");
+      const tabs = Array.prototype.slice.call(tabList.querySelectorAll("[role='tab']"));
+      const form = document.getElementById("register-form");
+      const alertBox = document.getElementById("register-alert");
+      const alertText = document.getElementById("register-alert-text");
+      const successBox = document.getElementById("register-success");
+      const successEmail = document.getElementById("register-success-email");
+      const submitButton = document.getElementById("register-submit");
+      const nameInput = document.getElementById("full-name");
+      const emailInput = document.getElementById("email");
+      const passwordInput = document.getElementById("password");
+      const confirmInput = document.getElementById("confirm-password");
+      let activeRole = "student";
+      let submitting = false;
+
+      function hideAlert() {
+        alertBox.hidden = true;
+        alertText.textContent = "";
+      }
+
+      function showAlert(message) {
+        alertText.textContent = message;
+        alertBox.hidden = false;
+        alertBox.classList.remove("form-alert-success");
+      }
+
+      function selectRole(role, focusTab) {
+        activeRole = role;
+        tabs.forEach(function (tab) {
+          const selected = tab.dataset.role === role;
+          tab.setAttribute("aria-selected", selected ? "true" : "false");
+          tab.tabIndex = selected ? 0 : -1;
+          if (selected && focusTab) {
+            tab.focus();
+          }
+        });
+      }
+
+      tabs.forEach(function (tab, index) {
+        tab.addEventListener("click", function () {
+          selectRole(tab.dataset.role, false);
+        });
+        tab.addEventListener("keydown", function (event) {
+          let target = null;
+          if (event.key === "ArrowRight") {
+            target = (index + 1) % tabs.length;
+          } else if (event.key === "ArrowLeft") {
+            target = (index - 1 + tabs.length) % tabs.length;
+          } else if (event.key === "Home") {
+            target = 0;
+          } else if (event.key === "End") {
+            target = tabs.length - 1;
+          }
+          if (target !== null) {
+            event.preventDefault();
+            selectRole(tabs[target].dataset.role, true);
+          }
+        });
+      });
+
+      function rulesFor(input) {
+        if (input === nameInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập họ và tên." },
+            { type: "minLength", min: 2, message: "Họ và tên tối thiểu 2 ký tự." }
+          ];
+        }
+        if (input === emailInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập email." },
+            { type: "email", message: "Email chưa đúng định dạng." }
+          ];
+        }
+        if (input === passwordInput) {
+          return [
+            { type: "required", message: "Vui lòng nhập mật khẩu." },
+            { type: "minLength", min: 6, message: "Mật khẩu tối thiểu 6 ký tự." }
+          ];
+        }
+        return [
+          { type: "required", message: "Vui lòng nhập lại mật khẩu." },
+          { type: "match", value: passwordInput.value, message: "Mật khẩu xác nhận chưa khớp." }
+        ];
+      }
+
+      function validateField(input) {
+        return CLValidate.validateInput(input, rulesFor(input));
+      }
+
+      [nameInput, emailInput, passwordInput, confirmInput].forEach(function (input) {
+        CLValidate.attach(input, rulesFor(input));
+      });
+
+      passwordInput.addEventListener("input", function () {
+        if (confirmInput.value && confirmInput.getAttribute("aria-invalid") === "true") {
+          validateField(confirmInput);
+        }
+      });
+
+      document.querySelectorAll("[data-toggle]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          const input = button.dataset.toggle === "confirm" ? confirmInput : passwordInput;
+          const showing = input.type === "text";
+          input.type = showing ? "password" : "text";
+          button.textContent = showing ? "Hiện" : "Ẩn";
+          button.setAttribute("aria-label", (showing ? "Hiện" : "Ẩn") +
+            (input === confirmInput ? " mật khẩu xác nhận" : " mật khẩu"));
+        });
+      });
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        if (submitting) {
+          return;
+        }
+        hideAlert();
+        const checks = [nameInput, emailInput, passwordInput, confirmInput].map(validateField);
+        if (checks.indexOf(false) !== -1) {
+          const firstInvalid = [nameInput, emailInput, passwordInput, confirmInput].filter(function (input) {
+            return input.getAttribute("aria-invalid") === "true";
+          })[0];
+          if (firstInvalid) {
+            firstInvalid.focus();
+          }
+          return;
+        }
+        const email = emailInput.value.trim();
+        if (CL_AUTH.findAccount(email)) {
+          CLValidate.showError(emailInput, "Email này đã được sử dụng. Vui lòng đăng nhập hoặc dùng email khác.");
+          showAlert("Không thể tạo tài khoản vì email đã tồn tại trong hệ thống.");
+          emailInput.focus();
+          return;
+        }
+        submitting = true;
+        CLUI.setButtonLoading(submitButton, "Đang tạo tài khoản…");
+        window.setTimeout(function () {
+          const accounts = CL_AUTH.getAccounts();
+          accounts.push({
+            id: "u-" + Date.now(),
+            name: nameInput.value.trim(),
+            email: email,
+            role: activeRole,
+            status: "pending",
+            joinedAt: new Date().toISOString().slice(0, 10),
+            password: passwordInput.value
+          });
+          CLStore.setCollection("accounts", accounts);
+          submitting = false;
+          CLUI.resetButton(submitButton);
+          form.hidden = true;
+          tabList.hidden = true;
+          alertBox.hidden = true;
+          successEmail.textContent = email;
+          successBox.hidden = false;
+          CLUI.toast("Đăng ký thành công. Tài khoản đang chờ duyệt.", "success", 4500);
+        }, 550);
+      });
+    });
+  </script>
+</body>
+</html>

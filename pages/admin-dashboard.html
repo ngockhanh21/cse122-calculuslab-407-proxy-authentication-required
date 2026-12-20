@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cấu hình &amp; báo cáo · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header" class="navbar"></header>
+
+  <main class="page-main admin-main" id="main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Đường dẫn">
+        <span>Quản trị hệ thống</span>
+        <span class="crumb-sep" aria-hidden="true">›</span>
+        <span aria-current="page">Bảng điều khiển admin</span>
+      </nav>
+
+      <div class="teacher-head admin-head">
+        <div class="teacher-head-text">
+          <h1 class="page-title">Cấu hình &amp; báo cáo</h1>
+          <p class="page-sub">Cấu hình hệ thống và theo dõi báo cáo tổng quan hoạt động học tập.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="export-report">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Xuất báo cáo
+        </button>
+      </div>
+
+      <div id="dashboard-loading" aria-hidden="true">
+        <div class="admin-kpis">
+          <div class="card card-pad"><div class="skeleton skeleton-line cl-u-22"></div><div class="skeleton skeleton-line cl-u-51"></div><div class="skeleton skeleton-line cl-u-33"></div></div>
+          <div class="card card-pad"><div class="skeleton skeleton-line cl-u-22"></div><div class="skeleton skeleton-line cl-u-51"></div><div class="skeleton skeleton-line cl-u-33"></div></div>
+          <div class="card card-pad"><div class="skeleton skeleton-line cl-u-22"></div><div class="skeleton skeleton-line cl-u-51"></div><div class="skeleton skeleton-line cl-u-33"></div></div>
+          <div class="card card-pad"><div class="skeleton skeleton-line cl-u-22"></div><div class="skeleton skeleton-line cl-u-51"></div><div class="skeleton skeleton-line cl-u-33"></div></div>
+        </div>
+        <div class="admin-dashboard-grid">
+          <div class="card card-pad"><div class="skeleton skeleton-line cl-u-47"></div><div class="skeleton skeleton-card cl-u-38"></div></div>
+          <div class="card card-pad"><div class="skeleton skeleton-line cl-u-47"></div><div class="skeleton skeleton-card cl-u-38"></div></div>
+        </div>
+      </div>
+
+      <div class="error-state" id="dashboard-error" role="alert" hidden>
+        <div>
+          <strong>Không tải được bảng điều khiển</strong>
+          <p>Đã có lỗi khi kết nối dữ liệu báo cáo. Vui lòng thử lại.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" id="dashboard-retry">Thử lại</button>
+      </div>
+
+      <div id="dashboard-content" hidden>
+        <div class="admin-kpis">
+          <article class="card admin-kpi">
+            <span class="admin-kpi-label">Tổng tài khoản</span>
+            <strong class="admin-kpi-value" id="kpi-accounts">1.284</strong>
+            <p class="admin-kpi-note is-positive" id="kpi-account-growth">+12,5% so với tháng trước</p>
+          </article>
+          <article class="card admin-kpi">
+            <span class="admin-kpi-label">Tổng khóa học</span>
+            <strong class="admin-kpi-value" id="kpi-courses">6</strong>
+            <p class="admin-kpi-note" id="kpi-course-breakdown">4 đang mở • 1 chờ duyệt • 1 bản nháp</p>
+          </article>
+          <article class="card admin-kpi">
+            <span class="admin-kpi-label">Lượt ghi danh</span>
+            <strong class="admin-kpi-value" id="kpi-enrollments">523</strong>
+            <p class="admin-kpi-note" id="kpi-enrollments-note">Tổng 6 tháng đầu năm 2026</p>
+          </article>
+          <article class="card admin-kpi">
+            <span class="admin-kpi-label">Tỷ lệ hoàn thành</span>
+            <strong class="admin-kpi-value" id="kpi-completion">76%</strong>
+            <p class="admin-kpi-note is-positive" id="kpi-completion-growth">+8% so với tháng trước</p>
+          </article>
+        </div>
+
+        <div class="admin-dashboard-grid">
+          <section class="card admin-panel config-panel" aria-labelledby="config-title">
+            <div class="admin-panel-head">
+              <h2 class="card-title" id="config-title">Cấu hình hệ thống</h2>
+              <p class="card-sub">Thiết lập chung cho nền tảng CalculusLab.</p>
+            </div>
+            <form class="config-form" id="config-form" novalidate>
+              <div class="field">
+                <label class="field-label" for="config-name">Tên hệ thống</label>
+                <input class="input" id="config-name" type="text" maxlength="60" aria-describedby="config-name-error">
+                <p class="field-error" id="config-name-error" hidden></p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="config-email">Email hỗ trợ</label>
+                <input class="input" id="config-email" type="email" maxlength="120" aria-describedby="config-email-error">
+                <p class="field-error" id="config-email-error" hidden></p>
+              </div>
+              <div class="field">
+                <label class="field-label" for="config-timezone">Múi giờ</label>
+                <select class="select" id="config-timezone">
+                  <option value="(UTC+07:00) Hà Nội">(UTC+07:00) Hà Nội</option>
+                  <option value="(UTC+08:00) Bắc Kinh">(UTC+08:00) Bắc Kinh</option>
+                  <option value="(UTC+00:00) Luân Đôn">(UTC+00:00) Luân Đôn</option>
+                  <option value="(UTC-05:00) New York">(UTC-05:00) New York</option>
+                </select>
+              </div>
+              <div class="config-switch-row">
+                <div>
+                  <span class="config-switch-title">Cho phép đăng ký mới</span>
+                  <p class="config-switch-sub">Học sinh và giáo viên có thể tạo tài khoản.</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="config-registration" aria-label="Cho phép đăng ký mới">
+                </label>
+              </div>
+              <div class="config-switch-row">
+                <div>
+                  <span class="config-switch-title">Chế độ bảo trì</span>
+                  <p class="config-switch-sub">Tạm ngừng truy cập dành cho người học.</p>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="config-maintenance" aria-label="Chế độ bảo trì">
+                </label>
+              </div>
+              <div class="config-actions">
+                <button class="btn btn-outline" type="button" id="reset-config">Khôi phục</button>
+                <button class="btn btn-primary" type="button" id="save-config">Lưu cấu hình</button>
+              </div>
+              <p class="config-note">Chỉ quản trị viên có quyền thay đổi cấu hình hệ thống.</p>
+            </form>
+          </section>
+
+          <section class="card admin-panel report-panel" aria-labelledby="report-title">
+            <div class="admin-panel-head report-head">
+              <div>
+                <h2 class="card-title" id="report-title">Báo cáo tổng quan</h2>
+                <p class="card-sub">Theo dõi tăng trưởng và hiệu quả các khóa học.</p>
+              </div>
+              <label class="filter-field report-range-field">
+                <span class="visually-hidden">Khoảng thời gian báo cáo</span>
+                <select class="select" id="report-period">
+                  <option value="h1">01/01/2026 – 30/06/2026</option>
+                  <option value="q1">01/01/2026 – 31/03/2026</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="report-block">
+              <div class="report-block-head">
+                <h3>Lượt ghi danh theo tháng</h3>
+                <span class="chart-legend"><i class="legend-square"></i>Lượt ghi danh</span>
+              </div>
+              <div class="enrollment-chart" id="enrollment-chart" role="img" aria-label="Biểu đồ lượt ghi danh theo tháng">
+                <div class="enrollment-axis" aria-hidden="true">
+                  <span>150</span><span>100</span><span>50</span><span>0</span>
+                </div>
+                <div class="enrollment-plot">
+                  <div class="enrollment-grid" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+                  <div class="enrollment-bars" id="enrollment-bars"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="report-block performance-block">
+              <div class="report-block-head">
+                <h3>Hiệu quả khóa học nổi bật</h3>
+              </div>
+              <div class="performance-table" role="table" aria-label="Hiệu quả các khóa học nổi bật">
+                <div class="performance-row performance-head" role="row">
+                  <span role="columnheader">Khóa học</span>
+                  <span role="columnheader">Ghi danh</span>
+                  <span role="columnheader">Hoàn thành</span>
+                </div>
+                <div id="performance-rows"></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="admin-note-row is-single">
+          <p class="admin-note">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M12 11v5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1" fill="currentColor"/></svg>
+            Chỉ quản trị viên có quyền thay đổi cấu hình hệ thống.
+          </p>
+          <span class="admin-foot-brand" id="report-caption">Báo cáo tổng quan • 6 tháng đầu năm 2026</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script defer src="../js/mock-data.js"></script>
+  <script defer src="../js/store.js"></script>
+  <script defer src="../js/auth.js"></script>
+  <script defer src="../js/nav.js"></script>
+  <script defer src="../js/ui.js"></script>
+  <script defer src="../js/api.js"></script>
+  <script defer src="../js/validate.js"></script>
+  <script defer src="../js/admin.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.requireRole("admin");
+      if (!user) {
+        return;
+      }
+      document.getElementById("config-form").addEventListener("submit", function (event) {
+        event.preventDefault();
+      });
+      CLAdmin.initDashboard();
+    });
+  </script>
+</body>
+</html>
