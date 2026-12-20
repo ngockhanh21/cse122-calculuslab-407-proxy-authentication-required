@@ -1120,3 +1120,995 @@
     font-size: 46px;
   }
 }
+
+@media (max-width: 1199px) {
+  .editor-layout {
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .graph-config-grid {
+    grid-template-columns: 258px minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  .assignment-kpi {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .assignment-kpi-icon {
+    width: 42px;
+    height: 42px;
+  }
+
+  .assignment-kpi-value {
+    font-size: 27px;
+  }
+
+  .assignment-search {
+    max-width: 350px;
+  }
+
+  .grading-layout {
+    grid-template-columns: 350px minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .submissions-panel {
+    padding: 17px;
+  }
+
+  .grading-fields {
+    grid-template-columns: 195px minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .stats-select:last-child .select {
+    min-width: 200px;
+  }
+}
+
+@media (max-width: 1023px) {
+  .teacher-head {
+    margin-bottom: 22px;
+  }
+
+  .editor-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .lecture-panel {
+    padding: 18px;
+  }
+
+  .lecture-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-height: 330px;
+  }
+
+  .graph-config-grid {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  .assignment-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .assignment-search {
+    max-width: none;
+    flex-basis: 100%;
+  }
+
+  .assignment-table-wrap {
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+
+  .assignment-table {
+    font-size: 12px;
+  }
+
+  .assignment-table th,
+  .assignment-table td {
+    padding: 10px;
+  }
+
+  .assignment-table th:first-child,
+  .assignment-table td:first-child {
+    padding-left: 14px;
+  }
+
+  .assignment-table td:last-child {
+    padding-right: 12px;
+  }
+
+  .row-name {
+    min-width: 150px;
+  }
+
+  .row-name strong {
+    font-size: 12.5px;
+  }
+
+  .row-icon-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .bank-summary {
+    gap: 14px;
+  }
+
+  .bank-question-cell {
+    min-width: 200px;
+  }
+
+  .grading-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .submission-list {
+    min-height: 0;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+
+  .grading-fields {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .stats-selects {
+    gap: 8px;
+  }
+
+  .stats-select:last-child .select {
+    min-width: 180px;
+  }
+
+  .stats-kpis {
+    gap: 14px;
+  }
+
+  .stats-kpi {
+    padding: 18px;
+  }
+
+  .stats-kpi-value {
+    font-size: 31px;
+  }
+
+  .stats-panels {
+    grid-template-columns: 1fr;
+  }
+
+  .score-distribution {
+    height: 220px;
+  }
+
+  .weak-action .btn {
+    width: 158px;
+  }
+}
+
+@media (max-width: 767px) {
+  .teacher-main {
+    padding-top: 18px;
+  }
+
+  .teacher-main .page-title {
+    font-size: 30px;
+  }
+
+  .teacher-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    margin: 16px 0 20px;
+  }
+
+  .teacher-head .btn {
+    align-self: flex-start;
+  }
+
+  .lecture-panel {
+    padding: 15px;
+  }
+
+  .lecture-list {
+    display: flex;
+    max-height: 340px;
+  }
+
+  .editor-panel-head {
+    padding: 18px 16px 0;
+  }
+
+  .editor-panel-head .preview-btn {
+    padding: 0 8px;
+  }
+
+  .editor-form {
+    padding: 16px 16px 0;
+  }
+
+  .editor-toolbar {
+    padding: 6px;
+  }
+
+  .editor-format {
+    width: 96px;
+  }
+
+  .formula-btn {
+    margin-left: 0;
+  }
+
+  .graph-block {
+    margin: 16px 16px 0;
+  }
+
+  .graph-block-head {
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+
+  .graph-config-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-preview-card {
+    order: -1;
+  }
+
+  .graph-canvas-wrap {
+    height: 225px;
+  }
+
+  .editor-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 15px 16px;
+  }
+
+  .editor-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .editor-actions .btn {
+    width: 100%;
+    height: 42px;
+    padding: 0 9px;
+    font-size: 12.5px;
+  }
+
+  .editor-actions .btn-primary {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .save-status {
+    order: 2;
+    justify-content: center;
+  }
+
+  .preview-graph {
+    height: 220px;
+  }
+
+  .graph-canvas-large {
+    height: 320px;
+  }
+
+  .assignment-kpis {
+    gap: 10px;
+  }
+
+  .assignment-kpi {
+    padding: 13px;
+    gap: 10px;
+  }
+
+  .assignment-kpi-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+  }
+
+  .assignment-kpi-value {
+    font-size: 24px;
+  }
+
+  .assignment-kpi-top .badge {
+    display: none;
+  }
+
+  .assignment-kpi .kpi-meta {
+    font-size: 9.5px;
+  }
+
+  .assignment-tabs-row {
+    flex-wrap: wrap;
+    padding: 4px 14px 0;
+    gap: 8px;
+  }
+
+  .assignment-tabs {
+    width: 100%;
+    gap: 16px;
+    order: 2;
+  }
+
+  .assignment-tabs .tab {
+    padding: 11px 0 10px;
+    font-size: 12.5px;
+  }
+
+  .export-btn {
+    margin: 10px 0 0 auto;
+    height: 33px;
+  }
+
+  .assignment-filters {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .assignment-search {
+    flex-basis: 100%;
+  }
+
+  .assignment-filters .filter-field {
+    flex: 1 1 130px;
+  }
+
+  .more-filter {
+    flex: 1 1 130px;
+  }
+
+  .advanced-filters {
+    flex-wrap: wrap;
+    padding: 0 14px 12px;
+  }
+
+  .bulk-bar {
+    flex-wrap: wrap;
+    padding: 9px 14px;
+    gap: 8px;
+  }
+
+  .bulk-bar .btn-ghost {
+    margin-left: 0;
+  }
+
+  .assignment-table-wrap {
+    overflow-x: visible;
+  }
+
+  .assignment-table,
+  .assignment-table tbody,
+  .assignment-table tr,
+  .assignment-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .assignment-table thead {
+    display: none;
+  }
+
+  .assignment-table tr {
+    position: relative;
+    margin-bottom: 10px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .assignment-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    height: auto;
+    padding: 5px 0;
+    border: 0;
+  }
+
+  .assignment-table td::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .assignment-table td:first-child,
+  .assignment-table td:last-child {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .assignment-table .check-cell {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    width: auto;
+    padding: 0;
+    z-index: 2;
+  }
+
+  .assignment-table .check-cell::before {
+    display: none;
+  }
+
+  .assignment-table td[data-label="Tên bài / đề"] {
+    display: block;
+    padding-right: 34px;
+    padding-bottom: 8px;
+  }
+
+  .assignment-table td[data-label="Tên bài / đề"]::before {
+    display: none;
+  }
+
+  .assignment-table td[data-label="Thao tác"] {
+    justify-content: flex-end;
+    margin-top: 3px;
+    padding-top: 8px;
+    border-top: 1px dashed #EFEDF5;
+  }
+
+  .assignment-table td[data-label="Thao tác"]::before {
+    display: none;
+  }
+
+  .assignment-table .due-cell {
+    align-items: flex-end;
+  }
+
+  .assignment-table tbody tr:hover td {
+    background: transparent;
+  }
+
+  .row-actions {
+    gap: 6px;
+  }
+
+  .row-icon-btn {
+    width: 33px;
+    height: 33px;
+  }
+
+  .row-menu-list {
+    right: 0;
+  }
+
+  .assignment-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .assignment-pager {
+    justify-content: space-between;
+  }
+
+  .assignment-tip-row {
+    padding-top: 14px;
+  }
+
+  .semester-note {
+    display: none;
+  }
+
+  .assignment-modal .modal-body,
+  .question-modal .modal-body {
+    padding: 18px;
+  }
+
+  .view-detail-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .bank-summary {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+
+  .bank-summary-card {
+    align-items: center;
+    padding: 13px 15px;
+    gap: 11px;
+  }
+
+  .bank-summary-icon {
+    width: 37px;
+    height: 37px;
+  }
+
+  .bank-summary-value {
+    font-size: 23px;
+  }
+
+  .bank-card-head {
+    padding: 4px 14px 0;
+  }
+
+  .bank-tabs {
+    gap: 16px;
+  }
+
+  .bank-tabs .tab {
+    padding: 11px 0 10px;
+    font-size: 12.5px;
+  }
+
+  .bank-filters {
+    padding: 12px 14px;
+    gap: 8px;
+  }
+
+  .bank-search {
+    flex-basis: 100%;
+  }
+
+  .bank-filters .filter-field {
+    flex: 1 1 130px;
+  }
+
+  .bank-table,
+  .bank-table tbody,
+  .bank-table tr,
+  .bank-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .bank-table thead {
+    display: none;
+  }
+
+  .bank-table tr {
+    margin-bottom: 10px;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .bank-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border: 0;
+  }
+
+  .bank-table td::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .bank-table td:first-child,
+  .bank-table td:last-child {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .bank-table td[data-label="Nội dung câu hỏi"] {
+    display: block;
+    padding-bottom: 8px;
+  }
+
+  .bank-table td[data-label="Nội dung câu hỏi"]::before {
+    display: none;
+  }
+
+  .bank-question-cell {
+    min-width: 0;
+    max-width: none;
+  }
+
+  .bank-table td[data-label="Thao tác"] {
+    justify-content: flex-end;
+    margin-top: 3px;
+    padding-top: 8px;
+    border-top: 1px dashed #EFEDF5;
+  }
+
+  .bank-table td[data-label="Thao tác"]::before {
+    display: none;
+  }
+
+  .bank-table .bank-row-actions {
+    min-width: 0;
+  }
+
+  .bank-foot {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .bank-foot .pagination {
+    justify-content: space-between;
+  }
+
+  .grading-hero {
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .grading-class-badge {
+    align-self: flex-start;
+  }
+
+  .grading-layout {
+    gap: 16px;
+  }
+
+  .submissions-panel {
+    padding: 14px;
+  }
+
+  .submission-tabs {
+    overflow-x: auto;
+  }
+
+  .submission-tabs .tab {
+    padding: 9px 5px;
+    font-size: 11px;
+  }
+
+  .submission-list {
+    max-height: 350px;
+  }
+
+  .grading-detail > .card,
+  .submission-detail-card {
+    padding: 18px;
+  }
+
+  .submission-student-name {
+    font-size: 20px;
+  }
+
+  .submission-question-title {
+    font-size: 15.5px;
+  }
+
+  .answer-formula {
+    min-height: 120px;
+    padding: 15px;
+    font-size: 13px;
+  }
+
+  .grading-form-card {
+    padding: 18px;
+  }
+
+  .grading-form-head {
+    align-items: flex-start;
+  }
+
+  .grading-fields {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .score-input {
+    width: 76px;
+    height: 47px;
+    font-size: 22px;
+  }
+
+  .grading-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .grading-actions .btn {
+    width: 100%;
+  }
+
+  .class-stats-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .stats-selects {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .stats-select {
+    justify-content: space-between;
+  }
+
+  .stats-select .select {
+    flex: 1;
+    min-width: 0;
+    text-align: right;
+  }
+
+  .stats-select:last-child .select {
+    min-width: 0;
+  }
+
+  .stats-kpis {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .stats-kpi {
+    padding: 16px 18px;
+  }
+
+  .stats-kpi-value {
+    font-size: 29px;
+    margin-top: 5px;
+  }
+
+  .stats-kpi .kpi-meta {
+    margin-top: 5px;
+  }
+
+  .stats-panel {
+    padding: 18px;
+  }
+
+  .stats-panel-head {
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .stats-legend {
+    margin-top: 0;
+  }
+
+  .score-distribution {
+    height: 200px;
+    gap: 6px;
+    margin-top: 16px;
+  }
+
+  .dist-bars {
+    gap: 4px;
+  }
+
+  .dist-label {
+    font-size: 8.5px;
+  }
+
+  .wrong-list {
+    gap: 15px;
+    margin-top: 18px;
+  }
+
+  .weak-card {
+    padding: 18px 16px 2px;
+  }
+
+  .weak-card-head {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .weak-card-head .btn {
+    width: 100%;
+  }
+
+  .weak-table,
+  .weak-table tbody,
+  .weak-table tr,
+  .weak-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .weak-table thead {
+    display: none;
+  }
+
+  .weak-table tr {
+    margin-bottom: 9px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+  }
+
+  .weak-table td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 5px 0;
+    border: 0;
+  }
+
+  .weak-table th:first-child,
+  .weak-table td:first-child {
+    padding-left: 0;
+  }
+
+  .weak-table td::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .weak-table td[data-label="Họ tên sinh viên"] {
+    display: block;
+    padding-bottom: 7px;
+  }
+
+  .weak-table td[data-label="Họ tên sinh viên"]::before {
+    display: none;
+  }
+
+  .weak-table td[data-label="Hành động"] {
+    display: block;
+    padding-top: 8px;
+    border-top: 1px dashed #EFEDF5;
+  }
+
+  .weak-table td[data-label="Hành động"]::before {
+    display: none;
+  }
+
+  .weak-action {
+    text-align: left;
+  }
+
+  .weak-action .btn {
+    width: 100%;
+  }
+
+  .weak-action-head {
+    text-align: left !important;
+  }
+}
+
+@media (max-width: 519px) {
+  .teacher-head .btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .editor-panel-head {
+    flex-wrap: wrap;
+  }
+
+  .editor-format {
+    width: 88px;
+    font-size: 12px;
+  }
+
+  .symbol-btn {
+    min-width: 28px;
+    padding: 0 5px;
+  }
+
+  .range-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-canvas-wrap {
+    height: 205px;
+  }
+
+  .graph-canvas-large {
+    height: 270px;
+  }
+
+  .preview-graph {
+    height: 190px;
+  }
+
+  .editor-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .editor-actions .btn-primary {
+    grid-column: auto;
+  }
+
+  .assignment-kpis {
+    grid-template-columns: 1fr;
+  }
+
+  .assignment-kpi-top .badge {
+    display: inline-flex;
+  }
+
+  .assignment-filters .filter-field,
+  .more-filter {
+    flex: 1 1 100%;
+  }
+
+  .assignment-filters .filter-field .select {
+    width: 100%;
+  }
+
+  .view-detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bank-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .bank-filters .filter-field {
+    flex: 1 1 100%;
+  }
+
+  .bank-filters .filter-field .select {
+    width: 100%;
+  }
+
+  .answer-row {
+    flex-wrap: wrap;
+  }
+
+  .answer-row .input {
+    flex: 1 1 calc(100% - 35px);
+  }
+
+  .answer-correct {
+    margin-left: 35px;
+    width: auto;
+  }
+
+  .grading-actions .btn {
+    padding: 0 10px;
+  }
+
+  .score-input {
+    width: 72px;
+  }
+
+  .weak-card {
+    padding: 16px 12px 2px;
+  }
+
+  .dist-axis {
+    display: none;
+  }
+
+  .dist-plot {
+    padding-left: 0;
+  }
+
+  .dist-label {
+    font-size: 8px;
+  }
+
+  .wrong-question {
+    width: 46px;
+  }
+}
