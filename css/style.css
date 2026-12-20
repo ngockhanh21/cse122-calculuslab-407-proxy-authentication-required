@@ -8629,3 +8629,274 @@ html[data-theme="dark"] .notif-item.is-unread .notif-icon {
 .admin-modal .modal-actions {
   margin-top: 20px;
 }
+
+.admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.admin-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 20px 22px;
+}
+
+.admin-kpi-label {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.admin-kpi-value {
+  color: var(--ink);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.admin-kpi-note {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.admin-kpi-note.is-positive {
+  color: var(--success);
+}
+
+.admin-dashboard-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.35fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.admin-panel {
+  padding: 24px;
+}
+
+.admin-panel-head {
+  margin-bottom: 18px;
+}
+
+.config-form .field {
+  margin-bottom: 14px;
+}
+
+.config-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 12px 0;
+}
+
+.config-switch-title {
+  display: block;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.config-switch-sub {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.45;
+}
+
+.config-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.config-actions .btn-primary {
+  min-width: 150px;
+}
+
+.config-note {
+  margin-top: 14px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.report-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.report-range-field .select {
+  min-width: 245px;
+  height: 38px;
+  font-size: 12px;
+}
+
+.report-block {
+  margin-top: 16px;
+}
+
+.report-block-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.report-block-head h3 {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.report-block-head .chart-legend {
+  font-size: 11.5px;
+}
+
+.enrollment-chart {
+  display: flex;
+  gap: 10px;
+  height: 252px;
+  margin-top: 14px;
+}
+
+.enrollment-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 30px;
+  padding-bottom: 30px;
+  color: var(--muted);
+  font-size: 10.5px;
+  text-align: right;
+}
+
+.enrollment-plot {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.enrollment-grid {
+  position: absolute;
+  inset: 0 0 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.enrollment-grid i {
+  border-top: 1px solid var(--border);
+}
+
+.enrollment-bars {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-items: end;
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.enrollment-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  height: 100%;
+  min-width: 0;
+}
+
+.bar-value {
+  margin-bottom: 4px;
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.bar-fill {
+  width: min(52px, 64%);
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #C9BDF7 0%, #B7A5F4 100%);
+  transition: height 0.35s ease;
+}
+
+.bar-fill.is-last {
+  background: linear-gradient(180deg, #7048E8 0%, #5B3DE0 100%);
+}
+
+.bar-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 30px;
+  color: var(--muted);
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+.performance-block {
+  margin-top: 18px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.performance-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) 0.5fr minmax(120px, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  color: var(--text);
+  font-size: 12.5px;
+}
+
+.performance-head {
+  padding: 0 0 8px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.performance-course {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.performance-enrolled {
+  color: var(--muted);
+}
+
+.performance-progress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.performance-progress .progress {
+  flex: 1;
+  height: 7px;
+  background: var(--muted-soft);
+}
+
+.performance-progress span {
+  width: 34px;
+  color: var(--text);
+  font-size: 11.5px;
+  font-weight: 500;
+  text-align: right;
+}
