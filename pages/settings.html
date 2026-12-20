@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cài đặt · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header" class="navbar"></header>
+
+  <main class="page-main account-main" id="main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Đường dẫn">
+        <a href="profile.html">Tài khoản</a>
+        <span class="crumb-sep" aria-hidden="true">›</span>
+        <span aria-current="page">Cài đặt</span>
+      </nav>
+
+      <div class="account-head">
+        <div>
+          <h1 class="page-title">Cài đặt</h1>
+          <p class="page-sub">Tùy chỉnh giao diện, ngôn ngữ và cách CalculusLab gửi thông báo cho bạn.</p>
+        </div>
+        <a class="btn btn-outline" href="notifications.html">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.5 2.5h15L18 16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          Thông báo của tôi
+        </a>
+      </div>
+
+      <div class="settings-grid">
+        <section class="card settings-card" aria-labelledby="theme-title">
+          <div class="settings-card-head">
+            <span class="settings-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.7"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <h2 class="card-title" id="theme-title">Giao diện</h2>
+              <p class="card-sub">Chọn chế độ hiển thị phù hợp với ánh sáng xung quanh.</p>
+            </div>
+          </div>
+          <fieldset class="theme-options">
+            <legend class="visually-hidden">Chọn giao diện sáng hoặc tối</legend>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="light">
+              <span class="theme-preview theme-preview-light" aria-hidden="true">
+                <i class="preview-nav"></i>
+                <i class="preview-card is-wide"></i>
+                <i class="preview-card"></i>
+                <i class="preview-card"></i>
+              </span>
+              <span class="theme-option-text"><strong>Sáng</strong><small>Nền trắng, chữ tối, phù hợp ban ngày.</small></span>
+            </label>
+            <label class="theme-option">
+              <input type="radio" name="theme" value="dark">
+              <span class="theme-preview theme-preview-dark" aria-hidden="true">
+                <i class="preview-nav"></i>
+                <i class="preview-card is-wide"></i>
+                <i class="preview-card"></i>
+                <i class="preview-card"></i>
+              </span>
+              <span class="theme-option-text"><strong>Tối</strong><small>Nền tối dịu mắt, phù hợp buổi tối.</small></span>
+            </label>
+          </fieldset>
+        </section>
+
+        <section class="card settings-card" aria-labelledby="language-title">
+          <div class="settings-card-head">
+            <span class="settings-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 12h17M12 3c2.4 2.4 3.6 5.4 3.6 9S14.4 18.6 12 21c-2.4-2.4-3.6-5.4-3.6-9S9.6 5.4 12 3Z" stroke="currentColor" stroke-width="1.5"/></svg>
+            </span>
+            <div>
+              <h2 class="card-title" id="language-title">Ngôn ngữ</h2>
+              <p class="card-sub">Ngôn ngữ chính dùng trong nội dung học tập.</p>
+            </div>
+          </div>
+          <div class="settings-field">
+            <label class="field-label" for="settings-language">Ngôn ngữ hiển thị</label>
+            <select class="select" id="settings-language">
+              <option value="vi">Tiếng Việt</option>
+              <option value="en">English (beta)</option>
+            </select>
+            <p class="field-hint">Bản demo hiển thị tiếng Việt; lựa chọn ngôn ngữ được lưu cho phiên bản tiếp theo.</p>
+          </div>
+        </section>
+
+        <section class="card settings-card settings-wide" aria-labelledby="notify-title">
+          <div class="settings-card-head">
+            <span class="settings-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.5 2.5h15L18 16Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M10 21a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <div>
+              <h2 class="card-title" id="notify-title">Thông báo</h2>
+              <p class="card-sub">Chọn những cập nhật bạn muốn nhận từ CalculusLab.</p>
+            </div>
+          </div>
+          <div class="settings-toggle-list">
+            <div class="settings-toggle-row">
+              <div>
+                <span class="settings-toggle-title">Thông báo qua email</span>
+                <p class="settings-toggle-sub">Nhận bản tóm tắt hoạt động qua địa chỉ email của bạn.</p>
+              </div>
+              <label class="switch"><input type="checkbox" id="notify-email" aria-label="Thông báo qua email"></label>
+            </div>
+            <div class="settings-toggle-row">
+              <div>
+                <span class="settings-toggle-title">Nhắc hạn bài tập</span>
+                <p class="settings-toggle-sub">Nhắc trước khi bài tập hoặc đề kiểm tra đến hạn.</p>
+              </div>
+              <label class="switch"><input type="checkbox" id="notify-assignments" aria-label="Nhắc hạn bài tập"></label>
+            </div>
+            <div class="settings-toggle-row">
+              <div>
+                <span class="settings-toggle-title">Bài nộp và chấm điểm</span>
+                <p class="settings-toggle-sub">Cập nhật khi có bài nộp mới hoặc kết quả chấm điểm.</p>
+              </div>
+              <label class="switch"><input type="checkbox" id="notify-grading" aria-label="Bài nộp và chấm điểm"></label>
+            </div>
+            <div class="settings-toggle-row">
+              <div>
+                <span class="settings-toggle-title">Tài liệu và bản tin mới</span>
+                <p class="settings-toggle-sub">Nhận thông tin về chuyên đề, tài liệu và mẹo tự học mới.</p>
+              </div>
+              <label class="switch"><input type="checkbox" id="notify-news" aria-label="Tài liệu và bản tin mới"></label>
+            </div>
+          </div>
+          <div class="settings-actions">
+            <button class="btn btn-outline" type="button" id="reset-settings">Khôi phục mặc định</button>
+            <button class="btn btn-primary" type="button" id="save-settings">Lưu cài đặt</button>
+          </div>
+          <p class="settings-note">Cài đặt được lưu trên thiết bị này theo tài khoản đang đăng nhập.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script defer src="../js/mock-data.js"></script>
+  <script defer src="../js/store.js"></script>
+  <script defer src="../js/auth.js"></script>
+  <script defer src="../js/nav.js"></script>
+  <script defer src="../js/ui.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.requireRole([]);
+      if (!user) {
+        return;
+      }
+
+      const DEFAULTS = {
+        theme: "light",
+        language: "vi",
+        email: true,
+        assignments: true,
+        grading: true,
+        news: false
+      };
+      const storageKey = "settings-" + user.id;
+      const languageSelect = document.getElementById("settings-language");
+      const emailToggle = document.getElementById("notify-email");
+      const assignmentToggle = document.getElementById("notify-assignments");
+      const gradingToggle = document.getElementById("notify-grading");
+      const newsToggle = document.getElementById("notify-news");
+
+      function readSettings() {
+        const stored = CLStore.read(storageKey, null);
+        return Object.assign({}, DEFAULTS, stored || {});
+      }
+
+      function selectedTheme() {
+        const checked = document.querySelector('input[name="theme"]:checked');
+        return checked ? checked.value : "light";
+      }
+
+      function fill(settings) {
+        document.querySelectorAll('input[name="theme"]').forEach(function (radio) {
+          radio.checked = radio.value === settings.theme;
+        });
+        languageSelect.value = settings.language;
+        emailToggle.checked = settings.email !== false;
+        assignmentToggle.checked = settings.assignments !== false;
+        gradingToggle.checked = settings.grading !== false;
+        newsToggle.checked = settings.news === true;
+        CL_NAV.applyTheme(settings.theme);
+      }
+
+      function save() {
+        const settings = {
+          theme: selectedTheme(),
+          language: languageSelect.value,
+          email: emailToggle.checked,
+          assignments: assignmentToggle.checked,
+          grading: gradingToggle.checked,
+          news: newsToggle.checked
+        };
+        CLStore.write(storageKey, settings);
+        CL_NAV.applyTheme(settings.theme);
+        if (settings.language === "en") {
+          CLUI.toast("Đã lưu cài đặt. Bản demo tiếp tục hiển thị tiếng Việt.", "info");
+        } else {
+          CLUI.toast("Đã lưu cài đặt cá nhân.", "success");
+        }
+      }
+
+      document.querySelectorAll('input[name="theme"]').forEach(function (radio) {
+        radio.addEventListener("change", function () {
+          CL_NAV.applyTheme(selectedTheme());
+        });
+      });
+      document.getElementById("save-settings").addEventListener("click", save);
+      document.getElementById("reset-settings").addEventListener("click", function () {
+        fill(Object.assign({}, DEFAULTS));
+        CLUI.toast("Đã khôi phục cài đặt mặc định. Bấm Lưu cài đặt để áp dụng.", "info");
+      });
+      fill(readSettings());
+    });
+  </script>
+</body>
+</html>
