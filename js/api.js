@@ -130,6 +130,44 @@ window.CLAPI = (function () {
     return items;
   }
 
+  function lessonsSource() {
+    const source = window.CLModules && window.CLModules.dataSource;
+    return source ? source.ready() : Promise.resolve(null);
+  }
+
+  function saveLesson(updated) {
+    return run(function () {
+      return lessonsSource().then(function (source) {
+        const lessons = CLStore.getCollection("lessons", CL_DATA.lessons || []);
+        const current = lessons.find(function (item) { return item.id === updated.id; });
+        if (!current) {
+          throw new Error("Không tìm thấy bài học cần lưu.");
+        }
+        requireInstructor([current.courseId, updated.courseId]);
+        const endpoint = source && source.connected && source.base;
+        const saved = endpoint ? fetch(endpoint + "/lessons/" + encodeURIComponent(current.id), {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(updated)
+        }).then(function (response) {
+          if (!response.ok) {
+            throw new Error("JSON Server không lưu được bài học.");
+          }
+        }) : Promise.resolve();
+        return saved.then(function () {
+          const latest = CLStore.getCollection("lessons", CL_DATA.lessons || []);
+          const next = latest.map(function (item) {
+            return item.id === updated.id ? Object.assign({}, item, updated) : item;
+          });
+          if (!CLStore.setCollection("lessons", next)) {
+            throw new Error("Trình duyệt không lưu được bài học.");
+          }
+          return next;
+        });
+      });
+    });
+  }
+
   function safePracticeQuestion(question) {
     return {
       id: question.id,
@@ -141,7 +179,9 @@ window.CLAPI = (function () {
       prompt: question.prompt,
       formula: question.formula,
       options: (question.options || []).slice(),
-      steps: (question.steps || []).slice()
+      steps: (question.steps || []).slice(),
+      answer: typeof question.answer === "string" ? question.answer : "",
+      tolerance: typeof question.tolerance === "number" ? question.tolerance : null
     };
   }
 
@@ -151,7 +191,58 @@ window.CLAPI = (function () {
     }, { min: 320, max: 620 });
   }
 
-  function checkPracticeAnswer(questionId, selectedIndex) {
+  function normalizeShortAnswer(value) {
+    return String(value == null ? "" : value).trim().toLowerCase()
+      .replace(/\s+/g, " ")
+      .replace(/−/g, "-")
+      .replace(/,/g, ".");
+  }
+
+  function numericShortAnswer(value) {
+    let text = normalizeShortAnswer(value);
+    if (!text) {
+      return null;
+    }
+    text = text.split(/≈|~/)[0].trim();
+    text = text.replace(/^[a-z]+:\s*/, "");
+    text = text.replace(/^[^0-9π√+\-(.]+/, "");
+    if (!text || !/^[0-9+\-*/().^√π\s]+$/.test(text)) {
+      return null;
+    }
+    text = text.replace(/√\s*(\d+(?:\.\d+)?)/g, "sqrt($1)");
+    text = text.replace(/√\s*\(/g, "sqrt(");
+    if (window.CLExpr && typeof window.CLExpr.parse === "function") {
+      const parsed = window.CLExpr.parse(text);
+      if (!parsed.ok) {
+        return null;
+      }
+      const number = parsed.fn(0);
+      return Number.isFinite(number) ? number : null;
+    }
+    const direct = Number(text);
+    return Number.isFinite(direct) ? direct : null;
+  }
+
+  function checkWrittenAnswer(question, writtenText) {
+    if (typeof question.answer !== "string" || !String(writtenText || "").trim()) {
+      return null;
+    }
+    const typedNumber = numericShortAnswer(writtenText);
+    const refNumber = numericShortAnswer(question.answer);
+    if (typedNumber !== null && refNumber !== null) {
+      const custom = Number(question.tolerance);
+      const tolerance = Number.isFinite(custom) && custom > 0 ? custom : 0.01;
+      return Math.abs(typedNumber - refNumber) <= tolerance + 1e-9;
+    }
+    const typedText = normalizeShortAnswer(writtenText).replace(/\s+/g, "").replace(/[*×]/g, "");
+    const refText = normalizeShortAnswer(question.answer).replace(/\s+/g, "").replace(/[*×]/g, "");
+    if (typedText && typedText === refText) {
+      return true;
+    }
+    return null;
+  }
+
+  function checkPracticeAnswer(questionId, selectedIndex, writtenText) {
     const question = CL_DATA.practiceQuestions.find(function (item) {
       return item.id === questionId;
     });
@@ -159,11 +250,18 @@ window.CLAPI = (function () {
       return null;
     }
     const chosen = typeof selectedIndex === "number" && Number.isFinite(selectedIndex) ? selectedIndex : null;
+    let correct = null;
+    if (chosen !== null) {
+      correct = chosen === question.correctIndex;
+    } else if (question.type === "Tự luận" || !question.options || question.options.length === 0) {
+      correct = checkWrittenAnswer(question, writtenText);
+    }
     return {
       questionId: question.id,
       selected: chosen,
-      correct: chosen === null ? null : chosen === question.correctIndex,
+      correct: correct,
       correctIndex: question.correctIndex,
+      answer: typeof question.answer === "string" ? question.answer : "",
       points: question.points,
       steps: (question.steps || []).slice()
     };
@@ -266,6 +364,7 @@ window.CLAPI = (function () {
     requireInstructor: requireInstructor,
     coursesForCurrentInstructor: coursesForCurrentInstructor,
     saveOwnedCollection: saveOwnedCollection,
+    saveLesson: saveLesson,
     practiceQuestionsForStudent: practiceQuestionsForStudent,
     checkPracticeAnswer: checkPracticeAnswer,
     examsCollection: examsCollection,
