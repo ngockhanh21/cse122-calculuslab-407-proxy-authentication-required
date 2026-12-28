@@ -884,7 +884,7 @@
   }
 
   .flashcard {
-    height: 382px;
+    min-height: 382px;
   }
 
   .flashcard-face {
@@ -1082,7 +1082,7 @@
   }
 
   .flashcard {
-    height: 412px;
+    min-height: 412px;
   }
 
   .flashcard-face {
