@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thẻ ghi nhớ · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header" class="navbar"></header>
+
+  <main class="page-main flashcards-main" id="main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Đường dẫn">
+        <a href="index.html">Học tập</a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <a href="lesson-view.html">Giải tích 1</a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span aria-current="page">Thẻ ghi nhớ</span>
+      </nav>
+
+      <div class="flashcards-head">
+        <div>
+          <p class="eyebrow">Ghi nhớ chủ động</p>
+          <h1 class="page-title">Thẻ ghi nhớ</h1>
+          <p class="page-sub">Lật thẻ, tự kiểm tra và đánh dấu những gì bạn đã thuộc.</p>
+        </div>
+        <div class="topic-chips" id="topic-chips" role="group" aria-label="Lọc thẻ theo chuyên đề">
+          <button type="button" class="topic-chip is-active" data-topic="all" aria-pressed="true">Tất cả <span class="chip-count" data-count="all">24</span></button>
+          <button type="button" class="topic-chip" data-topic="Giới hạn" aria-pressed="false">Giới hạn <span class="chip-count" data-count="Giới hạn">2</span></button>
+          <button type="button" class="topic-chip" data-topic="Đạo hàm" aria-pressed="false">Đạo hàm <span class="chip-count" data-count="Đạo hàm">8</span></button>
+          <button type="button" class="topic-chip" data-topic="Tích phân" aria-pressed="false">Tích phân <span class="chip-count" data-count="Tích phân">6</span></button>
+          <button type="button" class="topic-chip" data-topic="Chuỗi số" aria-pressed="false">Chuỗi số <span class="chip-count" data-count="Chuỗi số">4</span></button>
+          <button type="button" class="topic-chip" data-topic="Tọa độ cực" aria-pressed="false">Tọa độ cực <span class="chip-count" data-count="Tọa độ cực">2</span></button>
+          <button type="button" class="topic-chip" data-topic="Nhiều biến" aria-pressed="false">Nhiều biến <span class="chip-count" data-count="Nhiều biến">2</span></button>
+        </div>
+      </div>
+
+      <div class="flashcards-loading" id="flashcards-loading" aria-hidden="true">
+        <div class="flashcard-layout">
+          <div class="card card-pad"><div class="skeleton skeleton-card u-h-380"></div><div class="skeleton skeleton-line u-w-60" ></div></div>
+          <div><div class="card card-pad u-mb-16"><div class="skeleton skeleton-card u-h-170"></div></div><div class="card card-pad"><div class="skeleton skeleton-card u-h-150"></div></div></div>
+        </div>
+      </div>
+
+      <div class="error-state" id="flashcards-error" role="alert" hidden>
+        <div>
+          <strong>Không tải được bộ thẻ</strong>
+          <p>Đã có lỗi khi tải thẻ ghi nhớ. Vui lòng thử lại.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" id="flashcards-retry">Thử lại</button>
+      </div>
+
+      <div class="empty-state" id="flashcards-empty" hidden>
+        <div class="empty-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><rect x="4" y="6" width="16" height="12" rx="2" stroke="currentColor" stroke-width="2"/><path d="M4 10h16" stroke="currentColor" stroke-width="2"/></svg>
+        </div>
+        <h3>Chưa có thẻ trong chuyên đề này</h3>
+        <p>Chọn một chuyên đề khác để tiếp tục ôn tập.</p>
+      </div>
+
+      <div id="flashcards-content" hidden>
+        <div class="flashcard-layout">
+          <section class="flashcard-main" aria-label="Bộ thẻ ghi nhớ">
+            <div class="deck-toolbar">
+              <span class="badge badge-primary" id="card-position">Thẻ 1/24</span>
+              <span class="badge badge-muted" id="card-known-status">Chưa thuộc</span>
+              <span class="deck-toolbar-spacer"></span>
+              <span class="deck-known-count" id="deck-known-count">0/24 đã thuộc</span>
+            </div>
+
+            <div class="flashcard-stage">
+              <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Thẻ ghi nhớ. Nhấn Enter hoặc Space để lật thẻ." aria-describedby="card-front">
+                <div class="flashcard-face flashcard-front">
+                  <div class="flashcard-face-head">
+                    <span class="flashcard-topic" id="front-topic">GIỚI HẠN</span>
+                    <span class="flashcard-face-label">Mặt trước</span>
+                  </div>
+                  <p class="flashcard-question" id="card-front"></p>
+                  <span class="flashcard-hint">Nhấn để xem đáp án <kbd>Space</kbd></span>
+                </div>
+                <div class="flashcard-face flashcard-back" aria-hidden="true">
+                  <div class="flashcard-face-head">
+                    <span class="flashcard-topic" id="back-topic">GIỚI HẠN</span>
+                    <span class="flashcard-face-label">Mặt sau</span>
+                  </div>
+                  <p class="flashcard-answer-label">Đáp án</p>
+                  <p class="flashcard-answer" id="card-back"></p>
+                  <div class="flashcard-example">
+                    <span class="flashcard-example-label">Ví dụ</span>
+                    <p id="card-example"></p>
+                  </div>
+                  <span class="flashcard-hint">Nhấn để quay lại câu hỏi</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="deck-progress">
+              <div class="progress"><div class="progress-bar u-w-4" id="deck-progress-bar"></div></div>
+              <span id="deck-progress-label">Thẻ 1/24</span>
+            </div>
+
+            <div class="deck-actions">
+              <button class="btn btn-outline deck-mark deck-mark-unknown" type="button" id="mark-unknown">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Chưa thuộc
+              </button>
+              <button class="btn btn-success deck-mark" type="button" id="mark-known">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                Đã thuộc
+              </button>
+            </div>
+
+            <div class="deck-nav">
+              <button class="btn btn-ghost btn-sm" type="button" id="card-prev">← Thẻ trước</button>
+              <span class="deck-keys"><kbd>←</kbd><kbd>→</kbd> chuyển thẻ · <kbd>Space</kbd> lật thẻ</span>
+              <button class="btn btn-outline btn-sm" type="button" id="card-next">Thẻ tiếp →</button>
+            </div>
+          </section>
+
+          <aside class="flashcard-side">
+            <section class="card session-card" aria-labelledby="session-title">
+              <div class="panel-head">
+                <div>
+                  <h2 class="card-title" id="session-title">Phiên học</h2>
+                  <p class="card-sub">Tiến độ ghi nhớ của bạn</p>
+                </div>
+              </div>
+              <div class="session-body">
+                <div class="session-ring u-val-0" id="session-ring">
+                  <span id="session-percent">0%</span>
+                </div>
+                <div>
+                  <p class="session-known"><strong id="session-known">0</strong>/<span id="session-total">24</span> thẻ</p>
+                  <p class="session-known-label">đã được đánh dấu thuộc</p>
+                </div>
+              </div>
+              <div class="session-tip">
+                <span class="session-tip-icon" aria-hidden="true">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.4 1 1.1 1 1.9V17h5v-1.2c0-.8.4-1.5 1-1.9A6 6 0 0 0 12 3Z" stroke="currentColor" stroke-width="1.8"/><path d="M9.5 20h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+                </span>
+                <p>Ôn lại thẻ “Chưa thuộc” vào ngày mai để ghi nhớ lâu hơn.</p>
+              </div>
+            </section>
+
+            <section class="card quiz-cta" aria-labelledby="quiz-cta-title">
+              <span class="quiz-cta-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+              </span>
+              <h2 class="quiz-cta-title" id="quiz-cta-title">Kiểm tra nhanh</h2>
+              <p class="quiz-cta-copy">5 câu trắc nghiệm ngẫu nhiên từ bộ thẻ đang chọn. Không giới hạn thời gian.</p>
+              <button class="btn btn-primary btn-block" type="button" id="start-quiz">Bắt đầu kiểm tra</button>
+              <p class="quiz-cta-note" id="quiz-cta-note">Bộ thẻ: Tất cả chuyên đề</p>
+            </section>
+          </aside>
+        </div>
+
+        <section class="card quiz-panel" id="quiz-panel" hidden aria-labelledby="quiz-title">
+          <div class="quiz-panel-head">
+            <div>
+              <p class="eyebrow">Kiểm tra nhanh</p>
+              <h2 class="quiz-title" id="quiz-title">Ôn tập từ thẻ ghi nhớ</h2>
+            </div>
+            <button class="icon-btn" type="button" id="quiz-close" aria-label="Đóng phần kiểm tra">×</button>
+          </div>
+
+          <div id="quiz-play">
+            <div class="quiz-progress-row">
+              <span class="badge badge-muted" id="quiz-step">Câu 1/5</span>
+              <span class="quiz-live-score" id="quiz-live-score">Đúng 0 câu</span>
+              <div class="progress quiz-progress"><div class="progress-bar u-w-20" id="quiz-progress-bar"></div></div>
+            </div>
+            <p class="quiz-topic" id="quiz-topic"></p>
+            <h3 class="quiz-prompt" id="quiz-prompt"></h3>
+            <div class="quiz-options" id="quiz-options" role="group" aria-label="Các lựa chọn"></div>
+            <div class="quiz-feedback" id="quiz-feedback" role="status" hidden></div>
+            <div class="quiz-actions">
+              <span class="quiz-actions-note">Chọn một đáp án để tiếp tục</span>
+              <button class="btn btn-primary" type="button" id="quiz-next" hidden>Tiếp →</button>
+            </div>
+          </div>
+
+          <div class="quiz-result" id="quiz-result" hidden>
+            <div class="quiz-result-score" id="quiz-result-score">5/5</div>
+            <h3 class="quiz-result-title" id="quiz-result-title">Tuyệt vời!</h3>
+            <p class="quiz-result-copy" id="quiz-result-copy"></p>
+            <div class="quiz-result-actions">
+              <button class="btn btn-primary" type="button" id="quiz-restart">Làm lại</button>
+              <button class="btn btn-outline" type="button" id="quiz-done">Về bộ thẻ</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script defer src="js/mock-data.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/nav.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/flashcards.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.requireRole("student");
+      if (!user) {
+        return;
+      }
+
+      const LETTERS = ["A", "B", "C", "D"];
+      const loading = document.getElementById("flashcards-loading");
+      const errorBox = document.getElementById("flashcards-error");
+      const emptyBox = document.getElementById("flashcards-empty");
+      const content = document.getElementById("flashcards-content");
+      const retryButton = document.getElementById("flashcards-retry");
+      const chips = document.getElementById("topic-chips");
+      const flashcard = document.getElementById("flashcard");
+      const cardPosition = document.getElementById("card-position");
+      const cardKnownStatus = document.getElementById("card-known-status");
+      const deckKnownCount = document.getElementById("deck-known-count");
+      const frontTopic = document.getElementById("front-topic");
+      const backTopic = document.getElementById("back-topic");
+      const cardFront = document.getElementById("card-front");
+      const cardBack = document.getElementById("card-back");
+      const cardExample = document.getElementById("card-example");
+      const deckBar = document.getElementById("deck-progress-bar");
+      const deckLabel = document.getElementById("deck-progress-label");
+      const markKnown = document.getElementById("mark-known");
+      const markUnknown = document.getElementById("mark-unknown");
+      const cardPrev = document.getElementById("card-prev");
+      const cardNext = document.getElementById("card-next");
+      const sessionRing = document.getElementById("session-ring");
+      const sessionPercent = document.getElementById("session-percent");
+      const sessionKnown = document.getElementById("session-known");
+      const sessionTotal = document.getElementById("session-total");
+      const quizPanel = document.getElementById("quiz-panel");
+      const quizPlay = document.getElementById("quiz-play");
+      const quizResult = document.getElementById("quiz-result");
+      const quizStep = document.getElementById("quiz-step");
+      const quizLiveScore = document.getElementById("quiz-live-score");
+      const quizBar = document.getElementById("quiz-progress-bar");
+      const quizTopic = document.getElementById("quiz-topic");
+      const quizPrompt = document.getElementById("quiz-prompt");
+      const quizOptions = document.getElementById("quiz-options");
+      const quizFeedback = document.getElementById("quiz-feedback");
+      const quizNext = document.getElementById("quiz-next");
+      const quizCtaNote = document.getElementById("quiz-cta-note");
+
+      let allCards = [];
+      let activeTopic = "all";
+      let deck = null;
+      let flipped = false;
+      let quiz = null;
+      let quizIndex = 0;
+      let quizScore = 0;
+      let quizAnswered = false;
+
+      function setFlip(value) {
+        flipped = value;
+        flashcard.classList.toggle("is-flipped", flipped);
+        cardFront.closest(".flashcard-face").setAttribute("aria-hidden", String(flipped));
+        cardBack.closest(".flashcard-face").setAttribute("aria-hidden", String(!flipped));
+        flashcard.setAttribute("aria-describedby", flipped ? "card-back card-example" : "card-front");
+        flashcard.setAttribute("aria-label", flipped ?
+          "Mặt sau của thẻ. Nhấn Enter hoặc Space để quay lại câu hỏi." :
+          "Mặt trước của thẻ. Nhấn Enter hoặc Space để xem đáp án.");
+      }
+
+      function toggleFlip() {
+        if (!deck || !deck.current()) {
+          return;
+        }
+        setFlip(!flipped);
+      }
+
+      function knownIds() {
+        return CLFlashcards.loadKnown();
+      }
+
+      function updateSession() {
+        const ids = knownIds();
+        const known = allCards.filter(function (card) {
+          return ids.indexOf(card.id) !== -1;
+        }).length;
+        const total = allCards.length;
+        const percent = total ? Math.round(known / total * 100) : 0;
+        sessionKnown.textContent = known;
+        sessionTotal.textContent = total;
+        sessionPercent.textContent = percent + "%";
+        sessionRing.style.setProperty("--value", percent);
+      }
+
+      function renderDeck() {
+        if (!deck || !deck.total()) {
+          content.hidden = true;
+          emptyBox.hidden = false;
+          return;
+        }
+        content.hidden = false;
+        emptyBox.hidden = true;
+        const card = deck.current();
+        const position = deck.index() + 1;
+        cardPosition.textContent = "Thẻ " + position + "/" + deck.total();
+        deckLabel.textContent = "Thẻ " + position + "/" + deck.total();
+        deckBar.style.width = Math.round(position / deck.total() * 100) + "%";
+        frontTopic.textContent = card.topic.toUpperCase();
+        backTopic.textContent = card.topic.toUpperCase();
+        cardFront.textContent = card.front;
+        cardBack.textContent = card.back;
+        cardExample.textContent = card.example;
+        const known = deck.isKnown(card.id);
+        cardKnownStatus.textContent = known ? "Đã thuộc" : "Chưa thuộc";
+        cardKnownStatus.className = "badge " + (known ? "badge-success" : "badge-muted");
+        deckKnownCount.textContent = deck.knownCount() + "/" + deck.total() + " đã thuộc";
+        markKnown.classList.toggle("is-current-state", known);
+        markUnknown.classList.toggle("is-current-state", !known);
+        setFlip(false);
+        updateSession();
+      }
+
+      function buildDeck() {
+        const cards = activeTopic === "all" ? allCards : allCards.filter(function (card) {
+          return card.topic === activeTopic;
+        });
+        deck = CLFlashcards.deck(cards);
+        if (quiz && !quizPanel.hidden) {
+          closeQuiz();
+        }
+        renderDeck();
+      }
+
+      function go(delta) {
+        if (!deck || !deck.total()) {
+          return;
+        }
+        if (delta < 0) {
+          deck.prev();
+        } else {
+          deck.next();
+        }
+        renderDeck();
+      }
+
+      flashcard.addEventListener("click", toggleFlip);
+      flashcard.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          toggleFlip();
+        }
+      });
+
+      cardPrev.addEventListener("click", function () {
+        go(-1);
+      });
+
+      cardNext.addEventListener("click", function () {
+        go(1);
+      });
+
+      markKnown.addEventListener("click", function () {
+        const card = deck && deck.current();
+        if (!card) {
+          return;
+        }
+        deck.mark(card.id, true);
+        renderDeck();
+        CLUI.toast("Đã đánh dấu thẻ là đã thuộc.", "success");
+      });
+
+      markUnknown.addEventListener("click", function () {
+        const card = deck && deck.current();
+        if (!card) {
+          return;
+        }
+        deck.mark(card.id, false);
+        renderDeck();
+        CLUI.toast("Đã chuyển thẻ về trạng thái chưa thuộc.", "info");
+      });
+
+      chips.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-topic]");
+        if (!button) {
+          return;
+        }
+        activeTopic = button.dataset.topic;
+        chips.querySelectorAll("[data-topic]").forEach(function (chip) {
+          const active = chip === button;
+          chip.classList.toggle("is-active", active);
+          chip.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        quizCtaNote.textContent = "Bộ thẻ: " + (activeTopic === "all" ? "Tất cả chuyên đề" : activeTopic);
+        buildDeck();
+        if (!deck.total()) {
+          CLUI.toast("Chưa có thẻ trong chuyên đề này.", "warning");
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (!deck || !deck.current() || content.hidden) {
+          return;
+        }
+        if (document.querySelector("dialog[open]")) {
+          return;
+        }
+        const tag = event.target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") {
+          return;
+        }
+        if (tag === "BUTTON" || tag === "A") {
+          if (event.key === " " || event.key === "Enter") {
+            return;
+          }
+        }
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          go(-1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          go(1);
+        } else if (event.key === " " || event.key === "Spacebar") {
+          event.preventDefault();
+          toggleFlip();
+        }
+      });
+
+      function renderQuizQuestion() {
+        const question = quiz[quizIndex];
+        quizAnswered = false;
+        quizPlay.hidden = false;
+        quizResult.hidden = true;
+        quizStep.textContent = "Câu " + (quizIndex + 1) + "/" + quiz.length;
+        quizLiveScore.textContent = "Đúng " + quizScore + " câu";
+        quizBar.style.width = Math.round((quizIndex + 1) / quiz.length * 100) + "%";
+        quizTopic.textContent = question.topic;
+        quizPrompt.textContent = question.prompt;
+        quizOptions.innerHTML = question.options.map(function (option, position) {
+          return '<button type="button" class="quiz-option" data-index="' + position + '">' +
+            '<span class="option-letter">' + LETTERS[position] + "</span>" +
+            '<span class="option-text">' + CLUI.escapeHtml(option) + "</span></button>";
+        }).join("");
+        quizFeedback.hidden = true;
+        quizFeedback.textContent = "";
+        quizFeedback.className = "quiz-feedback";
+        quizNext.hidden = true;
+        quizNext.textContent = quizIndex === quiz.length - 1 ? "Xem kết quả" : "Tiếp →";
+        document.querySelector(".quiz-actions-note").textContent = "Chọn một đáp án để tiếp tục";
+      }
+
+      function startQuiz() {
+        const cards = deck ? deck.cards : [];
+        if (!cards.length) {
+          CLUI.toast("Cần ít nhất một thẻ để bắt đầu kiểm tra.", "warning");
+          return;
+        }
+        quiz = CLFlashcards.buildQuiz(cards, 5);
+        quizIndex = 0;
+        quizScore = 0;
+        quizAnswered = false;
+        quizPanel.hidden = false;
+        renderQuizQuestion();
+        quizPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function closeQuiz() {
+        quizPanel.hidden = true;
+        quiz = null;
+      }
+
+      document.getElementById("start-quiz").addEventListener("click", startQuiz);
+      document.getElementById("quiz-close").addEventListener("click", closeQuiz);
+      document.getElementById("quiz-done").addEventListener("click", function () {
+        closeQuiz();
+        flashcard.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      document.getElementById("quiz-restart").addEventListener("click", startQuiz);
+
+      quizOptions.addEventListener("click", function (event) {
+        const button = event.target.closest("[data-index]");
+        if (!button || quizAnswered) {
+          return;
+        }
+        quizAnswered = true;
+        const question = quiz[quizIndex];
+        const chosen = Number(button.dataset.index);
+        const correct = chosen === question.correctIndex;
+        if (correct) {
+          quizScore += 1;
+        }
+        quizOptions.querySelectorAll("[data-index]").forEach(function (option) {
+          const position = Number(option.dataset.index);
+          option.disabled = true;
+          if (position === question.correctIndex) {
+            option.classList.add("is-correct");
+          } else if (position === chosen) {
+            option.classList.add("is-wrong");
+          }
+          if (position === chosen) {
+            option.classList.add("is-chosen");
+          }
+        });
+        quizLiveScore.textContent = "Đúng " + quizScore + " câu";
+        quizFeedback.hidden = false;
+        if (correct) {
+          quizFeedback.classList.add("is-success");
+          quizFeedback.textContent = "Chính xác! Bạn đã ghi nhớ đúng nội dung này.";
+        } else {
+          quizFeedback.classList.add("is-error");
+          quizFeedback.textContent = "Chưa đúng. Đáp án đúng là " + LETTERS[question.correctIndex] + ": " + question.answer;
+        }
+        quizNext.hidden = false;
+        document.querySelector(".quiz-actions-note").textContent = "Đã ghi nhận câu trả lời";
+      });
+
+      quizNext.addEventListener("click", function () {
+        if (!quizAnswered) {
+          return;
+        }
+        if (quizIndex < quiz.length - 1) {
+          quizIndex += 1;
+          renderQuizQuestion();
+          return;
+        }
+        quizPlay.hidden = true;
+        quizResult.hidden = false;
+        document.getElementById("quiz-result-score").textContent = quizScore + "/" + quiz.length;
+        document.getElementById("quiz-result-title").textContent = quizScore === quiz.length ?
+          "Tuyệt vời!" : quizScore >= Math.ceil(quiz.length / 2) ? "Khá tốt!" : "Cần ôn thêm";
+        document.getElementById("quiz-result-copy").textContent = "Bạn trả lời đúng " + quizScore + " trên " +
+          quiz.length + " câu. " + (quizScore === quiz.length ?
+            "Hãy chuyển sang chuyên đề khác để tiếp tục mở rộng kiến thức." :
+            "Xem lại các thẻ chưa thuộc và thử lại để ghi nhớ chắc hơn.");
+        quizPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      function fillChipCounts() {
+        chips.querySelectorAll("[data-count]").forEach(function (chip) {
+          const key = chip.dataset.count;
+          const count = key === "all" ? allCards.length : allCards.filter(function (card) {
+            return card.topic === key;
+          }).length;
+          chip.textContent = count;
+        });
+      }
+
+      function load() {
+        loading.hidden = false;
+        errorBox.hidden = true;
+        content.hidden = true;
+        emptyBox.hidden = true;
+        CLAPI.run(function () {
+          return CL_DATA.flashcards.slice();
+        }, { min: 300, max: 600 }).then(function (cards) {
+          allCards = cards;
+          loading.hidden = true;
+          fillChipCounts();
+          buildDeck();
+        }).catch(function () {
+          loading.hidden = true;
+          errorBox.hidden = false;
+        });
+      }
+
+      retryButton.addEventListener("click", load);
+      load();
+    });
+  </script>
+  <script defer src="js/modules/data-source.js"></script>
+  <script defer src="js/modules/mini-quiz.js"></script>
+  <script defer src="js/modules/tutor.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

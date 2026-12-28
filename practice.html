@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/practice-upgrade.css">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -30,17 +31,14 @@
 
       <div class="practice-head">
         <div class="practice-head-text">
-          <h1 class="page-title">Luyện tập đạo hàm</h1>
-          <p class="page-sub">Hiểu từng bước, vững từng kiến thức.</p>
+          <h1 class="page-title">Luyện tập tổng hợp</h1>
+          <p class="page-sub">Trắc nghiệm và tự luận theo từng chặng · chấm ngay, lưu tiến độ và sổ tay lỗi sai.</p>
         </div>
         <div class="practice-filters" id="practice-filters" aria-label="Bộ lọc câu hỏi">
           <label class="filter-field">
             <span>Chuyên đề</span>
             <select class="select" id="filter-topic">
               <option value="all">Tất cả chuyên đề</option>
-              <option value="Giới hạn">Giới hạn</option>
-              <option value="Đạo hàm">Đạo hàm</option>
-              <option value="Tích phân">Tích phân</option>
             </select>
           </label>
           <label class="filter-field">
@@ -62,6 +60,8 @@
           </label>
         </div>
       </div>
+
+      <div class="practice-lesson-banner" id="practice-lesson-banner" role="status" hidden></div>
 
       <div class="practice-mode-tabs" role="tablist" aria-label="Chế độ luyện tập">
         <button type="button" role="tab" id="tab-practice" class="practice-mode-tab is-active" aria-selected="true" aria-controls="practice-view" data-mode="practice">Luyện tập theo bộ lọc</button>
@@ -116,7 +116,7 @@
           <p class="q-topic" id="q-topic"></p>
           <h2 class="q-prompt" id="q-prompt"></h2>
           <div class="q-formula" id="q-formula"></div>
-          <p class="q-instruction">Chọn một đáp án đúng</p>
+          <p class="q-instruction" id="q-instruction">Chọn một đáp án đúng</p>
 
           <div class="options-grid" id="q-options" role="group" aria-label="Các đáp án"></div>
 
@@ -205,6 +205,7 @@
   <script defer src="js/ui.js"></script>
   <script defer src="js/validate.js"></script>
   <script defer src="js/api.js"></script>
+  <script defer src="js/expr.js"></script>
   <script defer src="js/steps.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -226,6 +227,7 @@
       const topic = document.getElementById("q-topic");
       const prompt = document.getElementById("q-prompt");
       const formula = document.getElementById("q-formula");
+      const instruction = document.getElementById("q-instruction");
       const optionsBox = document.getElementById("q-options");
       const feedback = document.getElementById("practice-feedback");
       const solutionInput = document.getElementById("solution-input");
@@ -244,6 +246,8 @@
       const filterDifficulty = document.getElementById("filter-difficulty");
       const filterType = document.getElementById("filter-type");
       const practiceFilters = document.getElementById("practice-filters");
+      const lessonBanner = document.getElementById("practice-lesson-banner");
+      const lessonIdParam = new URLSearchParams(location.search).get("lessonId");
       const practiceView = document.getElementById("practice-view");
       const notebookView = document.getElementById("notebook-view");
       const modeTabs = Array.prototype.slice.call(document.querySelectorAll(".practice-mode-tab"));
@@ -321,7 +325,7 @@
       function trapCardMarkup(entry) {
         const courseNo = entry.courseId === "c2" ? 2 : 1;
         const chapterNo = Number(entry.chapterOrder) || 1;
-        const chapterLabel = "Chặng 0" + chapterNo + (entry.chapterTitle ? " · " + entry.chapterTitle : "");
+        const chapterLabel = "Chặng " + String(chapterNo).padStart(2, "0") + (entry.chapterTitle ? " · " + entry.chapterTitle : "");
         const link = "lesson-view.html?course=" + courseNo + "&chapter=" + chapterNo;
         return '<article class="notebook-trap">' +
           '<div class="notebook-item-top">' +
@@ -374,7 +378,7 @@
         if (!traps.length) {
           notebookTraps.innerHTML = CLUI.emptyState({
             title: "Chưa lưu bẫy nào",
-            description: "Trong trang học, mở tab “Công thức & Ví dụ chuẩn” và bấm “Lưu bẫy này vào Sổ tay lỗi sai” để ôn lại tại đây.",
+            description: "Trong bài học, ở phần “Bẫy cần tránh” hoặc tab “Công thức & Ví dụ chuẩn”, bấm “Lưu bẫy…” để ôn lại tại đây.",
             actionHtml: '<button class="btn btn-outline btn-sm" type="button" data-goto-practice>Đi luyện tập</button>'
           });
         } else {
@@ -506,6 +510,26 @@
         if (!result) {
           return null;
         }
+        const isWritten = result.selected === null || typeof result.correctIndex !== "number" || result.correctIndex < 0;
+        if (isWritten) {
+          const reference = question.answer ? " Đáp án tham khảo: " + question.answer + "." : "";
+          if (result.correct === true) {
+            return {
+              tone: "is-success",
+              text: "Chính xác! Lời giải của bạn khớp đáp án." + reference
+            };
+          }
+          if (result.correct === false) {
+            return {
+              tone: "is-error",
+              text: "Chưa khớp với đáp án." + reference + " Hãy xem lời giải từng bước để tìm chỗ cần sửa."
+            };
+          }
+          return {
+            tone: "is-info",
+            text: "Đã ghi nhận lời giải của bạn. Đối chiếu với các bước gợi ý bên cạnh nhé." + reference
+          };
+        }
         if (result.correct === true) {
           return {
             tone: "is-success",
@@ -581,9 +605,21 @@
         topic.textContent = question.topicTag;
         prompt.innerHTML = question.prompt;
         formula.textContent = question.formula;
-        optionsBox.innerHTML = question.options.map(function (option, position) {
-          return optionMarkup(question, option, position);
-        }).join("");
+        const isWritten = question.type === "Tự luận" || !question.options || question.options.length === 0;
+        if (instruction) {
+          instruction.textContent = isWritten ?
+            "Nhập đáp số hoặc trình bày cách giải của bạn vào ô bên dưới rồi bấm Kiểm tra." :
+            "Chọn một đáp án đúng";
+        }
+        if (isWritten) {
+          optionsBox.hidden = true;
+          optionsBox.innerHTML = "";
+        } else {
+          optionsBox.hidden = false;
+          optionsBox.innerHTML = question.options.map(function (option, position) {
+            return optionMarkup(question, option, position);
+          }).join("");
+        }
         const state = feedbackState(question);
         feedback.hidden = !state;
         feedback.textContent = state ? state.text : "";
@@ -631,7 +667,7 @@
           correct: result.correct,
           score: result.correct === true ? question.points : 0,
           maxScore: question.points,
-          courseId: "c1",
+          courseId: question.courseId || (/^pq-c2-/.test(question.id) ? "c2" : "c1"),
           submittedAt: new Date().toISOString(),
           gradedAt: null,
           disabledAt: null,
@@ -656,7 +692,7 @@
           CLUI.toast("Hãy chọn một đáp án hoặc nhập lời giải.", "warning");
           return;
         }
-        const outcome = CLAPI.checkPracticeAnswer(question.id, choice);
+        const outcome = CLAPI.checkPracticeAnswer(question.id, choice, text);
         if (!outcome) {
           CLUI.toast("Không tìm thấy câu hỏi để chấm.", "error");
           return;
@@ -783,6 +819,51 @@
         }
       });
 
+      function populateTopics() {
+        const current = filterTopic.value || "all";
+        const topics = [];
+        allQuestions.forEach(function (question) {
+          if (question.topic && topics.indexOf(question.topic) === -1) {
+            topics.push(question.topic);
+          }
+        });
+        filterTopic.innerHTML = '<option value="all">Tất cả chuyên đề</option>' + topics.map(function (name) {
+          return '<option value="' + CLUI.escapeHtml(name) + '">' + CLUI.escapeHtml(name) + "</option>";
+        }).join("");
+        filterTopic.value = current !== "all" && topics.indexOf(current) !== -1 ? current : "all";
+      }
+
+      function renderLessonBanner() {
+        if (!lessonBanner) {
+          return;
+        }
+        if (!lessonIdParam) {
+          lessonBanner.hidden = true;
+          lessonBanner.innerHTML = "";
+          return;
+        }
+        const lessons = CLStore.getCollection("lessons", (window.CL_DATA && CL_DATA.lessons) || []);
+        const lesson = Array.isArray(lessons) ? lessons.find(function (item) {
+          return item && item.id === lessonIdParam;
+        }) || null : null;
+        const topics = Array.prototype.slice.call(filterTopic.options).map(function (option) {
+          return option.value;
+        });
+         const hasTopic = Boolean(lesson && lesson.topic && topics.indexOf(lesson.topic) !== -1);
+         filterTopic.value = hasTopic ? lesson.topic : "all";
+        const resetLink = '<a class="btn btn-outline btn-sm" href="practice.html">Làm tất cả chuyên đề</a>';
+        lessonBanner.hidden = false;
+        if (lesson) {
+          const topicText = lesson.topic ? " · Chuyên đề: " + CLUI.escapeHtml(lesson.topic) : "";
+          const status = hasTopic ?
+            "Bộ câu hỏi đã được lọc theo bài học này." :
+            "Chưa có câu hỏi riêng cho bài này, đang hiển thị toàn bộ câu hỏi để bạn luyện tập.";
+          lessonBanner.innerHTML = "<span><strong>Luyện tập theo bài:</strong> " + CLUI.escapeHtml(lesson.title || lesson.id) + topicText + ". " + status + "</span>" + resetLink;
+        } else {
+          lessonBanner.innerHTML = "<span><strong>Không tìm thấy bài học</strong> tương ứng. Đang hiển thị toàn bộ câu hỏi luyện tập.</span>" + resetLink;
+        }
+      }
+
       function load() {
         errorBox.hidden = true;
         loading.hidden = false;
@@ -792,6 +873,8 @@
         CLAPI.practiceQuestionsForStudent().then(function (questions) {
           allQuestions = questions;
           loading.hidden = true;
+          populateTopics();
+           renderLessonBanner();
           applyFilters(false);
           updateRemaining();
           renderNotebook();
@@ -871,5 +954,9 @@
       load();
     });
   </script>
+  <script defer src="js/modules/data-source.js"></script>
+  <script defer src="js/modules/mini-quiz.js"></script>
+  <script defer src="js/modules/tutor.js"></script>
+  <script defer src="js/main.js"></script>
 </body>
 </html>
