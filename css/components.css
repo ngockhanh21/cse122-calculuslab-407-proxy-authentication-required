@@ -1169,6 +1169,8 @@ html[data-theme="dark"] .error-state {
 .cl-tutor-followups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
 .cl-tutor-followup { padding: 5px 8px; color: var(--primary); background: var(--primary-soft); border: 1px solid transparent; border-radius: var(--radius-pill); font-size: 0.66rem; font-weight: 600; cursor: pointer; }
 .cl-tutor-followup:hover { border-color: var(--primary); }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.4rem 0; }
+.katex { font-size: 1.06em; }
 .cl-decision { margin-top: 12px; padding: 11px 12px; background: var(--primary-soft); border-radius: 12px; }
 .cl-result-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 .cl-result-actions .cl-btn { flex: 1 1 130px; min-width: 0; padding: 8px 9px; font-size: 0.7rem; }
@@ -1475,6 +1477,7 @@ html[data-theme="dark"] .error-state {
 
 .ml-concept-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .ml-plain p, .ml-concept-formal p { margin: 0; font-size: 14.5px; line-height: 1.7; color: var(--ink); }
+.ml-concept-formal p { white-space: pre-line; }
 .ml-concept-formal { background: #FAF9FF; }
 [data-theme="dark"] .ml-concept-formal { background: #171B2C; }
 .ml-subblock { margin-top: 18px; }

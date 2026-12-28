@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -418,6 +419,7 @@
                   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6.5h16M9.5 3.8v4M14.5 3.8v4M5.5 6.5v14h13v-14" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>') +
               "</button></div></td></tr>";
         }).join("");
+        if (window.renderMath) window.renderMath(rowsBox);
 
         rangeText.textContent = total ?
           "Hiển thị " + (start + 1) + "–" + Math.min(start + PAGE_SIZE, total) + " trong " + total + " câu hỏi" :
@@ -768,5 +770,8 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
+  <script defer src="js/math-render.js"></script>
 </body>
 </html>

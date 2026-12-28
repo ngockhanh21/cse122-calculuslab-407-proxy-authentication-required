@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -97,12 +98,12 @@
     document.addEventListener("DOMContentLoaded", function () {
       const GRAPHS = [
         { id: "parabola", category: "one", name: "Parabol", formula: "y = x²", expression: "x^2", xMin: -4, xMax: 4, yMin: -1, yMax: 16, description: "Đồ thị parabol có đỉnh tại gốc tọa độ và nhận trục Oy làm trục đối xứng." },
-        { id: "sine", category: "one", name: "Hàm sin", formula: "y = sin(x)", expression: "sin(x)", xMin: -6.28, xMax: 6.28, yMin: -1.6, yMax: 1.6, description: "Hàm tuần hoàn với chu kỳ 2π, dao động trong đoạn [−1; 1]." },
+        { id: "sine", category: "one", name: "Hàm sin", formula: "y = sin(x)", expression: "sin(x)", xMin: -6.28, xMax: 6.28, yMin: -1.6, yMax: 1.6, description: "Hàm tuần hoàn với chu kỳ $2\\pi$, dao động trong đoạn $[-1; 1]$." },
         { id: "exp", category: "one", name: "Hàm mũ", formula: "y = eˣ", expression: "exp(x)", xMin: -2.2, xMax: 2.2, yMin: -1, yMax: 8, description: "Hàm số luôn dương và tăng nhanh khi x lớn." },
         { id: "ln", category: "one", name: "Logarit tự nhiên", formula: "y = ln(x)", expression: "ln(x)", xMin: 0.1, xMax: 6, yMin: -2.5, yMax: 2.2, description: "Xác định với x > 0, tăng chậm và nhận trục Oy làm tiệm cận đứng." },
-        { id: "rational", category: "one", name: "Hàm phân thức", formula: "y = 1/x", expression: "1/x", xMin: -4, xMax: 4, yMin: -4, yMax: 4, description: "Có tiệm cận đứng x = 0 và tiệm cận ngang y = 0." },
-        { id: "cubic", category: "one", name: "Hàm bậc ba", formula: "y = x³ − 3x", expression: "x^3-3*x", xMin: -3, xMax: 3, yMin: -6, yMax: 6, description: "Đồ thị có hai điểm cực trị tại x = −1 và x = 1." },
-        { id: "sqrt", category: "one", name: "Căn bậc hai", formula: "y = √x", expression: "sqrt(x)", xMin: 0, xMax: 6, yMin: -1, yMax: 3.2, description: "Xác định với x ≥ 0 và luôn nhận giá trị không âm." },
+        { id: "rational", category: "one", name: "Hàm phân thức", formula: "y = 1/x", expression: "1/x", xMin: -4, xMax: 4, yMin: -4, yMax: 4, description: "Có tiệm cận đứng $x = 0$ và tiệm cận ngang $y = 0$." },
+        { id: "cubic", category: "one", name: "Hàm bậc ba", formula: "y = x³ − 3x", expression: "x^3-3*x", xMin: -3, xMax: 3, yMin: -6, yMax: 6, description: "Đồ thị có hai điểm cực trị tại $x = -1$ và $x = 1$." },
+        { id: "sqrt", category: "one", name: "Căn bậc hai", formula: "y = √x", expression: "sqrt(x)", xMin: 0, xMax: 6, yMin: -1, yMax: 3.2, description: "Xác định với $x \\ge 0$ và luôn nhận giá trị không âm." },
         { id: "abs", category: "one", name: "Trị tuyệt đối", formula: "y = |x|", expression: "abs(x)", xMin: -4, xMax: 4, yMin: -1, yMax: 5, description: "Đồ thị tạo thành hình chữ V với đỉnh tại gốc tọa độ." },
         { id: "paraboloid", category: "multi", name: "Mặt paraboloit", formula: "z = x² + y²", fn: function (x, y) { return x * x + y * y; }, description: "Các đường đồng mức là những đường tròn đồng tâm quanh gốc tọa độ." },
         { id: "saddle", category: "multi", name: "Mặt yên ngựa", formula: "z = x² − y²", fn: function (x, y) { return x * x - y * y; }, description: "Gốc tọa độ là điểm yên ngựa, các đường đồng mức là hyperbol." },
@@ -114,11 +115,33 @@
         { id: "tangent", category: "viz2d", viz: "2d", name: "Tiếp tuyến & sin(x)/x", formula: "y = sin(x)/x", config: { mode: "function", expression: "sin(x)/x", xMin: -12, xMax: 12, yMin: -0.6, yMax: 1.4, showTangent: true, tangentAt: 2.2, color: "#0F9D8A" }, description: "Rê chuột trên đồ thị để xem giá trị hàm số; kéo chuột để xem tiếp tuyến và hệ số góc tại điểm đó." },
         { id: "surface", category: "three", viz: "3d", name: "Mặt yên ngựa", formula: "z = x² − y²", config: { kind: "surface", expression: "x^2 - y^2", xMin: -2, xMax: 2, yMin: -2, yMax: 2, gridN: 28, camera: { yaw: -0.85, pitch: 0.42, zoom: 1 } }, description: "Theo một phương hàm tăng, theo phương vuông góc hàm giảm: gốc tọa độ là điểm yên ngựa, không phải cực trị." },
         { id: "paraboloid3d", category: "three", viz: "3d", name: "Mặt paraboloit", formula: "z = x² + y²", config: { kind: "surface", expression: "x^2 + y^2", xMin: -2.2, xMax: 2.2, yMin: -2.2, yMax: 2.2, gridN: 28, camera: { yaw: -0.85, pitch: 0.45, zoom: 1 } }, description: "Mọi lát cắt đứng đều là parabol hướng lên, còn đường đồng mức là các đường tròn đồng tâm — cực tiểu toàn phần tại gốc." },
-        { id: "revolution", category: "three", viz: "3d", name: "Vật thể tròn xoay", formula: "y = √x quay quanh Ox", config: { kind: "revolution", expression: "sqrt(x)", xMin: 0, xMax: 4, axis: "x", thetaSlices: 56, xSlices: 40, camera: { yaw: -0.8, pitch: 0.42, zoom: 1 }, animation: { type: "rotate", duration: 9000 } }, description: "Quay đường cong y = √x quanh trục Ox tạo thành vật thể có tiết diện tròn bán kính √x; thể tích bằng π∫₀⁴ x dx = 8π." },
+        { id: "revolution", category: "three", viz: "3d", name: "Vật thể tròn xoay", formula: "y = √x quay quanh Ox", config: { kind: "revolution", expression: "sqrt(x)", xMin: 0, xMax: 4, axis: "x", thetaSlices: 56, xSlices: 40, camera: { yaw: -0.8, pitch: 0.42, zoom: 1 }, animation: { type: "rotate", duration: 9000 } }, description: "Quay đường cong $y = \\sqrt{x}$ quanh trục $Ox$ tạo thành vật thể có tiết diện tròn bán kính $\\sqrt{x}$; thể tích bằng $\\pi\\int_0^4 x\\,dx = 8\\pi$." },
         { id: "helix3d", category: "three", viz: "3d", name: "Đường đinh ốc", formula: "r(t) = (2cos t; 2sin t; 0,5t)", config: { kind: "spacecurve", xExpr: "2*cos(t)", yExpr: "2*sin(t)", zExpr: "0.5*t", tMin: 0, tMax: 12.5664, params: { t: 2 }, sliders: [{ name: "t", label: "Tham số t", min: 0, max: 12.5664, step: 0.05, default: 2, digits: 2 }], animation: { type: "trace", duration: 8000 }, camera: { yaw: -0.8, pitch: 0.42, zoom: 1 } }, description: "Một đường cong trong không gian ba chiều: hình chiếu xuống mặt xy là đường tròn, còn độ cao tăng đều theo tham số t." },
         { id: "sphere3d", category: "three", viz: "3d", name: "Mặt cầu tham số", formula: "r(u; v) = (2sin u cos v; 2sin u sin v; 2cos u)", config: { kind: "parametricSurface", xExpr: "2*sin(u)*cos(v)", yExpr: "2*sin(u)*sin(v)", zExpr: "2*cos(u)", uMin: 0, uMax: 3.1416, vMin: 0, vMax: 6.2832, uN: 30, vN: 40, camera: { yaw: -0.85, pitch: 0.38, zoom: 1 } }, description: "Hai tham số u (vĩ độ) và v (kinh độ) quét nên mặt cầu bán kính 2 — ví dụ chuẩn để tính diện tích mặt và thông lượng." },
-        { id: "vectorfield3d", category: "three", viz: "3d", name: "Trường xoáy phẳng", formula: "F = (−y; x; 0)", config: { kind: "vectorfield", P: "-y", Q: "x", R: "0", box: { xMin: -2, xMax: 2, yMin: -2, yMax: 2, zMin: 0, zMax: 0 }, density: 8, planeOnly: true, camera: { yaw: -1.5708, pitch: 1.5, zoom: 1 }, showGrid: false }, description: "Các mũi tên quay quanh gốc theo chiều ngược kim đồng hồ. curl F = (0; 0; 2) đo mật độ xoáy của trường." }
+        { id: "vectorfield3d", category: "three", viz: "3d", name: "Trường xoáy phẳng", formula: "F = (−y; x; 0)", config: { kind: "vectorfield", P: "-y", Q: "x", R: "0", box: { xMin: -2, xMax: 2, yMin: -2, yMax: 2, zMin: 0, zMax: 0 }, density: 8, planeOnly: true, camera: { yaw: -1.5708, pitch: 1.5, zoom: 1 }, showGrid: false }, description: "Các mũi tên quay quanh gốc theo chiều ngược kim đồng hồ. $\\operatorname{curl} F = (0, 0, 2)$ đo mật độ xoáy của trường." }
       ];
+      const formulaDisplay = {
+        parabola: "$y = x^2$",
+        sine: "$y = \\sin x$",
+        exp: "$y = e^x$",
+        ln: "$y = \\ln x$",
+        rational: "$y = \\frac{1}{x}$",
+        cubic: "$y = x^3 - 3x$",
+        sqrt: "$y = \\sqrt{x}$",
+        abs: "$y = |x|$",
+        paraboloid: "$z = x^2 + y^2$",
+        saddle: "$z = x^2 - y^2$",
+        waves: "$z = \\sin x\\cos y$",
+        gaussian: "$z = e^{-(x^2 + y^2)}$",
+        riemann: "$\\int_0^3 (0.5x^2 + 1)\\,dx$",
+        polar: "$r = 2\\cos(3\\theta)$",
+        cardioid: "$r(t) = (2\\cos t - \\cos 2t,\\ 2\\sin t - \\sin 2t)$",
+        tangent: "$y = \\frac{\\sin x}{x}$",
+        revolution: "$y = \\sqrt{x}$",
+        helix3d: "$r(t) = (2\\cos t,\\ 2\\sin t,\\ 0.5t)$",
+        sphere3d: "$r(u,v) = (2\\sin u\\cos v,\\ 2\\sin u\\sin v,\\ 2\\cos u)$",
+        vectorfield3d: "$\\mathbf{F} = (-y, x, 0)$"
+      };
 
       const grid = document.getElementById("gallery-grid");
       const emptyState = document.getElementById("gallery-empty");
@@ -160,6 +183,7 @@
       }
 
       function cardMarkup(item) {
+        const formula = formulaDisplay[item.id] || item.formula;
         const art = item.viz || item.category === "one" ?
           '<canvas class="gallery-canvas" data-viz="' + item.id + '"></canvas>' :
           '<canvas class="gallery-canvas" data-contour="' + item.id + '"></canvas>';
@@ -167,7 +191,7 @@
           '" aria-label="Mở đồ thị ' + CLUI.escapeHtml(item.name) + '">' +
           '<div class="gallery-canvas-wrap">' + art + '<span class="gallery-tooltip" hidden></span></div>' +
           '<div class="gallery-card-body"><h3>' + CLUI.escapeHtml(item.name) + "</h3>" +
-          '<p class="gallery-formula">' + CLUI.escapeHtml(item.formula) + "</p></div></article>";
+          '<p class="gallery-formula">' + CLUI.escapeHtml(formula) + "</p></div></article>";
       }
 
       function clamp(value, min, max) {
@@ -396,9 +420,10 @@
 
       function openModal(item) {
         modalTitle.textContent = item.name;
-        modalFormula.textContent = item.formula;
+        modalFormula.textContent = formulaDisplay[item.id] || item.formula;
         modalDesc.textContent = item.description;
         modal.showModal();
+        if (window.renderMath) window.renderMath(modal);
         window.requestAnimationFrame(function () {
           if (modalGraph) {
             modalGraph.destroy();
@@ -473,6 +498,7 @@
       function render() {
         grid.innerHTML = GRAPHS.map(cardMarkup).join("");
         grid.setAttribute("aria-busy", "false");
+        if (window.renderMath) window.renderMath(grid);
         errorBox.hidden = true;
         loaded = true;
         applyFilter();
@@ -558,5 +584,8 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
+  <script defer src="js/math-render.js"></script>
 </body>
 </html>

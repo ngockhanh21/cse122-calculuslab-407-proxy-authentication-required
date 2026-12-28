@@ -2052,6 +2052,7 @@ window.CLModules.tutor = (function () {
           }).join("") : "") +
           '</article>';
       }).join("");
+      if (window.renderMath) window.renderMath(chatHistoryBox);
     }
 
     function recordChatTurn(raw, result) {
@@ -2111,6 +2112,7 @@ window.CLModules.tutor = (function () {
           '<button type="button" class="cl-history-delete" data-delete-id="' + escapeHtml(item.id) + '">Xóa</button></div>' +
           '</article>';
       }).join("");
+      if (window.renderMath) window.renderMath(historyBox);
       historyBox.querySelectorAll("[data-delete-id]").forEach(function (button) {
         button.addEventListener("click", function () {
           const id = button.getAttribute("data-delete-id");
@@ -2319,6 +2321,7 @@ window.CLModules.tutor = (function () {
       panel.querySelector("#clTutorSaveResult").disabled = false;
       panel.querySelector("#clTutorSaveResult").textContent = "Lưu lại";
       resultBox.hidden = false;
+      if (window.renderMath) window.renderMath(resultBox);
       drawTutorGraph(
         panel.querySelector("#clTutorGraphCanvas"),
         panel.querySelector("#clTutorGraph"),
