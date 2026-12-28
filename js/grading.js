@@ -205,6 +205,7 @@ window.CLGrading = (function () {
       questionTitle.textContent = item.questionTitle || "Câu 1. Tích phân từng phần";
       questionDesc.textContent = item.questionDesc || "";
       answerText.textContent = item.answerText || "Sinh viên chưa nhập nội dung bài làm.";
+      if (window.renderMath) window.renderMath(detail);
       scoreInput.value = item.score == null ? "" : item.score;
       commentInput.value = item.feedback || "";
       warningInput.checked = category === "weak";
