@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -722,24 +723,24 @@
         };
         if (chapter.id === "c1-ch1") {
           return {
-            value: "2 + " + fixed(value) + " = " + fixed(2 + value),
-            headline: "Giá trị đo được tại x = 1 + Δx: f ≈ " + fixed(2 + value),
-            detail: "Bạn còn cách chỗ sứt Δx = " + fixed(value) + " m. Con số lệch khỏi giới hạn 2 đúng bằng Δx = " + fixed(value) + "; càng bước lại gần, sai lệch càng teo về 0."
+            value: "$2 + " + fixed(value) + " = " + fixed(2 + value) + "$",
+            headline: "Giá trị đo được tại $x = 1 + \\Delta x$: $f \\approx " + fixed(2 + value) + "$",
+            detail: "Bạn còn cách chỗ sứt $\\Delta x = " + fixed(value) + "$ m. Con số lệch khỏi giới hạn 2 đúng bằng $\\Delta x = " + fixed(value) + "$; càng bước lại gần, sai lệch càng teo về 0."
           };
         }
         if (chapter.id === "c1-ch2") {
           return {
-            value: "2 + h = " + fixed(2 + value),
+            value: "$2 + h = " + fixed(2 + value) + "$",
             headline: "Tốc độ trung bình trên khoảng h: " + fixed(2 + value) + " (đơn vị mỗi giây)",
-            detail: "Khoảng quan sát h = " + fixed(value) + " giây càng ngắn, tốc độ trung bình càng sát con số trên đồng hồ tốc độ tại giây thứ 2 là 2: đó là đạo hàm f'(2)."
+            detail: "Khoảng quan sát $h = " + fixed(value) + "$ giây càng ngắn, tốc độ trung bình càng sát con số trên đồng hồ tốc độ tại giây thứ 2 là 2: đó là đạo hàm $f'(2)$."
           };
         }
         if (chapter.id === "c1-ch3") {
           const volume = Math.PI * Math.pow(value, 5) / 5;
           return {
-            value: "R = " + fixed(value, 1) + " dm → V ≈ " + fixed(volume, 1) + " lít",
-            headline: "Thể tích bình gốm V = πR⁵/5 ≈ " + fixed(volume, 1) + " lít",
-            detail: "Mỗi khoanh đất sét mỏng ở độ cao x có bán kính x², diện tích đĩa πx⁴; cộng dồn từ 0 đến R = " + fixed(value, 1) + " dm cho thể tích này."
+            value: "$R = " + fixed(value, 1) + "\\,\\mathrm{dm} \\to V \\approx " + fixed(volume, 1) + "\\,\\mathrm{lít}$",
+            headline: "Thể tích bình gốm $V = \\frac{\\pi R^5}{5} \\approx " + fixed(volume, 1) + "$ lít",
+            detail: "Mỗi khoanh đất sét mỏng ở độ cao $x$ có bán kính $x^2$, diện tích đĩa $\\pi x^4$; cộng dồn từ 0 đến $R = " + fixed(value, 1) + "$ dm cho thể tích này."
           };
         }
         if (chapter.id === "c1-ch4") {
@@ -752,8 +753,8 @@
             note = "r âm nghĩa là tàu thực chất nằm theo hướng ngược lại (" + fixed(value, 0) + "° + 180°), cách đèn " + fixed(Math.abs(r)) + " hải lý.";
           }
           return {
-            value: "φ = " + fixed(value, 0) + "° → r = " + fixed(r) + " hải lý",
-            headline: "r = 2cos(3φ) ≈ " + fixed(r) + " hải lý",
+            value: "$\\varphi = " + fixed(value, 0) + "^\\circ \\to r = " + fixed(r) + "$ hải lý",
+            headline: "$r = 2\\cos(3\\varphi) \\approx " + fixed(r) + "$ hải lý",
             detail: note
           };
         }
@@ -764,7 +765,7 @@
           return {
             value: "n = " + steps + " → đi được " + fixed(advanced, 4) + " m",
             headline: "Đã đi " + fixed(advanced, 4) + " m · còn cách tường " + fixed(remain, 4) + " m",
-            detail: "Mỗi bước chỉ dài bằng nửa quãng còn lại. Với n = " + steps + ", tổng đã đi là 1 − 1/2^" + steps + "; khi n tăng mãi, phần còn lại nhỏ dần về 0 và tổng tiến tới đúng 1 m."
+            detail: "Mỗi bước chỉ dài bằng nửa quãng còn lại. Với $n = " + steps + "$, tổng đã đi là $1 - \\frac{1}{2^{" + steps + "}}$; khi $n$ tăng mãi, phần còn lại nhỏ dần về 0 và tổng tiến tới đúng 1 m."
           };
         }
         if (chapter.id === "c2-ch1") {
@@ -773,9 +774,9 @@
           const a = 2 * Math.sqrt(factor);
           const b = Math.sqrt(factor);
           return {
-            value: "z = " + fixed(z, 1) + " dm → elip " + fixed(a, 2) + " × " + fixed(b, 2) + " dm",
+            value: "$z = " + fixed(z, 1) + "\\,\\mathrm{dm} \\to " + fixed(a, 2) + " \\times " + fixed(b, 2) + "\\,\\mathrm{dm}$",
             headline: Math.abs(z - 2) < 0.001 ? "Chạm đỉnh ellipsoid: lát cắt teo thành một điểm" : "Lát cắt ngang: elip bán trục " + fixed(a) + " dm × " + fixed(b) + " dm",
-            detail: "Ở độ cao z = " + fixed(z, 1) + ", mỗi lát cắt ngang của quả bóng bầu dục vẫn là một elip đồng dạng với lát giữa, nhưng nhỏ dần khi lên gần đỉnh z = 2 dm."
+            detail: "Ở độ cao $z = " + fixed(z, 1) + "$, mỗi lát cắt ngang của quả bóng bầu dục vẫn là một elip đồng dạng với lát giữa, nhưng nhỏ dần khi lên gần đỉnh $z = 2$ dm."
           };
         }
         if (chapter.id === "c2-ch2") {
@@ -791,7 +792,7 @@
             note = "Độ dốc âm: hướng này thực chất đang dẫn bạn tụt xuống thấp hơn.";
           }
           return {
-            value: "θ = " + fixed(value, 0) + "° → độ dốc " + fixed(slope),
+            value: "$\\theta = " + fixed(value, 0) + "^\\circ \\to " + fixed(slope) + "$",
             headline: "Tốc độ đổi độ cao theo hướng θ: " + fixed(slope) + " m mỗi m đi ngang",
             detail: note
           };
@@ -802,7 +803,7 @@
           return {
             value: "R = " + fixed(R, 0) + " cm → M ≈ " + fixed(mass, 0) + " g",
             headline: "Khối lượng phô mai ≈ " + fixed(mass, 0) + " gam",
-            detail: "Bánh bán kính R = " + fixed(R, 0) + " cm, nhân dày ở tâm (0,1 g/cm²) và thưa dần ra viền (0,1 + 0,02R). Tích phân bội cộng từng ô diện tích r dr dφ nhân mật độ tại ô đó."
+            detail: "Bánh bán kính $R = " + fixed(R, 0) + "$ cm, nhân dày ở tâm ($0{,}1\\,\\mathrm{g/cm^2}$) và thưa dần ra viền ($0{,}1 + 0{,}02R$). Tích phân bội cộng từng ô diện tích $r\\,dr\\,d\\varphi$ nhân mật độ tại ô đó."
           };
         }
         if (chapter.id === "c2-ch4") {
@@ -810,7 +811,7 @@
           return {
             value: "r = " + fixed(r, 1) + " m → tốc độ " + fixed(r, 1) + " m/s",
             headline: "Tốc độ xoáy tại khoảng cách r = " + fixed(r, 1) + " m: " + fixed(r, 1) + " m/s",
-            detail: "Chiếc lá luôn bị đẩy theo phương tiếp tuyến, vuông góc với bán kính nối tới miệng cống, xoay ngược chiều kim đồng hồ. Càng ra xa tâm, vòng xoáy càng nhanh; độ xoáy curl = 2 ở mọi điểm."
+            detail: "Chiếc lá luôn bị đẩy theo phương tiếp tuyến, vuông góc với bán kính nối tới miệng cống, xoay ngược chiều kim đồng hồ. Càng ra xa tâm, vòng xoáy càng nhanh; độ xoáy $\\operatorname{curl} F = 2$ ở mọi điểm."
           };
         }
         if (chapter.id === "c2-ch5") {
@@ -821,7 +822,7 @@
           return {
             value: "t = " + fixed(t, 1) + " s → r ≈ (" + fixed(x) + "; " + fixed(y) + "; " + fixed(t) + ")",
             headline: "Vị trí toa tàu: (" + fixed(x) + "; " + fixed(y) + "; " + fixed(t) + ")",
-            detail: "Tốc độ luôn bằng √2 ≈ " + fixed(speed) + " m/s vì r'(t) = (−sin t; cos t; 1). Gia tốc r''(t) = (−cos t; −sin t; 0) hướng ngang vào trục xoắn ốc, tạo cảm giác bị ép vào ghế khi tàu vào cua."
+            detail: "Tốc độ luôn bằng $\\sqrt{2} \\approx " + fixed(speed) + "$ m/s vì $r'(t) = (-\\sin t, \\cos t, 1)$. Gia tốc $r''(t) = (-\\cos t, -\\sin t, 0)$ hướng ngang vào trục xoắn ốc, tạo cảm giác bị ép vào ghế khi tàu vào cua."
           };
         }
         return {
@@ -859,6 +860,7 @@
           output.textContent = result.value;
           headline.textContent = result.headline;
           detail.textContent = result.detail;
+          if (window.renderMath) window.renderMath(card);
           if (chapter.id === "c1-ch2" && graph) {
             graph.setSecant(Math.max(0.1, scenarioValue));
           }
@@ -984,6 +986,9 @@
         Object.keys(map).forEach(function (key) {
           document.getElementById(map[key]).hidden = key !== layer;
         });
+        if (layer === "formula" && window.renderMath) {
+          window.renderMath(document.getElementById(map[layer]));
+        }
       }
 
       document.querySelectorAll(".layer-tab").forEach(function (tab, index, all) {
@@ -1245,6 +1250,7 @@
           window.CLLessonTOC.refresh();
         }
         openOriginFromUrl();
+        if (window.renderMath) window.renderMath(lessonContent);
       }
 
       function openOriginFromUrl() {
@@ -1482,5 +1488,8 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
+  <script defer src="js/math-render.js"></script>
 </body>
 </html>
