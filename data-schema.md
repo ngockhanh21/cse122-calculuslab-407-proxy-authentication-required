@@ -8,11 +8,11 @@ CalculusLab là website tĩnh (HTML + CSS + JavaScript thuần), không có máy
 
 | Lớp | Vị trí | Vai trò |
 | --- | --- | --- |
-| Dữ liệu hạt giống (seed) | `js/mock-data.js` → `window.CL_DATA` | Nguồn dữ liệu gốc khi chạy trực tiếp bằng `file://`; được nạp sẵn khi tải trang |
-| Dữ liệu mẫu chuẩn | `db.json` | Bộ JSON chuẩn của 8 collection chính theo đặc tả, đồng bộ với `js/mock-data.js`; dùng để tham chiếu, chạy JSON Server hoặc nạp dữ liệu ban đầu cho backend |
-| Dữ liệu runtime | `localStorage`, tiền tố `calculuslab:` | Phiên đăng nhập, bản ghi người dùng tạo/sửa, tiến độ, kết quả làm bài |
+| Dữ liệu hạt giống (seed) | `js/mock-data.js` → `window.CL_DATA` | Nguồn dự phòng và nguồn chính khi chạy trực tiếp bằng `file://`; được nạp sẵn khi tải trang |
+| Dữ liệu mẫu chuẩn | `db.json` | Bộ JSON chuẩn gồm 8 collection chính theo đặc tả cùng 8 khóa bổ trợ (`lessons`, `practiceQuestions`, `flashcards`, `progress`, `notifications`, `analytics`, `systemConfig`, `demoAccounts`), đồng bộ với `js/mock-data.js`; khi chạy qua HTTP được `js/modules/data-source.js` đọc và gộp vào `localStorage`, đồng thời dùng được với JSON Server / REST API tương thích |
+| Dữ liệu runtime | `localStorage`, tiền tố `calculuslab:` | Phiên đăng nhập, bản ghi người dùng tạo/sửa, tiến độ, kết quả làm bài, lịch sử Quiz nhanh và Gia sư AI |
 
-Khi một tập dữ liệu được đọc lần đầu, `CLStore.getCollection(name, CL_DATA[name])` sao chép dữ liệu seed vào `localStorage` dưới khóa `calculuslab:<name>`. Từ đó mọi thao tác thêm/sửa/xóa ghi vào khóa này, không ảnh hưởng `js/mock-data.js` hay `db.json`.
+Khi một tập dữ liệu được đọc lần đầu, `CLStore.getCollection(name, CL_DATA[name])` sao chép dữ liệu seed vào `localStorage` dưới khóa `calculuslab:<name>`. Từ đó mọi thao tác thêm/sửa/xóa ghi vào khóa này, không ảnh hưởng `js/mock-data.js` hay `db.json`. Khi chạy qua HTTP, `CLModules.dataSource.connect()` thử đọc `db.json` (hoặc REST API nếu có `?api=` / `calculuslab:api-base`) rồi gọi `CLStore.migrate()` để bổ sung bản ghi mẫu còn thiếu mà không ghi đè dữ liệu người dùng.
 
 ```
 js/mock-data.js (CL_DATA) ──── đồng bộ cấu trúc ──── db.json
@@ -31,7 +31,7 @@ Ba quy tắc xuyên suốt:
 ## 2. Quy ước chung
 
 - **Khóa lưu trữ:** mọi khóa trong `localStorage` đều có tiền tố `calculuslab:` (hằng số `CLStore.prefix`).
-- **Định danh:** chuỗi, không phải UUID. Quy ước: `u-###` (tài khoản), `c#` (khóa học), `c#-ch#` (chương), `q#` / `q<timestamp>` (câu hỏi luyện tập/ngân hàng), `a#` / `a<timestamp>` (bài tập, đề), `exam-*` / `exam-<timestamp>` (đề kiểm tra), `s#` (bài nộp), `l#` / `l<timestamp>` (bài giảng), `f#` (flashcard), `n#` (thông báo), `e#` (câu hỏi trong đề), `er-<timestamp>` (kết quả kiểm tra), `p-<userId>-<questionId>` (bài luyện tập).
+- **Định danh:** chuỗi, không phải UUID. Quy ước: `u-###` (tài khoản), `c#` (khóa học), `c#-ch#` (chương), `lesson-c#-#` (bài học 7 phần), `q#` / `q<timestamp>` / `qb-*` (câu hỏi luyện tập/ngân hàng), `pq-*` (câu luyện tập soạn mới), `a#` / `a<timestamp>` (bài tập, đề), `exam-*` / `exam-<timestamp>` (đề kiểm tra), `s#` (bài nộp), `l#` / `l<timestamp>` (bài giảng), `f#` / `f-*` (flashcard), `n#` (thông báo), `e#` (câu hỏi trong đề), `er-<timestamp>` (kết quả kiểm tra), `p-<userId>-<questionId>` (bài luyện tập).
 - **Ngày:** `joinedAt`, `updatedAt` (khóa học), `date` dùng dạng `YYYY-MM-DD`.
 - **Thời điểm vòng đời:** `closedAt`, `archivedAt`, `cancelledAt`, `disabledAt`, `gradedAt`, `publishedAt`, `createdAt`, `updatedAt` (bài giảng, đề), `submittedAt`, `loginAt` dùng chuỗi ISO 8601 UTC đầy đủ, ví dụ `2026-11-24T02:33:00.000Z`. Khi sự kiện chưa xảy ra, trường có giá trị `null`.
 - **`dueAt`:** chuỗi ISO 8601 UTC đầy đủ (`YYYY-MM-DDTHH:mm:00.000Z`) hoặc `null`; ô nhập `datetime-local` chỉ dùng 16 ký tự đầu khi hiển thị/chỉnh sửa.
@@ -50,9 +50,10 @@ accounts ──(role, status)──► session
    ├──► submissions.studentId     (tham chiếu mềm)
    └──► exam-results.studentId    (tham chiếu mềm)
 
-courses ◄── chapters.courseId
-   ▲
-   ├── lectures.courseId
+courses ◄── chapters.courseId ──► lessons.chapterId
+   ▲                              │
+   ├── lectures.courseId          └──► lessons.courseId
+   ├── lessons.courseId
    ├── assignments.courseId ──► exams.assignmentId
    ├── exams.courseId
    └── submissions.courseId
@@ -68,7 +69,7 @@ Các khóa ngoại cứng đã bổ sung: `courses.instructorIds`, `lectures.cou
 
 ## 4. Thực thể tĩnh (`CL_DATA` / `db.json`)
 
-Tám collection chính theo đặc tả: `accounts`, `courses`, `chapters`, `lectures`, `assignments`, `exams`, `submissions`, `questionBank`. Các khối bổ trợ: `practiceQuestions`, `flashcards`, `progress`, `notifications`, `analytics`, `systemConfig`, `demoAccounts`.
+Tám collection chính theo đặc tả: `accounts`, `courses`, `chapters`, `lectures`, `assignments`, `exams`, `submissions`, `questionBank`. Các khóa bổ trợ: `lessons`, `practiceQuestions`, `flashcards`, `progress`, `notifications`, `analytics`, `systemConfig`, `demoAccounts` (tổng 16 khóa gốc).
 
 ### 4.1 Account — `accounts[]`
 
@@ -109,24 +110,26 @@ Form đăng ký tạo bản ghi mới với `id: "u-" + Date.now()`, `role` theo
 | `semester` | string | có | Học kỳ, ví dụ `Học kỳ II · 2025–2026` |
 | `description` | string | có | Mô tả, tối thiểu 10 ký tự khi tạo mới |
 
-Seed: `c1` gồm `[u-002, u-102]` (giảng viên demo đồng phụ trách), `c2` gồm `[u-002, u-104]`, `c3` gồm `[u-108]`, `c4` gồm `[u-106]`, `c5` gồm `[u-102]`, `c6` gồm `[u-104]`. Khi quản trị viên tạo/sửa khóa học, `instructorIds` được suy ra từ tên giảng viên chọn trong form; quyền quản trị viên bỏ qua kiểm tra này.
+Seed: `c1` gồm `[u-002, u-102]` (giảng viên demo đồng phụ trách), `c2` gồm `[u-002, u-104]`, `c3` gồm `[u-108]`, `c4` gồm `[u-106]`, `c5` gồm `[u-102]`, `c6` gồm `[u-104]`. Khi quản trị viên tạo/sửa khóa học, `instructorIds` được suy ra từ tên giảng viên chọn trong form; quyền quản trị viên bỏ qua kiểm tra này. `courses[].lessons` hiện là `10` với `c1` và `6` với `c2`; các khóa `c3`–`c6` giữ số cũ.
 
 ### 4.3 Chapter — `chapters[]`
 
-5 chương cho mỗi khóa (30 bản ghi), dùng cho lộ trình học.
+36 chương: Giải tích 1 có 10 chặng (`c1-ch1` … `c1-ch10`), Giải tích 2 có 6 chặng (`c2-ch1` … `c2-ch6`), bốn khóa `c3`–`c6` mỗi khóa 5 chặng như cũ. Dùng cho lộ trình học.
 
 | Trường | Kiểu | Bắt buộc | Mô tả |
 | --- | --- | --- | --- |
 | `id` | string | có | `c1-ch1`… |
 | `courseId` | string | có | Khóa cha: `c1`…`c6` |
-| `order` | number | có | Thứ tự chặng: 1–5 |
+| `order` | number | có | Thứ tự chặng: 1–10 (`c1`), 1–6 (`c2`) hoặc 1–5 (`c3`–`c6`) |
 | `title` | string | có | Tên chương/chặng |
 | `description` | string | có | Mô tả ngắn |
 | `accent` | string | có | `violet` \| `teal` (màu giao diện) |
 | `formulaShort` | string | có | Công thức rút gọn hiển thị trên thẻ |
 | `status` | string | có | `active` \| `cancelled` |
 | `cancelledAt` | string ISO \| null | có | Thời điểm hủy chương; `null` khi còn hiệu lực |
-| `content` | object | có | Nội dung bài học, xem bên dưới |
+| `content` | object | có | Nội dung bài học, xem bên dưới; 16 chương `c1`/`c2` có thêm các khối mở rộng ở `docs/data-schema.md` mục 4 |
+| `lessonId` | string | có với `c1`/`c2` | Liên kết tới `lessons[].id`, ví dụ `lesson-c1-7` |
+| `topic` | string | có với `c1`/`c2` | Nhãn chuyên đề của chặng, dùng cho bài học và ngân hàng câu hỏi |
 
 `content` gồm:
 
@@ -140,24 +143,25 @@ Seed: `c1` gồm `[u-002, u-102]` (giảng viên demo đồng phụ trách), `c2
 
 ### 4.4 PracticeQuestion — `practiceQuestions[]`
 
-Câu hỏi cho màn Luyện tập (10 câu). Đây là dữ liệu nội bộ có đáp án; API trả cho học sinh một bản đã lược bỏ `correctIndex` và `answer`.
+Câu hỏi cho màn Luyện tập: 61 câu (45 câu `Trắc nghiệm` và 16 câu `Tự luận`). Đây là dữ liệu nội bộ có đáp án; API trả cho học sinh bản đã lược bỏ `correctIndex` nhưng giữ `answer` và `tolerance` để hiển thị đáp án tham khảo sau khi kiểm tra.
 
 | Trường | Kiểu | Bắt buộc | Mô tả |
 | --- | --- | --- | --- |
-| `id` | string | có | `q1`…`q10` |
-| `topic` | string | có | Chuyên đề, ví dụ `Giới hạn` |
+| `id` | string | có | `q1`… và các câu soạn mới dạng `pq-*` |
+| `topic` | string | có | Chuyên đề, ví dụ `Giới hạn`, `Tích phân & ứng dụng` |
 | `topicTag` | string | có | Nhãn hiển thị, ví dụ `GIỚI HẠN • DẠNG CƠ BẢN` |
 | `difficulty` | string | có | `Dễ` \| `Trung bình` \| `Khó` |
-| `type` | string | có | `Trắc nghiệm` |
+| `type` | string | có | `Trắc nghiệm` \| `Tự luận` |
 | `points` | number | có | Điểm tối đa của câu |
 | `prompt` | string | có | Câu dẫn |
 | `formula` | string | có | Biểu thức/công thức của đề |
-| `options` | string[4] | có | Bốn phương án |
-| `correctIndex` | number | có | Chỉ số phương án đúng (0–3); **không trả về cho học sinh** |
-| `answer` | string | có | Nhãn đáp án đúng (`A`–`D`); **không trả về cho học sinh** |
+| `options` | string[] | có | Bốn phương án với câu trắc nghiệm; mảng rỗng với câu tự luận |
+| `correctIndex` | number | có | Chỉ số phương án đúng (0–3); `-1` với câu tự luận; **không trả về cho học sinh** |
+| `answer` | string | có | Nhãn đáp án đúng (`A`–`D`) với câu trắc nghiệm; đáp án/biểu thức tham chiếu (ví dụ `1/2`, `π/4`) với câu tự luận |
+| `tolerance` | number | không | Khoan dung sai số cho câu tự luận dạng số; mặc định khi chấm là `0.01` |
 | `steps` | object[] | có | Lời giải từng bước; mỗi bước `{ title, formula, note }` |
 
-`CLAPI.practiceQuestionsForStudent()` trả về allowlist gồm `id, topic, topicTag, difficulty, type, points, prompt, formula, options, steps`. Khi học sinh bấm kiểm tra, `CLAPI.checkPracticeAnswer(questionId, selectedIndex)` so sánh với `correctIndex` bên trong API và trả kết quả `{ questionId, selected, correct, correctIndex, points, steps }`.
+`CLAPI.practiceQuestionsForStudent()` trả về allowlist gồm `id, topic, topicTag, difficulty, type, points, prompt, formula, options, steps, answer, tolerance`. Khi học sinh kiểm tra, `CLAPI.checkPracticeAnswer(questionId, selectedIndex, writtenText)` so sánh với dữ liệu bên trong API và trả `{ questionId, selected, correct, correctIndex, answer, points, steps }`. Với câu tự luận, `selectedIndex` là `null`, `writtenText` được chuẩn hóa (dấu phẩy thập phân, phân số, `π`, `√`, biểu thức số học đơn giản qua `js/expr.js`) rồi so theo `tolerance`; nếu không so được theo số sẽ thử so chuỗi đã chuẩn hóa và trả `correct: null` khi chưa xác định được.
 
 ### 4.5 Exam — `exams[]`
 
@@ -263,10 +267,10 @@ Sinh ra từ màn Luyện tập, dùng chung mảng `submissions` với bài t�
 | `difficulty` | string | Mức độ |
 | `studentId` | string | `accounts.id` (tham chiếu mềm) |
 | `studentName` | string | Tên hiển thị |
-| `courseId` | string | `c1` — khóa học của bộ câu hỏi luyện tập |
-| `selectedIndex` | number | Phương án đã chọn |
-| `written` | string | Phần trình bày tay (tối đa 400 ký tự) |
-| `correct` | boolean | Đúng/sai do `CLAPI.checkPracticeAnswer()` trả về |
+| `courseId` | string | `c1` hoặc `c2` — khóa học của câu hỏi luyện tập (lấy từ `question.courseId`, câu cũ suy ra từ tiền tố `pq-c2-`) |
+| `selectedIndex` | number \| null | Phương án đã chọn; `null` với câu tự luận |
+| `written` | string | Phần trình bày tay (tối đa 400 ký tự) hoặc đáp án/biểu thức học sinh nhập |
+| `correct` | boolean \| null | Đúng/sai do `CLAPI.checkPracticeAnswer()` trả về (`null` nếu chưa chấm được) |
 | `score` | number | `points` nếu đúng, ngược lại 0 |
 | `maxScore` | number | Điểm tối đa của câu |
 | `submittedAt` | string ISO | Thời điểm làm |
@@ -298,30 +302,38 @@ Mọi thao tác lưu nháp, tự lưu, xuất bản, đóng bài đều gọi `C
 
 ### 4.10 BankQuestion — `questionBank[]`
 
-Ngân hàng câu hỏi của giáo viên (16 bản ghi).
+Ngân hàng câu hỏi của giáo viên (80 bản ghi: 64 câu mới soạn từ giáo trình Giải tích 1 & 2 và 16 câu cũ).
 
 | Trường | Kiểu | Bắt buộc | Mô tả |
 | --- | --- | --- | --- |
-| `id` | string | có | `q1`… hoặc `q<timestamp>` |
-| `content` | string | có | Nội dung câu hỏi |
-| `topic` | string | có | Chuyên đề, ví dụ `Giới hạn & liên tục` |
-| `chapter` | string | có | `Chương 1`… |
+| `id` | string | có | `q1`… hoặc `q<timestamp>`, `qb-*` với câu soạn mới |
+| `content` | string | có | Nội dung câu hỏi (có thể nhiều dòng, hiển thị bằng `<br>`) |
+| `topic` | string | có | Chuyên đề; bộ lọc và ô chọn sinh động theo dữ liệu |
+| `chapter` | string | có | `Chương 1` … `Chương 10` hoặc nhãn khác |
 | `type` | string | có | `mcq` (trắc nghiệm) \| `essay` (tự luận) |
 | `difficulty` | string | có | `easy` \| `medium` \| `hard` |
 | `points` | number | có | Điểm |
-| `options` | string[4] | có | Bốn phương án; câu tự luận là bốn chuỗi rỗng |
+| `options` | string[] | có | Bốn phương án với câu trắc nghiệm; câu tự luận là một chuỗi rỗng hoặc bốn chuỗi rỗng |
 | `correctIndex` | number | có | 0–3; `-1` với câu tự luận |
 | `usage` | number | có | Số lần đã dùng (mặc định 0) |
 | `status` | string | có | `active` \| `archived` (thay cho boolean `archived`) |
 | `archivedAt` | string ISO \| null | có | Thời điểm lưu trữ; `null` khi `status = active` |
+| `solution` | string | không | Lời giải chi tiết |
+| `answer` | string | không | Đáp án tham chiếu dạng chuỗi |
+| `hints` | string[] | không | Gợi ý từng mức |
+| `steps` | object[] | không | Các bước giải `{ title, formula, note }` |
+| `courseId` | string | không | Khóa học liên quan (`c1`, `c2`) |
+| `lessonId` | string | không | Bài học nguồn (`lesson-c1-7`, …) |
+
+`question-bank.html` sinh danh sách chuyên đề, chương và bộ lọc từ dữ liệu đang có; khi sửa một câu, form dùng `Object.assign` để giữ nguyên các trường mở rộng không có trên giao diện. Nội dung nhiều dòng được render bằng `<br>`.
 
 ### 4.11 Flashcard — `flashcards[]`
 
-24 thẻ công thức.
+72 thẻ công thức thuộc 22 chuyên đề (48 thẻ mới soạn thêm bên cạnh 24 thẻ cũ).
 
 | Trường | Kiểu | Mô tả |
 | --- | --- | --- |
-| `id` | string | `f1`…`f24` |
+| `id` | string | `f1`…`f24`, các thẻ mới dạng `f-c#-#` |
 | `topic` | string | Chuyên đề lọc |
 | `front` | string | Mặt trước (câu hỏi) |
 | `back` | string | Mặt sau (trả lời) |
@@ -397,6 +409,28 @@ KPI trang bảng điều khiển quản trị (không phải dữ liệu tính �
 | `role` | string | Vai trò |
 | `label` | string | Nhãn hiển thị (`Học sinh`, `Giáo viên`, `Quản trị viên`) |
 
+### 4.17 Lesson — `lessons[]` (bài học 7 phần)
+
+16 bài học mới biên soạn từ giáo trình Giải tích 1 & 2: 10 bài `lesson-c1-1` … `lesson-c1-10` và 6 bài `lesson-c2-1` … `lesson-c2-6`. Mỗi bài gắn một chương qua `chapterId`; `lesson-view.html` dùng `CLModules.modernLesson` để dựng 7 phần, còn `lesson-editor.html` có studio sửa trực tiếp (lưu vào `calculuslab:lessons`).
+
+| Trường | Kiểu | Mô tả |
+| --- | --- | --- |
+| `id` | string | `lesson-c1-1` … `lesson-c2-6` |
+| `courseId` | string | `c1` hoặc `c2` |
+| `chapterId` | string | Trỏ tới `chapters[].id` |
+| `order` | number | Thứ tự bài trong khóa |
+| `topic` | string | Chuyên đề |
+| `title`, `description`, `eyebrow`, `goal`, `formulaShort` | string | Thông tin hiển thị đầu bài và thẻ |
+| `hook` | object | `{ title, story, question, whyItMatters, mapping: [[math, everyday], …] }` |
+| `concept` | object | `{ body, plain, definitions: [{ term, statement, plain }], theorems: [{ name, statement, intuition }] }` |
+| `visuals` | array | Mỗi phần tử `{ id, type, title, caption, learningGoal, config }`; `type` là `graph2d`, `graph3d`, `simulation`, `steps` hoặc `flashcard` |
+| `examples` | array | `{ title, problem, steps: [{ text, formula, note }], answer, takeaway }` |
+| `pitfalls` | array | `{ myth, whyWrong, fix }` |
+| `exercises` | array | `type` là `mcq` (`options[4]`, `answer` là chỉ số), `input` (`answer` chuỗi, `tolerance`, `unit`) hoặc `steps` (`steps[]`, `answer`); kèm `level`, `prompt`, `formula`, `hints[]`, `solution`, `context` |
+| `summary` | object | `{ points: string[], formulas: [{ name, formula, note }], next }` |
+
+Tổng cộng 50 khối `visuals` (21 `graph2d`, 19 `graph3d`, 3 `simulation`, 5 `steps`, 2 `flashcard`) và 99 bài tập tự kiểm tra (48 `mcq`, 35 `input`, 16 `steps`). Cấu trúc chi tiết của từng loại `config` và quy tắc kiểm tra khi lưu studio nằm ở [`docs/data-schema.md`](docs/data-schema.md) mục 10.
+
 ## 5. Dữ liệu runtime trong `localStorage`
 
 | Khóa (sau tiền tố `calculuslab:`) | Kiểu | Nơi ghi | Mô tả |
@@ -408,18 +442,24 @@ KPI trang bảng điều khiển quản trị (không phải dữ liệu tính �
 | `exams` | Exam[] | `assignment-manager.html` | Bộ đề và vòng đời |
 | `submissions` | Submission[] | `practice.html` | Bài luyện tập của học sinh |
 | `grading-submissions` | Submission[] | `js/grading.js` | Bản sao bài tự luận dùng để chấm, seed từ `CL_DATA.submissions` |
-| `lectures` | Lecture[] | `lesson-editor.html` | Bài giảng |
-| `questionBank` | BankQuestion[] | `question-bank.html` | Ngân hàng câu hỏi |
+| `lectures` | Lecture[] | `lesson-editor.html` | Bài giảng cũ (8 bản ghi) |
+| `lessons` | Lesson[] | `lesson-editor.html` (studio 7 phần) | 16 bài học 7 phần; đọc bởi `lesson-view.html` |
+| `questionBank` | BankQuestion[] | `question-bank.html` | Ngân hàng 80 câu hỏi |
 | `notifications` | Notification[] | `notifications.html`, `nav.js` | Thông báo và trạng thái đã đọc |
 | `systemConfig` | SystemConfig | `admin-dashboard.html`, `js/admin.js` | Cấu hình hệ thống |
 | `exam-state:<examId>` | ExamState | `js/exam.js` | Bài kiểm tra đang làm, tự lưu |
 | `exam-results` | ExamResult[] | `js/exam.js` | Kết quả các lần nộp, tối đa 20 bản ghi |
-| `lesson-progress` | object | `lesson-view.html` | Bản đồ `{ chapterId: true }` chặng đã học |
+| `lesson-progress:<userId>` | object | `lesson-view.html` | Bản đồ `{ "<chapterId>": true, "updatedAt": "<ISO UTC>" }` các chặng đã đánh dấu “Đã hiểu bản chất” |
+| `mistake-notebook:<userId>` | object[] | `lesson-view.html` (bài học mới và giao diện cũ), `practice.html` (xóa bẫy) | Sổ tay lỗi sai; phần tử `{ id, source: "trap", chapterId, chapterTitle, chapterOrder, courseId, courseTitle, myth, whyWrong, counterExample, correctWay, savedAt }`, `id` dạng `<chapterId>-trap-<index>` |
 | `practice-progress:<userId>` | object | `practice.html` | Tiến độ luyện tập theo người dùng |
 | `flashcards-known` | string[] | `js/flashcards.js` | Id các thẻ đã thuộc |
 | `class-warnings` | string[] | `class-stats.html` | Id sinh viên yếu đã gửi cảnh báo |
 | `settings-<userId>` / `settings-guest` | Settings | `settings.html`, `nav.js` | Giao diện, ngôn ngữ, tùy chọn thông báo |
 | `demo-fail` | boolean | `js/api.js` | Bật lỗi mạng mô phỏng để trình diễn trạng thái lỗi |
+| `quizAttempts` | QuizAttempt[] | `js/modules/mini-quiz.js` | Lịch sử Quiz nhanh, tối đa 50 bản ghi `{ id, userId, score, total, percent, createdAt }` |
+| `aiTutorSessions` | AiTutorSession[] | `js/modules/tutor.js` | Kết quả Gia sư AI đã chấp nhận, tối đa 50 bản ghi `{ id, userId, userName, role, input, mode, label, resultText, explanation, decision, createdAt }` |
+| `data-source-meta` | object | `js/modules/data-source.js` | Trạng thái kết nối gần nhất `{ mode, label, base, lastSync }` |
+| `api-base` | string | `js/modules/data-source.js` | Địa chỉ JSON Server / REST API tùy chọn |
 
 ### 5.1 `session`
 
@@ -473,13 +513,13 @@ KPI trang bảng điều khiển quản trị (không phải dữ liệu tính �
 
 Bản ghi mới được chèn đầu mảng (`unshift`) và mảng bị cắt còn 20 phần tử.
 
-### 5.4 `lesson-progress`
+### 5.4 `lesson-progress:<userId>`
 
 ```json
-{ "c1-ch1": true, "c1-ch2": true, "c2-ch1": true }
+{ "c1-ch7": true, "c2-ch1": true, "updatedAt": "2026-12-27T03:15:00.000Z" }
 ```
 
-Lưu theo trình duyệt, không tách theo người dùng.
+Khóa tách theo `session.userId`; mỗi lần đánh dấu/bỏ đánh dấu ghi lại `updatedAt` ISO UTC. Khóa cũ không có hậu tố `<userId>` không còn được dùng.
 
 ### 5.5 `practice-progress:<userId>`
 
@@ -514,15 +554,16 @@ Mảng id sinh viên yếu (lấy từ danh sách cảnh báo của trang thốn
 
 ## 6. Nguồn dữ liệu: `mock-data.js` và `db.json`
 
-`js/mock-data.js` định nghĩa `window.CL_DATA` gồm 15 khóa: `accounts`, `courses`, `chapters`, `practiceQuestions`, `exams`, `assignments`, `submissions`, `lectures`, `questionBank`, `flashcards`, `progress`, `notifications`, `analytics`, `systemConfig`, `demoAccounts`. Sau khi khai báo, seed được chuẩn hóa một lần: gắn `instructorIds` cho khóa học, `courseId`/`examId` cho học liệu, `status`/`cancelledAt` cho chương, vòng đời cho bài nộp, bài giảng và ngân hàng câu hỏi.
+`js/mock-data.js` định nghĩa `window.CL_DATA` gồm 16 khóa: `accounts`, `courses`, `chapters`, `practiceQuestions`, `exams`, `assignments`, `submissions`, `lectures`, `questionBank`, `flashcards`, `progress`, `notifications`, `analytics`, `systemConfig`, `demoAccounts`, `lessons`. Sau khi khai báo, seed được chuẩn hóa một lần: gắn `instructorIds` cho khóa học, `courseId`/`examId` cho học liệu, `status`/`cancelledAt` cho chương, `lessonId`/`topic` cho chương Giải tích 1 & 2, vòng đời cho bài nộp, bài giảng và ngân hàng câu hỏi. Số lượng hiện tại: 36 chương, 16 bài học 7 phần, 61 câu luyện tập, 80 câu ngân hàng, 72 flashcard.
 
-`db.json` là **bộ dữ liệu mẫu chuẩn (canonical)** của bài, gồm 8 collection chính theo đặc tả — `accounts`, `courses`, `chapters`, `lectures`, `assignments`, `exams`, `submissions`, `questionBank` — cùng các khối bổ trợ. Tệp được đồng bộ cùng cấu trúc và giá trị với `js/mock-data.js`, dùng để:
+`db.json` là **bộ dữ liệu mẫu chuẩn (canonical)** của bài, gồm 8 collection chính theo đặc tả — `accounts`, `courses`, `chapters`, `lectures`, `assignments`, `exams`, `submissions`, `questionBank` — cùng `lessons` và các khối bổ trợ (`practiceQuestions`, `flashcards`, `progress`, `notifications`, `analytics`, `systemConfig`, `demoAccounts`), tổng 16 khóa gốc. Tệp được đồng bộ cùng cấu trúc và giá trị với `js/mock-data.js`, dùng để:
 
 - tham chiếu cấu trúc dữ liệu khi đọc đặc tả;
-- chạy `npx json-server db.json --port 3000` để xem dữ liệu thô;
+- được ứng dụng đọc trực tiếp khi chạy qua HTTP và gộp vào `localStorage` (không ghi đè dữ liệu đã có);
+- chạy `npx json-server db.json --port 3000` rồi kết nối bằng `?api=http://127.0.0.1:3000`;
 - nạp dữ liệu ban đầu (seeding) khi chuyển sang backend thật.
 
-Khi chạy `file://`, website đọc trực tiếp `window.CL_DATA` trong `js/mock-data.js`; `db.json` không phải nguồn thực thi nhưng phải được cập nhật đồng bộ mỗi khi sửa dữ liệu mẫu.
+Khi chạy `file://`, website đọc trực tiếp `window.CL_DATA` trong `js/mock-data.js`. Khi chạy qua HTTP, `js/modules/data-source.js` ưu tiên REST API nếu được cấu hình, sau đó tới `db.json`, và quay về LocalStorage + `mock-data.js` nếu mọi nguồn mạng lỗi. Studio bài học gửi `PATCH /lessons/:id` khi kết nối JSON Server và cập nhật bản sao cục bộ; các màn hình CRUD khác ghi vào `localStorage`. `db.json` phải được cập nhật đồng bộ mỗi khi sửa dữ liệu mẫu. Xem [lược đồ nguồn gốc công thức và ứng dụng đời sống](docs/data-schema.md#11-nguồn-gốc-công-thức-ứng-dụng-đời-sống-và-mục-lục).
 
 ## 7. Danh mục enum
 
@@ -542,6 +583,10 @@ Khi chạy `file://`, website đọc trực tiếp `window.CL_DATA` trong `js/mo
 | `questionBank.difficulty` | `easy` / `medium` / `hard` | Dễ / Trung bình / Khó |
 | `questionBank.status` | `active` / `archived` | Đang dùng / Đã lưu trữ |
 | `practiceQuestion.difficulty` | `Dễ` / `Trung bình` / `Khó` | (dùng trực tiếp làm nhãn) |
+| `practiceQuestion.type` | `Trắc nghiệm` / `Tự luận` | Trắc nghiệm / Tự luận (tự chấm theo đáp án/biểu thức) |
+| `lesson.visualType` | `graph2d` / `graph3d` / `simulation` / `steps` / `flashcard` | Đồ thị 2D / Hình 3D / Mô phỏng / Các bước / Thẻ ghi nhớ |
+| `lesson.exerciseType` | `mcq` / `input` / `steps` | Trắc nghiệm / Điền đáp số / Suy luận từng bước |
+| `lesson.exercise.level` | `Dễ` / `Trung bình` / `Khó` | Mức độ bài tập trong bài học |
 | `chapter.accent` | `violet` / `teal` | Tông màu tím / xanh ngọc |
 | `mastery.tone` | `success` / `primary` / `warning` / `danger` | Màu thanh tiến độ |
 | `settings.theme` | `light` / `dark` | Sáng / Tối |
@@ -558,25 +603,28 @@ Khi chạy `file://`, website đọc trực tiếp `window.CL_DATA` trong `js/mo
 6. **Chương:** có `status` (`active`/`cancelled`) và `cancelledAt`; chương bị hủy không hiển thị trong lộ trình đang dạy.
 7. **Bài tập:** `dueAt` dùng ISO 8601 UTC đầy đủ (có hậu tố `.000Z`); không được trước ngày hiện tại; `status` chuyển `draft` → `open` → `closed`; đóng bài ghi `closedAt`; nhân bản luôn tạo bản `draft`; `archivedAt` dành cho lưu trữ dài hạn. Bài loại `exam` giữ `questionCount` và `minutes` khớp với `questionCount` và `durationSec / 60` của bản ghi `exams` tương ứng.
 8. **Đề kiểm tra:** tạo bài loại `exam` sẽ tạo/cập nhật bản ghi trong `exams`; xuất bản ghi `publishedAt`; hủy đề đặt `status = cancelled` và `cancelledAt`. Đề `draft`/`cancelled` không được trả cho học sinh.
-9. **Không lộ đáp án:** `CLAPI.practiceQuestionsForStudent()` và `CLAPI.fetchExamForStudent()` lược bỏ `correctIndex` (và `answer` với câu luyện tập). Việc so sánh đáp án nằm trong `CLAPI.checkPracticeAnswer()` và `CLAPI.evaluateExam()`.
+9. **Không lộ chỉ số đáp án:** `CLAPI.fetchExamForStudent()` lược bỏ `correctIndex`; `CLAPI.practiceQuestionsForStudent()` lược bỏ `correctIndex` nhưng trả `answer`/`tolerance` để hiển thị đáp án tham khảo sau khi kiểm tra. Việc so sánh đáp án nằm trong `CLAPI.checkPracticeAnswer()` (cả trắc nghiệm và tự luận) và `CLAPI.evaluateExam()`.
 10. **Chấm bài:** điểm bắt buộc trong khoảng 0–10, chấp nhận dấu phẩy thập phân; bật cảnh báo đặt `status = weak`, ngược lại `graded`; lưu `gradedAt` ISO UTC. Giáo viên phải phụ trách `courseId` của bài nộp.
 11. **Vô hiệu hóa bài nộp:** chuyển `status = disabled`, ghi `disabledAt` và bắt buộc nhập `disabledReason`; bài bị vô hiệu hóa không chấm được cho đến khi kích hoạt lại (trạng thái quay về `pending`, `weak` hoặc `graded` theo điểm đã có).
-12. **Ngân hàng câu hỏi:** câu `mcq` phải có đủ bốn đáp án và một đáp án đúng; câu `essay` dùng `correctIndex = -1`, `options` toàn chuỗi rỗng; lưu trữ đặt `status = archived`, `archivedAt` ISO thay vì xóa; khôi phục đặt `status = active`, `archivedAt = null`.
-13. **Luyện tập:** mỗi cặp (người dùng, câu hỏi) chỉ có một bản ghi; làm lại sẽ ghi đè bản ghi cũ thay vì tạo mới.
+12. **Ngân hàng câu hỏi:** câu `mcq` phải có đủ bốn đáp án và một đáp án đúng; câu `essay` dùng `correctIndex = -1`, `options` gồm chuỗi rỗng; lưu trữ đặt `status = archived`, `archivedAt` ISO thay vì xóa; khôi phục đặt `status = active`, `archivedAt = null`. Khi sửa, giữ nguyên các trường mở rộng `solution`, `answer`, `hints`, `steps`, `courseId`, `lessonId`; bộ lọc chuyên đề/chương sinh từ dữ liệu hiện có.
+13. **Luyện tập:** mỗi cặp (người dùng, câu hỏi) chỉ có một bản ghi; làm lại sẽ ghi đè bản ghi cũ thay vì tạo mới. Câu trắc nghiệm chấm theo `correctIndex`; câu tự luận (`type = "Tự luận"` hoặc không có `options`) chấm trong `CLAPI` theo `tolerance` (dùng `question.tolerance` nếu là số dương, ngược lại `0.01`), trả `correct: null` nếu không xác định được; `submissions[].selectedIndex = null` với câu tự luận và `courseId` lấy từ `question.courseId` hoặc tiền tố `pq-c2-`.
 14. **Kiểm tra:** trạng thái làm bài tự lưu sau ~300 ms mỗi thay đổi; nộp bài tạo bản ghi trong `exam-results` và giữ tối đa 20 kết quả gần nhất; hết giờ tự nộp với `reason = timeout`.
 15. **Tiến độ:** `CLStats.compute()` cộng bài luyện tập vào `exercises`/`studyHours`, tính lại điểm trung bình từ `exam-results`, không ghi đè dữ liệu seed.
 16. **Thông báo:** lọc theo `role` của người đang đăng nhập; trạng thái `read` lưu trên từng bản ghi trong collection dùng chung.
 17. **Cài đặt:** giao diện và tùy chọn thông báo lưu riêng theo `settings-<userId>`; `nav.js` đọc cấu hình này để áp dụng theme trước khi trang hiển thị.
 18. **Trạng thái lỗi demo:** bật `calculuslab:demo-fail = true` khiến mọi lời gọi `CLAPI.run()` ném lỗi để trình diễn trạng thái lỗi tải.
+19. **Bài học 7 phần:** `lesson-view.html` chọn bài theo `chapterId` (`lesson.id === chapter.lessonId` hoặc `lesson.chapterId === chapter.id`); với `c1`/`c2` dùng `CLModules.modernLesson`, các khóa khác giữ giao diện cũ. Bài tập tự kiểm tra trong bài không tạo `submissions`.
+20. **Studio bài học:** chỉ ghi khi JSON hợp lệ và giáo viên có quyền với `courseId` của bài (`CLAPI.saveOwnedCollection("lessons", …, courseId)`); khóa học không phụ trách bị vô hiệu hóa biểu mẫu; lưu vào `calculuslab:lessons`, không ghi ngược seed.
+21. **Thư viện đồ thị:** `gallery.html` dùng `CLViz2D`/`CLViz3D`/`CLGraph`; modal tạo instance mới khi mở và gọi `destroy()` khi đóng để dừng animation; không cần WebGL.
 
 ## 9. Ghi chú khi mở rộng lên backend
 
-- Các khóa ngoại `courses.instructorIds`, `lectures.courseId`, `assignments.courseId`, `assignments.examId`, `submissions.courseId`, `exams.courseId`, `exams.assignmentId`, `chapters.courseId` đã sẵn sàng chuyển thành khóa ngoại thật trong cơ sở dữ liệu quan hệ.
+- Các khóa ngoại `courses.instructorIds`, `lectures.courseId`, `lessons.courseId`, `lessons.chapterId`, `chapters.lessonId`, `assignments.courseId`, `assignments.examId`, `submissions.courseId`, `exams.courseId`, `exams.assignmentId`, `chapters.courseId` đã sẵn sàng chuyển thành khóa ngoại thật trong cơ sở dữ liệu quan hệ.
 - Các tham chiếu mềm còn lại (`submissions.name`, `submissions.studentCode`, `exam-results.studentId`, `notifications.role`, `progress`) nên chuẩn hóa tiếp thành `studentId → accounts.id`, `userId → accounts.id`.
 - `exams[]` đã tách khỏi `assignments[]`; khi lên backend nên tách thêm bảng `exam_questions` và không bao giờ trả `correctIndex` trong endpoint dành cho học sinh.
-- Quy tắc 403 theo `instructorIds` và quy tắc ẩn đáp án phải được cài đặt lại ở server; kiểm tra phía client hiện tại chỉ mô phỏng.
+- Quy tắc 403 theo `instructorIds` và quy tắc kiểm tra đáp án phía server phải được cài đặt lại ở backend; kiểm tra phía client hiện tại chỉ mô phỏng.
 - `exam-state` dùng epoch milliseconds nội bộ; khi đồng bộ nhiều thiết bị nên lưu `startedAt`/`updatedAt` dạng ISO UTC và khóa theo `(examId, studentId)`.
-- `lesson-progress`, `flashcards-known`, `class-warnings` hiện dùng chung theo trình duyệt; cần khóa theo `userId` nếu nhiều người dùng cùng thiết bị.
+- `flashcards-known`, `class-warnings` hiện dùng chung theo trình duyệt; cần khóa theo `userId` nếu nhiều người dùng cùng thiết bị. `lesson-progress:<userId>` và `mistake-notebook:<userId>` đã tách theo người dùng.
 - `progress` là số liệu mẫu; nên tính động từ dữ liệu bài nộp và kết quả kiểm tra thay vì lưu cứng.
 - Mật khẩu đang lưu thuần văn bản; backend cần băm (bcrypt/argon2) và không trả về trường `password`.
 - `time` của thông báo là chuỗi hiển thị; nên thay bằng `createdAt` ISO để sắp xếp và định dạng động.
