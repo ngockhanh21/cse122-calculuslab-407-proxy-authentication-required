@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Khóa học · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header"></header>
+
+  <main id="main" class="courses-shell">
+    <aside class="courses-sidebar" aria-label="Danh mục học phần">
+      <p class="sidebar-label">DANH MỤC</p>
+      <div class="sidebar-list" role="group" aria-label="Chọn học phần">
+        <button class="sidebar-btn is-active" type="button" data-course="c1" aria-pressed="true">GIẢI TÍCH 1</button>
+        <button class="sidebar-btn" type="button" data-course="c2" aria-pressed="false">GIẢI TÍCH 2</button>
+      </div>
+    </aside>
+
+    <section class="courses-content" aria-labelledby="courses-title">
+      <h1 class="courses-title" id="courses-title">KHÓA HỌC</h1>
+      <div class="courses-divider" role="presentation"></div>
+      <div class="error-state" id="courses-error" role="alert" hidden>
+        <div>
+          <strong>Không tải được khóa học</strong>
+          <p>Đã có lỗi xảy ra khi tải danh sách chủ đề. Vui lòng thử lại.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" id="courses-retry">Thử lại</button>
+      </div>
+      <div class="courses-grid" id="courses-grid" data-tone="violet" aria-busy="true"></div>
+    </section>
+  </main>
+
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script defer src="js/mock-data.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/nav.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/api.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.currentUser();
+      if (user && user.role !== "student") {
+        location.replace(CLStore.syncUrl("403.html"));
+        return;
+      }
+
+      const kinds = {
+        c1: ["limits", "limits", "derivatives", "series", "derivatives", "integrals", "integrals", "integrals", "contours", "multiple"],
+        c2: ["spacecurve", "multiple", "integrals", "integrals", "vector", "vector"]
+      };
+      const formulas = {
+        c1: ["aₙ → L khi n → ∞", "lim f(x) = L", "f′(x) = lim Δy/Δx", "f(x) = Σ f⁽ⁿ⁾(a)/n! (x − a)ⁿ", "y′ = 0 → cực trị", "∫ f(x) dx = F(x) + C", "∫ₐᵇ f(x) dx", "∫ₐ^∞ f(x) dx", "∇f = (f′x; f′y)", "∇f = 0; H = f″xx·f″yy − (f″xy)²"],
+        c2: ["r(t) = (x(t); y(t); z(t))", "∬_D f(x, y) dxdy", "∭_V f dV", "Γ(p) = ∫₀^∞ x^(p−1)e^(−x) dx", "∮_C P dx + Q dy", "∬_S F·n dS = ∭_V div F dV"]
+      };
+      const grid = document.getElementById("courses-grid");
+      const errorBox = document.getElementById("courses-error");
+      const retryButton = document.getElementById("courses-retry");
+      const sidebarButtons = Array.prototype.slice.call(document.querySelectorAll(".sidebar-btn"));
+      const params = new URLSearchParams(location.search);
+      let selected = params.get("course") === "2" ? "c2" : "c1";
+      let chapters = null;
+
+      function skeletonCard() {
+        return '<div class="course-card course-skeleton" aria-hidden="true">' +
+          '<div class="skeleton u-h-24 u-wx-24"></div>' +
+          '<div class="skeleton u-h-118 u-mt-12"></div>' +
+          '<div class="skeleton u-h-14 u-mt-14"></div>' +
+          '<div class="skeleton u-h-14 u-mt-8 u-w-60"></div></div>';
+      }
+
+      function pad2(value) {
+        return String(value).padStart(2, "0");
+      }
+
+      function showSkeletons() {
+        let html = "";
+        const total = selected === "c2" ? 6 : 10;
+        for (let index = 0; index < total; index += 1) {
+          html += skeletonCard();
+        }
+        grid.innerHTML = html;
+        grid.setAttribute("aria-busy", "true");
+      }
+
+      function courseChapters(courseId) {
+        return (chapters || []).filter(function (chapter) {
+          return chapter.courseId === courseId;
+        }).sort(function (a, b) {
+          return a.order - b.order;
+        });
+      }
+
+      function cardMarkup(chapter, index, courseId, tone) {
+        const kind = kinds[courseId][index] || "limits";
+        const formula = formulas[courseId][index] || chapter.formulaShort;
+        const courseNumber = courseId === "c1" ? 1 : 2;
+        return '<a class="course-card" href="lesson-view.html?course=' + courseNumber +
+          "&chapter=" + chapter.order + '">' +
+          '<div class="course-card-top"><span class="course-index">' + pad2(index + 1) + "</span>" +
+          '<span class="course-formula" title="' + CLUI.escapeHtml(formula) + '">' + CLUI.escapeHtml(formula) + "</span></div>" +
+          '<div class="course-art">' + CLUI.art.chapter(kind, tone) + "</div>" +
+          '<h2 class="course-title">' + CLUI.escapeHtml(chapter.title) + "</h2></a>";
+      }
+
+      function practiceMarkup(tone, number) {
+        return '<a class="course-card is-practice" href="practice.html">' +
+          '<div class="course-card-top"><span class="course-index">' + pad2(number) + "</span>" +
+          '<span class="course-formula">∫ f(x) dx</span></div>' +
+          '<div class="course-art">' + CLUI.art.chapter("practice", tone) + "</div>" +
+          '<h2 class="course-title">Kho luyện đề</h2></a>';
+      }
+
+      function render() {
+        const tone = selected === "c2" ? "teal" : "violet";
+        grid.setAttribute("data-tone", tone);
+        sidebarButtons.forEach(function (button) {
+          const active = button.dataset.course === selected;
+          button.classList.toggle("is-active", active);
+          button.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+        errorBox.hidden = true;
+        const list = courseChapters(selected);
+        if (!list.length) {
+          grid.innerHTML = CLUI.emptyState({
+            title: "Chưa có chủ đề cho học phần này",
+            description: "Các chủ đề sẽ xuất hiện khi giáo viên công bố nội dung."
+          });
+          grid.setAttribute("aria-busy", "false");
+          return;
+        }
+        let html = "";
+        list.forEach(function (chapter, index) {
+          html += cardMarkup(chapter, index, selected, tone);
+        });
+        html += practiceMarkup(tone, list.length + 1);
+        grid.innerHTML = html;
+        grid.setAttribute("aria-busy", "false");
+      }
+
+      function load() {
+        errorBox.hidden = true;
+        showSkeletons();
+        CLAPI.run(function () {
+          return CL_DATA.chapters;
+        }, { min: 350, max: 650 }).then(function (result) {
+          chapters = result;
+          render();
+        }).catch(function () {
+          grid.innerHTML = "";
+          grid.setAttribute("aria-busy", "false");
+          errorBox.hidden = false;
+        });
+      }
+
+      sidebarButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          selected = button.dataset.course;
+          if (chapters) {
+            render();
+          }
+        });
+      });
+
+      retryButton.addEventListener("click", load);
+      load();
+    });
+  </script>
+  <script defer src="js/modules/data-source.js"></script>
+  <script defer src="js/modules/mini-quiz.js"></script>
+  <script defer src="js/modules/tutor.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>
