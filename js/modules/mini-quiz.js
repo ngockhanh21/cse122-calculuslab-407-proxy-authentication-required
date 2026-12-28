@@ -118,6 +118,7 @@ window.CLModules.miniQuiz = (function () {
         '<div class="cl-quiz-feedback" role="status" hidden></div>' +
         '<div class="cl-quiz-actions"><button type="button" class="cl-btn cl-btn-primary cl-quiz-next" hidden>' +
         (index === questions.length - 1 ? "Xem kết quả" : "Câu tiếp") + '</button></div>';
+      if (window.renderMath) window.renderMath(container);
 
       container.querySelectorAll(".cl-quiz-option").forEach(function (button) {
         button.addEventListener("click", function () {
@@ -154,6 +155,7 @@ window.CLModules.miniQuiz = (function () {
         feedback.className = "cl-quiz-feedback " + (correct ? "is-correct" : "is-wrong");
         feedback.innerHTML = (correct ? "<strong>Chính xác!</strong> " : "<strong>Chưa đúng.</strong> ") +
           escapeHtml(question.explanation);
+        if (window.renderMath) window.renderMath(feedback);
       }
       const next = container.querySelector(".cl-quiz-next");
       if (next) {
@@ -198,6 +200,7 @@ window.CLModules.miniQuiz = (function () {
         '<div class="cl-quiz-actions">' +
         '<button type="button" class="cl-btn cl-btn-primary cl-quiz-restart">Làm lại 5 câu mới</button>' +
         '</div></div>';
+      if (window.renderMath) window.renderMath(container);
       const restart = container.querySelector(".cl-quiz-restart");
       if (restart) {
         restart.addEventListener("click", function () {
