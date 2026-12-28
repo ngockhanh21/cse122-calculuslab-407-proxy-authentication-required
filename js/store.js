@@ -1,6 +1,6 @@
 window.CLStore = (function () {
   const PREFIX = "calculuslab:";
-  const SCHEMA_VERSION = 2;
+  const SCHEMA_VERSION = 4;
   const SYNC_HASH = "#cl=";
   const STAMP_NAME = "__stamp";
   const memory = {};
@@ -392,6 +392,77 @@ window.CLStore = (function () {
     return fallback;
   }
 
+  function textOf(value) {
+    return typeof value === "string" && value.trim() ? value.trim() : "";
+  }
+
+  function mapLegacyLesson(item) {
+    if (!isPlainObject(item) || !isPlainObject(item.conceptOrigin)) {
+      return item;
+    }
+    const origin = item.conceptOrigin;
+    const invention = isPlainObject(origin.invention) ? origin.invention : {};
+    const crisis = isPlainObject(origin.crisis) ? origin.crisis : {};
+    if (item.formulaOrigins === undefined && item.hasFormula !== false) {
+      const display = textOf(invention.formula) || textOf(item.formulaShort) || textOf(origin.formula);
+      const label = textOf(invention.title) || textOf(item.formulaShort) || "Công thức trọng tâm";
+      const aha = textOf(invention.ahaMoment);
+      if (display || aha) {
+        const anatomy = (Array.isArray(invention.formulaAnatomy) ? invention.formulaAnatomy : [])
+          .filter(isPlainObject)
+          .map(function (part, index) {
+            const symbol = textOf(part.symbol) || textOf(part.term) || textOf(part.name) || ("Ký hiệu " + (index + 1));
+            return {
+              symbol: symbol,
+              name: textOf(part.name) || textOf(part.term) || symbol,
+              meaning: textOf(part.meaning) || textOf(part.explain) || "",
+              whyNeeded: textOf(part.whyNeeded) || textOf(part.ifMissing) || textOf(part.why) || textOf(part.role)
+            };
+          });
+        const difficulties = [];
+        [crisis.title, crisis.failedAttempt, crisis.story].forEach(function (line) {
+          const value = textOf(line);
+          if (value && difficulties.indexOf(value) === -1) {
+            difficulties.push(value);
+          }
+        });
+        const thought = isPlainObject(origin.interactiveThought) ? origin.interactiveThought : {};
+        item.formulaOrigins = [{
+          id: String(item.id || "lesson") + "-origin-legacy",
+          formulaLabel: label,
+          formulaDisplay: display || label,
+          whyItExists: textOf(origin.whyItExists) || aha || textOf(crisis.story),
+          problemSolved: aha || textOf(crisis.failedAttempt) || textOf(crisis.story),
+          priorDifficulties: difficulties.length ? difficulties : [textOf(crisis.story) || "Trước đây chưa có cách diễn đạt thống nhất cho quan hệ này."],
+          derivationBridge: aha || textOf(crisis.failedAttempt) || textOf(crisis.story),
+          ifMissing: textOf(origin.ifMissing) || textOf(thought.explanation) || "Thiếu công thức này, ta không có cách rút gọn để giải quyết vấn đề mà nó sinh ra để xử lý.",
+          eraContext: textOf(invention.era),
+          symbolAnatomy: anatomy
+        }];
+      }
+    }
+    if (item.hasFormula === undefined && Array.isArray(item.formulaOrigins)) {
+      item.hasFormula = item.formulaOrigins.length > 0;
+    }
+    if (item.realLifeApplications === undefined && Array.isArray(origin.applications) && origin.applications.length) {
+      item.realLifeApplications = origin.applications.filter(isPlainObject).map(function (app, index) {
+        const field = textOf(app.field) || "Đời sống";
+        const useCase = textOf(app.useCase) || textOf(app.title) || textOf(app.howItWorks) || field;
+        return {
+          id: String(item.id || "lesson") + "-app-legacy-" + (index + 1),
+          field: field,
+          icon: textOf(app.icon) || "spark",
+          title: useCase,
+          purpose: textOf(app.purpose) || useCase,
+          howItConnects: textOf(app.howItWorks) || textOf(app.example) || useCase,
+          concreteExample: textOf(app.example) || textOf(app.howItWorks),
+          tags: [field]
+        };
+      });
+    }
+    return item;
+  }
+
   function getCollection(name, seed) {
     const existing = read(name, null);
     if (Array.isArray(existing)) {
@@ -406,9 +477,16 @@ window.CLStore = (function () {
           return isPlainObject(item) && item.id === seedItem.id;
         });
         if (!current) {
-          existing.push(clone(seedItem));
+          const fresh = clone(seedItem);
+          if (name === "lessons") {
+            mapLegacyLesson(fresh);
+          }
+          existing.push(fresh);
           changed.value = true;
           return;
+        }
+        if (name === "lessons") {
+          mapLegacyLesson(current);
         }
         fillMissing(current, seedItem);
       });
@@ -418,6 +496,9 @@ window.CLStore = (function () {
       return existing;
     }
     const copy = clone(seed || []);
+    if (name === "lessons" && Array.isArray(copy)) {
+      copy.forEach(mapLegacyLesson);
+    }
     write(name, copy);
     return copy;
   }
@@ -443,6 +524,16 @@ window.CLStore = (function () {
         getObject(name, seedValue);
       }
     });
+    if (Array.isArray(seedData.lessons)) {
+      const stored = read("lessons", null);
+      if (Array.isArray(stored)) {
+        const before = JSON.stringify(stored);
+        stored.forEach(mapLegacyLesson);
+        if (JSON.stringify(stored) !== before) {
+          write("lessons", stored);
+        }
+      }
+    }
     write("schemaVersion", SCHEMA_VERSION);
     return true;
   }
