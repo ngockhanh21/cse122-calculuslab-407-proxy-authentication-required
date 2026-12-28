@@ -959,6 +959,21 @@ html[data-theme="dark"] .error-state {
 }
 .cl-tutor-heading strong { display: block; font-family: var(--font-display); font-size: 0.95rem; }
 .cl-tutor-heading small { display: block; margin-top: 2px; color: rgba(255, 255, 255, 0.72); font-size: 0.68rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-tutor-head-actions { display: flex; flex: 0 0 auto; align-items: center; gap: 6px; }
+.cl-tutor-settings-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.cl-tutor-settings-toggle:hover,
+.cl-tutor-settings-toggle[aria-expanded="true"] { background: rgba(255, 255, 255, 0.24); }
+.cl-tutor-settings-toggle:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .cl-tutor-close {
   width: 32px;
   height: 32px;
@@ -972,6 +987,31 @@ html[data-theme="dark"] .error-state {
   cursor: pointer;
 }
 .cl-tutor-close:hover { background: rgba(255, 255, 255, 0.24); }
+.cl-tutor-settings { padding: 12px 16px; background: var(--cl-surface-muted); border-bottom: 1px solid var(--border); }
+.cl-tutor-settings > label,
+.cl-tutor-settings #clTutorKeyFields > label { display: block; margin: 0 0 5px; color: var(--ink); font-size: 0.72rem; font-weight: 700; }
+.cl-tutor-settings select,
+.cl-tutor-settings input {
+  width: 100%;
+  min-width: 0;
+  min-height: 36px;
+  padding: 7px 9px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font: inherit;
+  font-size: 0.72rem;
+}
+.cl-tutor-settings select:focus,
+.cl-tutor-settings input:focus { outline: none; border-color: var(--primary); box-shadow: var(--focus-ring); }
+.cl-tutor-key-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.cl-tutor-key-actions input { flex: 1 1 150px; }
+.cl-tutor-key-actions .cl-btn { flex: 0 0 auto; padding: 7px 9px; font-size: 0.68rem; }
+.cl-tutor-settings-warning,
+.cl-tutor-settings-status { margin: 7px 0 0; color: var(--muted); font-size: 0.67rem; line-height: 1.5; }
+.cl-tutor-settings-status { color: var(--primary); }
+.cl-tutor-settings-status.is-error { color: var(--danger); }
 .cl-tutor-tabs { display: flex; gap: 4px; padding: 8px 10px 0; background: var(--surface); border-bottom: 1px solid var(--border); }
 .cl-tutor-tab {
   padding: 9px 12px 10px;
@@ -1092,6 +1132,8 @@ html[data-theme="dark"] .error-state {
 .cl-result-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .cl-result-head h3 { margin: 0; font-size: 0.95rem; }
 .cl-result-tag { padding: 3px 9px; color: var(--primary); background: var(--primary-soft); border-radius: var(--radius-pill); font-size: 0.66rem; font-weight: 700; }
+.cl-result-source { padding: 2px 7px; color: var(--muted); background: var(--cl-surface-muted); border-radius: var(--radius-pill); font-size: 0.6rem; font-weight: 600; }
+.cl-result-source.is-online { color: var(--success); background: var(--success-soft); }
 .cl-result-math {
   margin: 0;
   padding: 12px 13px;
@@ -1103,19 +1145,38 @@ html[data-theme="dark"] .error-state {
   font-size: 0.84rem;
   font-weight: 600;
   line-height: 1.6;
-  overflow-x: auto;
+  overflow-wrap: anywhere;
   word-break: break-word;
 }
+.cl-math-fraction { display: inline-flex; flex-direction: column; vertical-align: middle; margin: 0 0.12em; font-size: 0.88em; line-height: 1.15; text-align: center; }
+.cl-math-fraction span:first-child { padding: 0 0.16em 0.06em; border-bottom: 1px solid currentColor; }
+.cl-math-fraction span:last-child { padding: 0.06em 0.16em 0; }
+.cl-result-math sup, .cl-result-math sub { line-height: 0; }
+.cl-tutor-graph { margin-top: 10px; padding: 9px 10px 7px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
+.cl-tutor-graph[hidden] { display: none !important; }
+.cl-tutor-graph canvas { display: block; width: 100%; max-width: 100%; }
+.cl-graph-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 5px; color: var(--muted); font-size: 0.65rem; }
+.cl-graph-key { display: inline-flex; align-items: center; gap: 5px; }
+.cl-graph-key i { display: inline-block; width: 14px; height: 3px; background: #4f46e5; border-radius: 2px; }
+.cl-graph-key .cl-graph-key-derivative { background: #e11d48; }
+.cl-graph-key .cl-graph-key-area { width: 12px; height: 9px; background: rgba(79, 70, 229, 0.2); border: 1px solid rgba(79, 70, 229, 0.45); }
 .cl-result-note { margin: 8px 0 0; color: var(--muted); font-size: 0.72rem; line-height: 1.55; }
+.cl-tutor-source-note { margin: 6px 0 0; padding: 6px 8px; color: var(--primary); background: var(--primary-soft); border-radius: 8px; font-size: 0.67rem; line-height: 1.5; }
 .cl-explanation { margin-top: 12px; padding: 12px 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; }
 .cl-explanation h4 { margin: 0 0 8px; color: var(--ink); font-family: var(--font-display); font-size: 0.8rem; }
 .cl-explanation ol { margin: 0; padding-left: 18px; color: var(--text); font-size: 0.75rem; line-height: 1.65; }
 .cl-explanation li + li { margin-top: 5px; }
+.cl-tutor-followups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.cl-tutor-followup { padding: 5px 8px; color: var(--primary); background: var(--primary-soft); border: 1px solid transparent; border-radius: var(--radius-pill); font-size: 0.66rem; font-weight: 600; cursor: pointer; }
+.cl-tutor-followup:hover { border-color: var(--primary); }
 .cl-decision { margin-top: 12px; padding: 11px 12px; background: var(--primary-soft); border-radius: 12px; }
+.cl-result-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.cl-result-actions .cl-btn { flex: 1 1 130px; min-width: 0; padding: 8px 9px; font-size: 0.7rem; }
 .cl-decision > p:first-child { margin: 0 0 8px; color: var(--ink); font-size: 0.75rem; font-weight: 700; }
 .cl-decision-actions { display: flex; flex-wrap: wrap; gap: 6px; }
 .cl-decision-actions .cl-btn { flex: 1 1 auto; padding: 8px 10px; font-size: 0.72rem; }
 .cl-tutor-status { margin: 8px 0 0; color: var(--success); font-size: 0.72rem; font-weight: 600; line-height: 1.5; }
+.cl-tutor-status.is-error { color: var(--danger); }
 .cl-tutor-footnote { margin: 12px 0 0; color: var(--muted); font-size: 0.65rem; line-height: 1.55; }
 .cl-history-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .cl-history-head p { margin: 0; color: var(--muted); font-size: 0.72rem; line-height: 1.5; }
@@ -1185,6 +1246,10 @@ html[data-theme="dark"] .error-state {
   .cl-tutor-body { padding: 12px; }
   .cl-tutor-flow li { font-size: 0.56rem; padding: 6px 1px; }
   .cl-tutor-heading small { max-width: 230px; }
+  .cl-result-head { align-items: flex-start; flex-wrap: wrap; }
+  .cl-result-tag { max-width: 100%; overflow-wrap: anywhere; }
+  .cl-result-actions .cl-btn { flex-basis: 110px; }
+  .cl-result-math { padding: 10px; font-size: 0.76rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   .cl-tutor-launcher, .cl-tutor-flow li, .cl-quiz-bar span { transition: none; }
