@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/home-upgrade.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -97,7 +98,7 @@
               <input type="range" id="tangent-slider" min="0" max="4" step="0.1" value="2">
               <div class="tangent-ticks" aria-hidden="true"><span>0 s</span><span>1 s</span><span>2 s</span><span>3 s</span><span>4 s</span></div>
             </div>
-            <p class="tangent-note">Một chiếc xe đi được quãng đường <span class="math-inline">s(t) = t²</span> (mét) sau <span class="math-inline">t</span> giây. Kéo thanh trượt: đường tiếp tuyến màu vàng cho biết vận tốc tức thời <span class="math-inline">v(t₀) = s'(t₀) = 2t₀</span> tại đúng thời điểm đó.</p>
+            <p class="tangent-note">Một chiếc xe đi được quãng đường <span class="math-inline">$s(t) = t^2$</span> (mét) sau <span class="math-inline">$t$</span> giây. Kéo thanh trượt: đường tiếp tuyến màu vàng cho biết vận tốc tức thời <span class="math-inline">$v(t_0) = s'(t_0) = 2t_0$</span> tại đúng thời điểm đó.</p>
           </div>
         </div>
       </div>
@@ -250,7 +251,7 @@
             <span class="behind-inner">
               <span class="behind-face behind-front">
                 <span class="behind-tag">Chặng 07 · Tích phân</span>
-                <span class="behind-math" aria-hidden="true">s = ∫<sub>a</sub><sup>b</sup> |v(t)| dt</span>
+                <span class="behind-math" aria-hidden="true">$s = \int_a^b |v(t)|\,dt$</span>
                 <span class="behind-title">Bản đồ GPS cộng vô số mảnh đường ra sao?</span>
                 <span class="behind-cue">Rê hoặc chạm để lật thẻ
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -270,7 +271,7 @@
             <span class="behind-inner">
               <span class="behind-face behind-front">
                 <span class="behind-tag">Chặng 04 · Công thức Taylor</span>
-                <span class="behind-math" aria-hidden="true">sin x ≈ x − x³/3! + x⁵/5! − …</span>
+                <span class="behind-math" aria-hidden="true">$\sin x \approx x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots$</span>
                 <span class="behind-title">Máy tính cầm tay tính sin 37° mà không hề “vẽ” góc</span>
                 <span class="behind-cue">Rê hoặc chạm để lật thẻ
                   <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -281,7 +282,7 @@
                 <span class="behind-back-title">Bản sao bằng đa thức cho mọi hàm trơn</span>
                 <span class="behind-back-text">Con chip chỉ biết cộng, trừ, nhân, chia — nó không “đo” được góc. Taylor ghép các đạo hàm tại một điểm thành đa thức, biến sin, cos, eˣ thành vài phép tính chớp mắt cho ra 10 chữ số.</span>
                 <span class="behind-back-apps">Vật lý &amp; Kỹ thuật · Kinh tế &amp; Tài chính</span>
-                <span class="behind-back-text">sin 37° ≈ 0,6018 được ráp từ 37° − (37°)³/3! + (37°)⁵/5! − …; cùng ý tưởng giúp XGBoost xấp xỉ hàm mất mát bậc hai và ước nhanh lãi kép (1 + x)ⁿ.</span>
+                <span class="behind-back-text">$\sin 37^\circ \approx 0{,}6018$ được ráp từ $37^\circ - \frac{(37^\circ)^3}{3!} + \frac{(37^\circ)^5}{5!} - \cdots$; cùng ý tưởng giúp XGBoost xấp xỉ hàm mất mát bậc hai và ước nhanh lãi kép $(1+x)^n$.</span>
                 <span class="behind-back-cta">Mở hành trình tới chặng “Ngoài toán học” →</span>
               </span>
             </span>
@@ -465,8 +466,8 @@
         c2: ["spacecurve", "multiple", "integrals", "integrals", "vector", "vector"]
       };
       const formulas = {
-        c1: ["aₙ → L khi n → ∞", "lim f(x) = L", "f′(x) = lim Δy/Δx", "f(x) = Σ f⁽ⁿ⁾(a)/n! (x − a)ⁿ", "y′ = 0 → cực trị", "∫ f(x) dx = F(x) + C", "∫ₐᵇ f(x) dx", "∫ₐ^∞ f(x) dx", "∇f = (f′x; f′y)", "∇f = 0; H = f″xx·f″yy − (f″xy)²"],
-        c2: ["r(t) = (x(t); y(t); z(t))", "∬_D f(x, y) dxdy", "∭_V f dV", "Γ(p) = ∫₀^∞ x^(p−1)e^(−x) dx", "∮_C P dx + Q dy", "∬_S F·n dS = ∭_V div F dV"]
+        c1: ["$a_n \\to L$ khi $n \\to \\infty$", "$\\lim_{x \\to a} f(x) = L$", "$f'(x) = \\lim_{\\Delta x \\to 0} \\frac{\\Delta y}{\\Delta x}$", "$f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x-a)^n$", "$y' = 0$ → cực trị", "$\\int f(x)\\,dx = F(x) + C$", "$\\int_a^b f(x)\\,dx$", "$\\int_a^{\\infty} f(x)\\,dx$", "$\\nabla f = (f_x, f_y)$", "$\\nabla f = 0;\\ H = f_{xx}f_{yy} - f_{xy}^2$"],
+        c2: ["$r(t) = (x(t), y(t), z(t))$", "$\\iint_D f(x, y)\\,dx\\,dy$", "$\\iiint_V f\\,dV$", "$\\Gamma(p) = \\int_0^{\\infty} x^{p-1}e^{-x}\\,dx$", "$\\oint_C P\\,dx + Q\\,dy$", "$\\iint_S \\mathbf{F}\\cdot\\mathbf{n}\\,dS = \\iiint_V \\operatorname{div}\\mathbf{F}\\,dV$"]
       };
       const targets = {
         c1: { element: document.getElementById("chapters-c1"), course: 1, tone: "violet", key: "c1" },
@@ -516,6 +517,7 @@
         element.innerHTML = list.map(function (chapter, index) {
           return cardMarkup(chapter, index, config);
         }).join("");
+        if (window.renderMath) window.renderMath(element);
       }
 
       function showError(message) {
@@ -861,5 +863,8 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
+  <script defer src="js/math-render.js"></script>
 </body>
 </html>
