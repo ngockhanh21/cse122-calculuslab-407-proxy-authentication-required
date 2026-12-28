@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -62,8 +63,8 @@
         c2: ["spacecurve", "multiple", "integrals", "integrals", "vector", "vector"]
       };
       const formulas = {
-        c1: ["aₙ → L khi n → ∞", "lim f(x) = L", "f′(x) = lim Δy/Δx", "f(x) = Σ f⁽ⁿ⁾(a)/n! (x − a)ⁿ", "y′ = 0 → cực trị", "∫ f(x) dx = F(x) + C", "∫ₐᵇ f(x) dx", "∫ₐ^∞ f(x) dx", "∇f = (f′x; f′y)", "∇f = 0; H = f″xx·f″yy − (f″xy)²"],
-        c2: ["r(t) = (x(t); y(t); z(t))", "∬_D f(x, y) dxdy", "∭_V f dV", "Γ(p) = ∫₀^∞ x^(p−1)e^(−x) dx", "∮_C P dx + Q dy", "∬_S F·n dS = ∭_V div F dV"]
+        c1: ["$a_n \\to L$ khi $n \\to \\infty$", "$\\lim_{x \\to a} f(x) = L$", "$f'(x) = \\lim_{\\Delta x \\to 0} \\frac{\\Delta y}{\\Delta x}$", "$f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x-a)^n$", "$y' = 0$ → cực trị", "$\\int f(x)\\,dx = F(x) + C$", "$\\int_a^b f(x)\\,dx$", "$\\int_a^{\\infty} f(x)\\,dx$", "$\\nabla f = (f_x, f_y)$", "$\\nabla f = 0;\\ H = f_{xx}f_{yy} - f_{xy}^2$"],
+        c2: ["$r(t) = (x(t), y(t), z(t))$", "$\\iint_D f(x, y)\\,dx\\,dy$", "$\\iiint_V f\\,dV$", "$\\Gamma(p) = \\int_0^{\\infty} x^{p-1}e^{-x}\\,dx$", "$\\oint_C P\\,dx + Q\\,dy$", "$\\iint_S \\mathbf{F}\\cdot\\mathbf{n}\\,dS = \\iiint_V \\operatorname{div}\\mathbf{F}\\,dV$"]
       };
       const grid = document.getElementById("courses-grid");
       const errorBox = document.getElementById("courses-error");
@@ -118,7 +119,7 @@
       function practiceMarkup(tone, number) {
         return '<a class="course-card is-practice" href="practice.html">' +
           '<div class="course-card-top"><span class="course-index">' + pad2(number) + "</span>" +
-          '<span class="course-formula">∫ f(x) dx</span></div>' +
+          '<span class="course-formula">$\\int f(x)\\,dx$</span></div>' +
           '<div class="course-art">' + CLUI.art.chapter("practice", tone) + "</div>" +
           '<h2 class="course-title">Kho luyện đề</h2></a>';
       }
@@ -139,6 +140,7 @@
             description: "Các chủ đề sẽ xuất hiện khi giáo viên công bố nội dung."
           });
           grid.setAttribute("aria-busy", "false");
+          if (window.renderMath) window.renderMath(grid);
           return;
         }
         let html = "";
@@ -148,6 +150,7 @@
         html += practiceMarkup(tone, list.length + 1);
         grid.innerHTML = html;
         grid.setAttribute("aria-busy", "false");
+        if (window.renderMath) window.renderMath(grid);
       }
 
       function load() {
@@ -182,5 +185,8 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
+  <script defer src="js/math-render.js"></script>
 </body>
 </html>
