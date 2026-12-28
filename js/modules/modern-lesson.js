@@ -632,6 +632,7 @@ window.CLModules.modernLesson = (function () {
       realLifeMarkup(lesson, seq, ctx) +
       lessonNavMarkup();
     container.hidden = false;
+    if (window.renderMath) window.renderMath(container);
     exEls = Array.prototype.slice.call(container.querySelectorAll(".ml-exercise"));
 
     function readNotebook() {
@@ -701,6 +702,7 @@ window.CLModules.modernLesson = (function () {
       });
       Array.prototype.slice.call(container.querySelectorAll("[data-fo-panel]")).forEach(function (panel) {
         panel.hidden = panel.id !== id;
+        if (panel.id === id && window.renderMath) window.renderMath(panel);
       });
       try {
         document.dispatchEvent(new CustomEvent("cl:formula-tab", { detail: { id: id } }));
@@ -812,6 +814,7 @@ window.CLModules.modernLesson = (function () {
       if (progress) {
         progress.textContent = "Đã xem " + state.shown + "/" + steps.length + " bước";
       }
+      if (window.renderMath) window.renderMath(root);
     }
 
     function updateFlashcard(index, focusFlip) {
@@ -845,6 +848,7 @@ window.CLModules.modernLesson = (function () {
           '<span class="ml-flash-face ml-flash-back"><span class="ml-flash-tag">Đáp án</span><strong>' + esc(card.back) + "</strong>" +
           (card.example ? '<span class="ml-flash-example">' + esc(card.example) + "</span>" : "") +
           '<span class="ml-flash-cue">Nhấn để quay lại câu hỏi</span></span></button>';
+        if (window.renderMath) window.renderMath(stage);
       }
       if (progress) {
         progress.textContent = "Thẻ " + (state.index + 1) + "/" + cards.length + (state.flipped ? " · đã lật" : " · chưa lật");
