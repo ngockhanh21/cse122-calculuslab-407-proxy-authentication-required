@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -97,11 +98,6 @@
               <span class="visually-hidden">Chuyên đề</span>
               <select class="select" id="bank-topic">
                 <option value="all">Tất cả chuyên đề</option>
-                <option value="Giới hạn &amp; liên tục">Giới hạn &amp; liên tục</option>
-                <option value="Đạo hàm">Đạo hàm</option>
-                <option value="Tích phân">Tích phân</option>
-                <option value="Chuỗi số">Chuỗi số</option>
-                <option value="Nhiều biến">Nhiều biến</option>
               </select>
             </label>
             <label class="filter-field">
@@ -180,23 +176,11 @@
       <div class="field-row">
         <div class="field">
           <label class="field-label" for="q-topic">Chuyên đề</label>
-          <select class="select" id="q-topic">
-            <option value="Giới hạn &amp; liên tục">Giới hạn &amp; liên tục</option>
-            <option value="Đạo hàm">Đạo hàm</option>
-            <option value="Tích phân">Tích phân</option>
-            <option value="Chuỗi số">Chuỗi số</option>
-            <option value="Nhiều biến">Nhiều biến</option>
-          </select>
+          <select class="select" id="q-topic"></select>
         </div>
         <div class="field">
           <label class="field-label" for="q-chapter">Chương</label>
-          <select class="select" id="q-chapter">
-            <option value="Chương 1">Chương 1</option>
-            <option value="Chương 2">Chương 2</option>
-            <option value="Chương 3">Chương 3</option>
-            <option value="Chương 4">Chương 4</option>
-            <option value="Chương 5">Chương 5</option>
-          </select>
+          <select class="select" id="q-chapter"></select>
         </div>
       </div>
 
@@ -305,6 +289,54 @@
         return String(value).padStart(2, "0");
       }
 
+      function optionHtml(label, value, selected) {
+        return '<option value="' + CLUI.escapeHtml(value) + '"' + (selected ? " selected" : "") + ">" +
+          CLUI.escapeHtml(label) + "</option>";
+      }
+
+      function bankTopics() {
+        const list = [];
+        questions.forEach(function (item) {
+          if (item.topic && list.indexOf(item.topic) === -1) {
+            list.push(item.topic);
+          }
+        });
+        return list;
+      }
+
+      function bankChapters() {
+        const list = [];
+        for (let number = 1; number <= 10; number += 1) {
+          list.push("Chương " + number);
+        }
+        questions.forEach(function (item) {
+          if (item.chapter && list.indexOf(item.chapter) === -1) {
+            list.push(item.chapter);
+          }
+        });
+        return list;
+      }
+
+      function populateFilters() {
+        const topics = bankTopics();
+        const currentTopic = topicFilter.value || "all";
+        topicFilter.innerHTML = '<option value="all">Tất cả chuyên đề</option>' + topics.map(function (topic) {
+          return optionHtml(topic, topic, topic === currentTopic);
+        }).join("");
+        topicFilter.value = currentTopic !== "all" && topics.indexOf(currentTopic) !== -1 ? currentTopic : "all";
+        const chapters = bankChapters();
+        const formTopic = document.getElementById("q-topic");
+        const formChapter = document.getElementById("q-chapter");
+        const keepTopic = formTopic.value;
+        const keepChapter = formChapter.value;
+        formTopic.innerHTML = topics.map(function (topic) {
+          return optionHtml(topic, topic, topic === keepTopic);
+        }).join("");
+        formChapter.innerHTML = chapters.map(function (chapter) {
+          return optionHtml(chapter, chapter, chapter === keepChapter);
+        }).join("");
+      }
+
       function difficultyInfo(value) {
         return DIFFICULTY[value] || DIFFICULTY.easy;
       }
@@ -368,7 +400,7 @@
           return '<tr' + (isArchived(item) ? ' class="is-archived"' : "") + '>' +
             '<td data-label="Nội dung câu hỏi"><div class="bank-question-cell"><span class="bank-question-icon ' +
               (item.type === "mcq" ? "is-quiz" : "is-essay") + '" aria-hidden="true">' + (item.type === "mcq" ? "?" : "✎") + "</span>" +
-              "<div><strong>" + CLUI.escapeHtml(item.content) + '</strong><span class="row-sub">' + CLUI.escapeHtml(item.chapter) +
+              "<div><strong>" + CLUI.escapeHtml(item.content).replace(/\r?\n/g, "<br>") + '</strong><span class="row-sub">' + CLUI.escapeHtml(item.chapter) +
               (isArchived(item) ? " · Đã lưu trữ" : "") + "</span></div></div></td>" +
             '<td data-label="Chuyên đề">' + CLUI.escapeHtml(item.topic) + "</td>" +
             '<td data-label="Loại">' + typeMarkup(item.type) + "</td>" +
@@ -445,9 +477,20 @@
         document.getElementById("question-modal-title").textContent = item ? "Chỉnh sửa câu hỏi" : "Tạo câu hỏi";
         document.getElementById("question-eyebrow").textContent = item ? "Cập nhật câu hỏi" : "Câu hỏi mới";
         document.getElementById("submit-question").textContent = item ? "Lưu thay đổi" : "Lưu câu hỏi";
+        const formTopic = document.getElementById("q-topic");
+        const formChapter = document.getElementById("q-chapter");
+        populateFilters();
+        const topicValue = item && item.topic ? item.topic : (formTopic.options[0] ? formTopic.options[0].value : "");
+        const chapterValue = item && item.chapter ? item.chapter : (formChapter.options[0] ? formChapter.options[0].value : "Chương 1");
+        if (item && topicValue && Array.prototype.every.call(formTopic.options, function (option) { return option.value !== topicValue; })) {
+          formTopic.insertAdjacentHTML("beforeend", optionHtml(topicValue, topicValue, false));
+        }
+        if (chapterValue && Array.prototype.every.call(formChapter.options, function (option) { return option.value !== chapterValue; })) {
+          formChapter.insertAdjacentHTML("beforeend", optionHtml(chapterValue, chapterValue, false));
+        }
+        formTopic.value = topicValue;
+        formChapter.value = chapterValue;
         document.getElementById("q-content").value = item ? item.content : "";
-        document.getElementById("q-topic").value = item ? item.topic : "Đạo hàm";
-        document.getElementById("q-chapter").value = item ? item.chapter : "Chương 2";
         document.getElementById("q-type").value = item ? item.type : "mcq";
         document.getElementById("q-difficulty").value = item ? item.difficulty : "medium";
         document.getElementById("q-points").value = item ? item.points : 1;
@@ -631,6 +674,7 @@
           });
           loading.hidden = true;
           content.hidden = false;
+          populateFilters();
           renderAll();
         }).catch(function () {
           loading.hidden = true;
@@ -720,5 +764,9 @@
       load();
     });
   </script>
+  <script defer src="js/modules/data-source.js"></script>
+  <script defer src="js/modules/mini-quiz.js"></script>
+  <script defer src="js/modules/tutor.js"></script>
+  <script defer src="js/main.js"></script>
 </body>
 </html>
