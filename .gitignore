@@ -1,0 +1,31 @@
+# Node.js / json-server
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Backup & dữ liệu test tạm
+db.backup.json
+*.bak
+*.tmp
+*.log
+
+# Khóa tạm của Qoder / Microsoft Office
+.qoder-office-pptx-locks/
+docs/.qoder-office-pptx-locks/
+~$*.pptx
+~$*.docx
+~$*.xlsx
+
+# Cấu hình trình soạn thảo & biến môi trường
+.vscode/
+.idea/
+.env
+.env.*
+
+# Tệp hệ thống (Windows / macOS)
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+._*
