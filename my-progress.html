@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiến độ học tập · CalculusLab</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/design-system.css">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/responsive.css">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header id="app-header" class="navbar"></header>
+
+  <main class="page-main progress-main" id="main">
+    <div class="container">
+      <nav class="breadcrumbs" aria-label="Đường dẫn">
+        <a href="index.html">Học tập</a>
+        <span class="crumb-sep" aria-hidden="true">/</span>
+        <span aria-current="page">Tiến độ học tập</span>
+      </nav>
+
+      <div class="progress-head">
+        <div>
+          <p class="eyebrow">Tiến độ học tập</p>
+          <h1 class="page-title">Chào <span id="student-name">bạn</span>,</h1>
+          <p class="page-sub" id="progress-sub">Bạn đang giữ phong độ tốt. Tiếp tục chuỗi học tập nhé!</p>
+        </div>
+        <label class="period-select">
+          <span>Khoảng thời gian</span>
+          <select class="select" id="month-select">
+            <option value="2026-12">Tháng 12/2026</option>
+            <option value="2026-11">Tháng 11/2026</option>
+            <option value="2026-10">Tháng 10/2026</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="progress-loading" id="progress-loading" aria-hidden="true">
+        <div class="progress-kpis">
+          <div class="card card-pad"><div class="skeleton skeleton-line u-w-52"></div><div class="skeleton skeleton-line u-w-34 u-h-28"></div><div class="skeleton skeleton-line u-w-64"></div></div>
+          <div class="card card-pad"><div class="skeleton skeleton-line u-w-52"></div><div class="skeleton skeleton-line u-w-34 u-h-28"></div><div class="skeleton skeleton-line u-w-64"></div></div>
+          <div class="card card-pad"><div class="skeleton skeleton-line u-w-52"></div><div class="skeleton skeleton-line u-w-34 u-h-28"></div><div class="skeleton skeleton-line u-w-64"></div></div>
+          <div class="card card-pad"><div class="skeleton skeleton-line u-w-52"></div><div class="skeleton skeleton-line u-w-34 u-h-28"></div><div class="skeleton skeleton-line u-w-64"></div></div>
+        </div>
+        <div class="progress-panels">
+          <div class="card card-pad"><div class="skeleton skeleton-card u-h-240"></div></div>
+          <div class="card card-pad"><div class="skeleton skeleton-card u-h-240"></div></div>
+        </div>
+      </div>
+
+      <div class="error-state" id="progress-error" role="alert" hidden>
+        <div>
+          <strong>Không tải được dữ liệu tiến độ</strong>
+          <p>Đã có lỗi khi tải thống kê học tập. Vui lòng thử lại.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" type="button" id="progress-retry">Thử lại</button>
+      </div>
+
+      <div id="progress-content" hidden>
+        <div class="progress-kpis">
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Điểm trung bình</span>
+              <span class="kpi-icon is-primary" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 19V9m5 10V5m5 14v-7m5 7V8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value-row"><strong class="kpi-value" id="kpi-average">8,4</strong><span class="kpi-delta" id="kpi-delta">↑ +0,8</span></div>
+            <p class="kpi-meta" id="kpi-average-meta">So với tháng trước</p>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Tỷ lệ hoàn thành</span>
+              <span class="kpi-icon is-teal" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M8 12.5l2.6 2.6L16 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value-row"><strong class="kpi-value" id="kpi-completion">78%</strong></div>
+            <p class="kpi-meta" id="kpi-completion-meta">18/23 bài học đã hoàn thành</p>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Bài tập đã làm</span>
+              <span class="kpi-icon is-orange" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 4h11l3 3v13H5z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.2 2.2 4.3-4.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value-row"><strong class="kpi-value" id="kpi-exercises">126</strong></div>
+            <p class="kpi-meta" id="kpi-exercises-meta">+24 bài trong tuần này</p>
+          </article>
+
+          <article class="card kpi-card">
+            <div class="kpi-top">
+              <span class="kpi-label">Giờ học</span>
+              <span class="kpi-icon is-violet" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/><path d="M12 7v5l3.5 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              </span>
+            </div>
+            <div class="kpi-value-row"><strong class="kpi-value" id="kpi-hours">18,5h</strong></div>
+            <p class="kpi-meta" id="kpi-hours-meta">Đạt 92% mục tiêu tháng</p>
+          </article>
+        </div>
+
+        <div class="progress-panels">
+          <section class="card card-pad chart-card" aria-labelledby="chart-title">
+            <div class="panel-head">
+              <div>
+                <h2 class="card-title" id="chart-title">Điểm gần đây</h2>
+                <p class="card-sub" id="chart-sub">8 bài gần nhất</p>
+              </div>
+              <span class="badge badge-primary" id="chart-latest-badge">Mới nhất: 9,0</span>
+            </div>
+            <div class="score-chart" id="score-chart" role="img" aria-label="Biểu đồ điểm 8 bài gần nhất"></div>
+            <div class="chart-foot">
+              <span class="chart-legend"><span class="chart-dot is-latest" aria-hidden="true"></span>Bài mới nhất</span>
+              <span class="chart-legend"><span class="chart-dot is-soft" aria-hidden="true"></span>Các bài trước</span>
+            </div>
+          </section>
+
+          <aside class="card streak-card" aria-labelledby="streak-title">
+            <div class="streak-head">
+              <span class="streak-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M13 3c1 3-1.5 4.6-1.5 6.5 0 1.4 1 2.2 2 2.2 1.5 0 2.3-1.4 2.2-3.1 2.2 1.9 3.3 4 3.3 6.6A7 7 0 1 1 6.5 9.5C7.8 11 9 11.6 9.7 11.3c1.1-.5.2-2.8 1-4.6.6-1.5 1.4-2.6 2.3-3.7Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+              </span>
+              <div>
+                <h2 class="card-title" id="streak-title">Chuỗi học tập</h2>
+                <p class="card-sub">Giữ nhịp mỗi ngày</p>
+              </div>
+            </div>
+            <div class="streak-body">
+              <div>
+                <p class="streak-count"><strong id="streak-days">7</strong> ngày liên tiếp</p>
+                <p class="streak-copy">Bạn đang có phong độ rất tốt. Học thêm hôm nay để giữ chuỗi nhé!</p>
+              </div>
+              <div class="streak-ring u-val-80" id="streak-ring">
+                <span><strong id="weekly-done">4</strong>/<span id="weekly-total">5</span></span>
+              </div>
+            </div>
+            <ul class="streak-days" aria-label="Bảy ngày gần nhất">
+              <li class="is-done"><span>T2</span><i aria-hidden="true"></i></li>
+              <li class="is-done"><span>T3</span><i aria-hidden="true"></i></li>
+              <li class="is-done"><span>T4</span><i aria-hidden="true"></i></li>
+              <li class="is-done"><span>T5</span><i aria-hidden="true"></i></li>
+              <li class="is-done"><span>T6</span><i aria-hidden="true"></i></li>
+              <li class="is-today"><span>T7</span><i aria-hidden="true"></i></li>
+              <li><span>CN</span><i aria-hidden="true"></i></li>
+            </ul>
+            <p class="streak-note">Mục tiêu tuần: <strong id="weekly-goal-text">4/5 buổi học</strong></p>
+          </aside>
+        </div>
+
+        <div class="progress-panels progress-panels-secondary">
+          <section class="card card-pad mastery-card" aria-labelledby="mastery-title">
+            <div class="panel-head">
+              <div>
+                <h2 class="card-title" id="mastery-title">Mức độ thành thạo</h2>
+                <p class="card-sub">Dựa trên kết quả luyện tập và bài kiểm tra</p>
+              </div>
+              <span class="badge badge-muted">4 chuyên đề</span>
+            </div>
+            <div class="mastery-list" id="mastery-list"></div>
+          </section>
+
+          <aside class="next-card" aria-labelledby="next-title">
+            <span class="next-eyebrow">Gợi ý tiếp theo</span>
+            <h2 class="next-title" id="next-title">Chinh phục tích phân</h2>
+            <p class="next-copy">Bạn đã vững đạo hàm. Dành 20 phút luyện tích phân để cân bằng kiến thức học kỳ này.</p>
+            <div class="next-progress">
+              <div class="next-progress-head"><span>Mức độ thành thạo</span><strong id="next-percent">64%</strong></div>
+              <div class="progress"><div class="progress-bar u-w-64" id="next-bar"></div></div>
+            </div>
+            <a class="btn btn-white next-btn" href="practice.html">Luyện tập ngay →</a>
+            <p class="next-note">10 câu hỏi · Khoảng 15 phút</p>
+          </aside>
+        </div>
+
+        <section class="card card-pad recent-card" aria-labelledby="recent-title">
+          <div class="panel-head">
+            <div>
+              <h2 class="card-title" id="recent-title">Bài kiểm tra gần đây</h2>
+              <p class="card-sub">Kết quả được cập nhật sau mỗi lượt nộp bài</p>
+            </div>
+            <a class="btn btn-ghost btn-sm" href="exam-taking.html">Vào bài kiểm tra →</a>
+          </div>
+          <div class="table-wrap">
+            <table class="exam-table">
+              <thead>
+                <tr>
+                  <th scope="col">Bài kiểm tra</th>
+                  <th scope="col">Ngày</th>
+                  <th scope="col">Điểm</th>
+                  <th scope="col">Kết quả</th>
+                </tr>
+              </thead>
+              <tbody id="recent-body"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer id="app-footer" class="site-footer"></footer>
+
+  <script defer src="js/mock-data.js"></script>
+  <script defer src="js/store.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/nav.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/api.js"></script>
+  <script defer src="js/stats.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const user = CL_AUTH.requireRole("student");
+      if (!user) {
+        return;
+      }
+      document.getElementById("student-name").textContent = user.name;
+
+      const MONTHS = {
+        "2026-12": {
+          label: "Tháng 12/2026",
+          average: 8.4,
+          delta: 0.8,
+          completedLessons: 18,
+          totalLessons: 23,
+          exercises: 126,
+          weeklyExercises: 24,
+          studyHours: 18.5,
+          goalPercent: 92,
+          scores: [6.5, 7, 7.5, 7, 8, 8.5, 8.2, 9]
+        },
+        "2026-11": {
+          label: "Tháng 11/2026",
+          average: 8.1,
+          delta: 0.4,
+          completedLessons: 17,
+          totalLessons: 23,
+          exercises: 112,
+          weeklyExercises: 20,
+          studyHours: 16.2,
+          goalPercent: 86,
+          scores: [6, 6.5, 7, 7.5, 7.8, 8, 8.1, 8.4]
+        },
+        "2026-10": {
+          label: "Tháng 10/2026",
+          average: 7.7,
+          delta: 0.3,
+          completedLessons: 15,
+          totalLessons: 23,
+          exercises: 98,
+          weeklyExercises: 18,
+          studyHours: 14.1,
+          goalPercent: 79,
+          scores: [5.5, 6, 6.5, 7, 7.2, 7.5, 7.8, 8]
+        }
+      };
+
+      const studentName = document.getElementById("student-name");
+      const monthSelect = document.getElementById("month-select");
+      const loading = document.getElementById("progress-loading");
+      const errorBox = document.getElementById("progress-error");
+      const content = document.getElementById("progress-content");
+      const retryButton = document.getElementById("progress-retry");
+      const chartBox = document.getElementById("score-chart");
+      const masteryBox = document.getElementById("mastery-list");
+      const recentBody = document.getElementById("recent-body");
+
+      let payload = null;
+
+      function decimal(value) {
+        return String(value).replace(".", ",");
+      }
+
+      function masteryToneClass(tone) {
+        return "is-" + (tone || "primary");
+      }
+
+      function renderChart(scores) {
+        const list = CLStats.chart(scores);
+        chartBox.innerHTML = list.map(function (item, index) {
+          const value = decimal(item.value.toFixed(1).replace(".0", ""));
+          return '<div class="score-col' + (item.latest ? " is-latest" : "") + '" role="img" aria-label="Bài ' +
+            (index + 1) + ": " + value + ' điểm">' +
+            '<span class="score-value">' + value + "</span>" +
+            '<div class="score-track"><div class="score-fill" data-score-height="' + item.height + '"></div></div>' +
+            '<span class="score-label">Bài ' + (index + 1) + "</span></div>";
+        }).join("");
+        Array.prototype.forEach.call(chartBox.querySelectorAll("[data-score-height]"), function (bar) {
+          bar.style.height = bar.getAttribute("data-score-height") + "%";
+        });
+        const latest = list.length ? list[list.length - 1] : null;
+        document.getElementById("chart-latest-badge").textContent = latest ?
+          "Mới nhất: " + decimal(latest.value.toFixed(1).replace(".0", "")) : "Chưa có điểm";
+        const valuesText = list.map(function (item) {
+          return decimal(item.value.toFixed(1).replace(".0", ""));
+        }).join(", ");
+        chartBox.setAttribute("aria-label", "Biểu đồ điểm " + list.length + " bài gần nhất: " + valuesText);
+      }
+
+      function renderMastery(mastery) {
+        masteryBox.innerHTML = (mastery || []).map(function (item) {
+          return '<div class="mastery-row">' +
+            '<div class="mastery-head"><span>' + CLUI.escapeHtml(item.topic) + "</span><strong>" + item.percent + "%</strong></div>" +
+            '<div class="progress"><div class="progress-bar ' + masteryToneClass(item.tone) +
+            '" data-bar-width="' + item.percent + '"></div></div></div>';
+        }).join("");
+        Array.prototype.forEach.call(masteryBox.querySelectorAll("[data-bar-width]"), function (bar) {
+          bar.style.width = bar.getAttribute("data-bar-width") + "%";
+        });
+      }
+
+      function renderRecent(list) {
+        if (!list || !list.length) {
+          recentBody.innerHTML = '<tr><td colspan="4"><p class="table-empty">Chưa có bài kiểm tra nào. Hãy bắt đầu lượt làm đầu tiên.</p></td></tr>';
+          return;
+        }
+        recentBody.innerHTML = list.map(function (item) {
+          const tone = CLStats.gradeTone(Number(item.score));
+          return "<tr>" +
+            "<td data-label=\"Bài kiểm tra\"><strong>" + CLUI.escapeHtml(item.title) + "</strong></td>" +
+            '<td data-label="Ngày">' + CLUI.formatDate(item.date) + "</td>" +
+            '<td data-label="Điểm"><span class="table-score is-' + tone + '">' + decimal(item.score) + "</span></td>" +
+            '<td data-label="Kết quả"><span class="badge badge-' + tone + '">' + CLUI.escapeHtml(item.result || CLStats.gradeLabel(Number(item.score))) + "</span></td>" +
+            "</tr>";
+        }).join("");
+      }
+
+      function renderAll() {
+        if (!payload) {
+          return;
+        }
+        const preset = MONTHS[monthSelect.value] || MONTHS["2026-12"];
+        const base = Object.assign({}, CL_DATA.progress, {
+          average: preset.average,
+          averageDelta: preset.delta,
+          completedLessons: preset.completedLessons,
+          totalLessons: preset.totalLessons,
+          exercises: preset.exercises,
+          weeklyExercises: preset.weeklyExercises,
+          studyHours: preset.studyHours,
+          goalPercent: preset.goalPercent,
+          recentScores: preset.scores
+        });
+        const computed = CLStats.compute(base, payload.submissions, payload.examResults);
+        const average = computed.average;
+        const completion = computed.completionPercent;
+        const delta = computed.averageDelta;
+
+        document.getElementById("kpi-average").textContent = decimal(average.toFixed(1));
+        const deltaEl = document.getElementById("kpi-delta");
+        deltaEl.textContent = (delta >= 0 ? "↑ +" : "↓ ") + decimal(delta.toFixed(1));
+        deltaEl.classList.toggle("is-down", delta < 0);
+        document.getElementById("kpi-average-meta").textContent = "So với tháng trước";
+        document.getElementById("kpi-completion").textContent = completion + "%";
+        document.getElementById("kpi-completion-meta").textContent = computed.completedLessons + "/" + computed.totalLessons + " bài học đã hoàn thành";
+        document.getElementById("kpi-exercises").textContent = CLUI.formatNumber(computed.exercises);
+        document.getElementById("kpi-exercises-meta").textContent = "+" + computed.weeklyExercises + " bài trong tuần này";
+        document.getElementById("kpi-hours").textContent = decimal(computed.studyHours.toFixed(1)) + "h";
+        document.getElementById("kpi-hours-meta").textContent = "Đạt " + computed.goalPercent + "% mục tiêu tháng";
+
+        document.getElementById("progress-sub").textContent =
+          "Bạn đang giữ phong độ tốt với chuỗi " + computed.streakDays + " ngày học liên tiếp.";
+        document.getElementById("chart-sub").textContent = "8 bài gần nhất · " + preset.label;
+        renderChart(preset.scores);
+        renderMastery(computed.mastery);
+        renderRecent(computed.recentExams);
+
+        document.getElementById("streak-days").textContent = computed.streakDays;
+        const weekly = computed.weeklyGoal || { done: 0, total: 1 };
+        const weeklyPercent = CLStats.percent(weekly.done, weekly.total);
+        document.getElementById("weekly-done").textContent = weekly.done;
+        document.getElementById("weekly-total").textContent = weekly.total;
+        document.getElementById("weekly-goal-text").textContent = weekly.done + "/" + weekly.total + " buổi học";
+        document.getElementById("streak-ring").style.setProperty("--value", weeklyPercent);
+
+        const integral = (computed.mastery || []).find(function (item) {
+          return item.topic.toLowerCase().indexOf("tích phân") !== -1;
+        });
+        if (integral) {
+          document.getElementById("next-percent").textContent = integral.percent + "%";
+          document.getElementById("next-bar").style.width = integral.percent + "%";
+        }
+      }
+
+      monthSelect.addEventListener("change", function () {
+        if (!payload) {
+          return;
+        }
+        renderAll();
+        const preset = MONTHS[monthSelect.value];
+        CLUI.toast("Đang xem dữ liệu " + preset.label.toLowerCase() + " (demo).", "info", 3200);
+      });
+
+      function load() {
+        loading.hidden = false;
+        errorBox.hidden = true;
+        content.hidden = true;
+        CLAPI.run(function () {
+          return {
+            progress: CL_DATA.progress,
+            submissions: CLStore.getCollection("submissions", CL_DATA.submissions),
+            examResults: CLStore.read("exam-results", [])
+          };
+        }, { min: 300, max: 600 }).then(function (data) {
+          payload = data;
+          loading.hidden = true;
+          content.hidden = false;
+          renderAll();
+        }).catch(function () {
+          loading.hidden = true;
+          errorBox.hidden = false;
+        });
+      }
+
+      retryButton.addEventListener("click", load);
+      load();
+    });
+  </script>
+  <script defer src="js/modules/data-source.js"></script>
+  <script defer src="js/modules/mini-quiz.js"></script>
+  <script defer src="js/modules/tutor.js"></script>
+  <script defer src="js/main.js"></script>
+</body>
+</html>

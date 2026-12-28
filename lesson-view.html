@@ -13,13 +13,16 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/upgrade.css">
+  <link rel="stylesheet" href="css/discovery.css">
+  <link rel="stylesheet" href="css/lesson-toc.css">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 </head>
-<body>
+<body class="page-lesson">
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
   <header id="app-header" class="navbar"></header>
 
   <main class="page-main lesson-main" id="main">
-    <div class="container">
+    <div class="container lesson-page-shell">
 
       <section class="track-select" id="track-select" hidden aria-labelledby="track-title">
         <div class="track-intro">
@@ -41,7 +44,7 @@
               <span class="track-card-eyebrow">HỌC PHẦN NỀN TẢNG</span>
               <span class="track-card-title">GIẢI TÍCH 1</span>
               <span class="track-card-text">Hàm một biến · giới hạn, đạo hàm, tích phân và chuỗi số.</span>
-              <span class="track-card-meta">05 chặng <span aria-hidden="true">→</span></span>
+              <span class="track-card-meta">10 chặng <span aria-hidden="true">→</span></span>
             </span>
           </a>
           <a class="track-card track-card-dark" href="lesson-view.html?course=2">
@@ -50,7 +53,7 @@
               <span class="track-card-eyebrow">MỞ RỘNG KHÔNG GIAN</span>
               <span class="track-card-title">GIẢI TÍCH 2</span>
               <span class="track-card-text">Hàm nhiều biến · mặt bậc hai, gradient, tích phân bội và trường vectơ.</span>
-              <span class="track-card-meta">05 chặng <span aria-hidden="true">→</span></span>
+              <span class="track-card-meta">06 chặng <span aria-hidden="true">→</span></span>
             </span>
           </a>
         </div>
@@ -63,7 +66,7 @@
           <div class="roadmap-head-text">
             <p class="eyebrow">LỘ TRÌNH HỌC TẬP</p>
             <h1 class="roadmap-title" id="roadmap-title">Giải tích 1</h1>
-            <p class="page-sub" id="roadmap-sub">Hàm một biến · 05 chủ đề nền tảng</p>
+            <p class="page-sub" id="roadmap-sub">Hàm một biến · 10 chủ đề nền tảng</p>
           </div>
           <div class="roadmap-goal">
             <p class="roadmap-goal-label">SAU KHI HOÀN THÀNH HỌC PHẦN</p>
@@ -82,7 +85,7 @@
 
         <div class="roadmap-footer">
           <span id="roadmap-foot-title">GIẢI TÍCH 1</span>
-          <span>01 → 05 / LỘ TRÌNH HỌC TẬP</span>
+          <span id="roadmap-foot-range">01 → 10 / LỘ TRÌNH HỌC TẬP</span>
         </div>
       </section>
 
@@ -101,15 +104,30 @@
           </div>
         </div>
 
-        <div class="error-state" id="lesson-error" role="alert" hidden>
-          <div>
-            <strong>Không tìm thấy nội dung chặng</strong>
-            <p>Chặng học này chưa có dữ liệu. Hãy quay lại lộ trình và chọn chặng khác.</p>
-          </div>
-          <a class="btn btn-outline btn-sm" href="lesson-view.html">Về lộ trình</a>
+         <div class="empty-state" id="lesson-empty" role="status" hidden>
+           <strong>Không tìm thấy nội dung chặng</strong>
+           <p>Chặng học này chưa có dữ liệu. Hãy quay lại lộ trình và chọn chặng khác.</p>
+           <a class="btn btn-outline btn-sm" href="lesson-view.html">Về trang học</a>
+         </div>
+         <div class="error-state" id="lesson-error" role="alert" hidden>
+           <div>
+             <strong>Không tải được bài học</strong>
+             <p>Vui lòng thử lại để mở nội dung chặng.</p>
+           </div>
+           <button class="btn btn-outline btn-sm" type="button" id="lesson-retry">Thử lại</button>
         </div>
 
+        <div class="lesson-layout-with-toc" id="lesson-layout" hidden>
+          <aside class="lesson-toc-sidebar" id="lesson-toc-sidebar" aria-label="Mục lục bài giảng"></aside>
+          <div class="lesson-layout-main">
+            <div class="lesson-toc-mobilebar">
+              <button class="lesson-toc-mobile-trigger" id="lesson-toc-mobile-trigger" type="button" aria-expanded="false" aria-controls="lesson-toc-drawer">
+                <span>Mục lục bài giảng</span>
+              </button>
+            </div>
         <div class="lesson-grid" id="lesson-content" hidden>
+          <div class="modern-lesson" id="modern-lesson" hidden></div>
+          <div class="lesson-legacy" id="lesson-legacy">
           <article class="lesson-copy">
             <nav class="breadcrumbs lesson-crumb" aria-label="Đường dẫn">
               <a href="lesson-view.html">Học bài</a>
@@ -132,6 +150,10 @@
             </div>
 
             <div class="symbol-strip" id="symbol-strip" aria-label="Các ký hiệu chính của chặng"></div>
+
+            <section class="origin-journey" id="origin-journey" aria-label="Nguồn gốc phát minh và ứng dụng thực tiễn" hidden>
+              <div id="origin-journey-root"></div>
+            </section>
 
             <section class="prereq-card" id="prereq-card" aria-labelledby="prereq-title">
               <div class="prereq-head">
@@ -296,6 +318,9 @@
 
             <p class="lesson-graph-note" id="lesson-graph-note"></p>
           </aside>
+          </div>
+        </div>
+          </div>
         </div>
       </section>
 
@@ -303,6 +328,9 @@
   </main>
 
   <footer id="app-footer" class="site-footer"></footer>
+
+  <div class="lesson-toc-backdrop" id="lesson-toc-backdrop" hidden></div>
+  <aside class="lesson-toc-drawer" id="lesson-toc-drawer" aria-label="Mục lục bài giảng" aria-hidden="true"></aside>
 
   <div class="decoder-overlay" id="decoder-overlay" hidden></div>
   <aside class="decoder-drawer" id="decoder-drawer" aria-labelledby="decoder-title" aria-hidden="true">
@@ -329,6 +357,7 @@
           <option value="Đồ thị và thanh trượt trực quan">Đồ thị và thanh trượt trực quan</option>
           <option value="Công thức và ví dụ chuẩn">Công thức và ví dụ chuẩn</option>
           <option value="Bẫy sai kinh điển">Bẫy sai kinh điển</option>
+          <option value="Nguồn gốc phát minh & ứng dụng ngoài toán học">Nguồn gốc phát minh &amp; ứng dụng ngoài toán học</option>
           <option value="Kiến thức nền ở phần khởi động">Kiến thức nền ở phần khởi động</option>
         </select>
       </div>
@@ -349,12 +378,16 @@
   <script defer src="js/auth.js"></script>
   <script defer src="js/nav.js"></script>
   <script defer src="js/ui.js"></script>
+  <script defer src="js/lesson-toc.js"></script>
   <script defer src="js/api.js"></script>
   <script defer src="js/expr.js"></script>
   <script defer src="js/graph.js"></script>
+  <script defer src="js/viz/math.js"></script>
+  <script defer src="js/viz/graph2d.js"></script>
+  <script defer src="js/viz/graph3d.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      const user = CL_AUTH.requireRole("student");
+      const user = CL_AUTH.requireRole(["student", "teacher"]);
       if (!user) {
         return;
       }
@@ -363,14 +396,14 @@
         c1: {
           number: "1",
           title: "Giải tích 1",
-          sub: "Hàm một biến · 05 chủ đề nền tảng",
+          sub: "Hàm một biến · 10 chủ đề nền tảng",
           eyebrow: "Hàm một biến",
           goal: "Bạn sẽ đọc được đồ thị, tính giới hạn, đạo hàm, tích phân và dùng chuỗi Taylor để xấp xỉ hàm số một cách có cơ sở."
         },
         c2: {
           number: "2",
           title: "Giải tích 2",
-          sub: "Hàm nhiều biến · 05 chủ đề nền tảng",
+          sub: "Hàm nhiều biến · 6 chủ đề nền tảng",
           eyebrow: "Hàm nhiều biến",
           goal: "Bạn sẽ làm việc với mặt bậc hai, đạo hàm riêng, tích phân bội và trường vectơ trong không gian hai và ba chiều."
         }
@@ -392,12 +425,22 @@
       const roadmapGoal = document.getElementById("roadmap-goal-text");
       const roadmapFoot = document.getElementById("roadmap-foot-title");
       const lessonContent = document.getElementById("lesson-content");
+      const modernBox = document.getElementById("modern-lesson");
+      const legacyBox = document.getElementById("lesson-legacy");
+      const roadmapFootRange = document.getElementById("roadmap-foot-range");
       const lessonSkeleton = document.getElementById("lesson-skeleton");
       const lessonError = document.getElementById("lesson-error");
+      const lessonEmpty = document.getElementById("lesson-empty");
+      const lessonLayout = document.getElementById("lesson-layout");
+      const tocSidebar = document.getElementById("lesson-toc-sidebar");
       const decoderDrawer = document.getElementById("decoder-drawer");
       const decoderOverlay = document.getElementById("decoder-overlay");
       const confusedModal = document.getElementById("confused-modal");
+      const journeySection = document.getElementById("origin-journey");
+      const journeyRoot = document.getElementById("origin-journey-root");
       let graph = null;
+      let modernLesson = null;
+      let originControl = null;
       let activeChapter = null;
       let activeLayer = "analogy";
       let activeGlossaryIndex = 0;
@@ -411,6 +454,20 @@
 
       function notebookKey() {
         return "mistake-notebook:" + user.id;
+      }
+
+      function pad2(value) {
+        return String(Number(value) || 0).padStart(2, "0");
+      }
+
+      function lessonFor(chapter) {
+        const lessons = CLStore.getCollection("lessons", (window.CL_DATA && CL_DATA.lessons) || []);
+        if (!Array.isArray(lessons)) {
+          return null;
+        }
+        return lessons.find(function (lesson) {
+          return lesson && (lesson.id === chapter.lessonId || lesson.chapterId === chapter.id);
+        }) || null;
       }
 
       function chaptersOf(id) {
@@ -456,7 +513,8 @@
           symbolGlossary: Array.isArray(content.symbolGlossary) ? content.symbolGlossary : [],
           prerequisiteCheck: Array.isArray(content.prerequisiteCheck) ? content.prerequisiteCheck : [],
           commonTraps: Array.isArray(content.commonTraps) ? content.commonTraps : [],
-          interactiveScenario: content.interactiveScenario || null
+          interactiveScenario: content.interactiveScenario || null,
+          conceptOrigin: content.conceptOrigin || null
         };
       }
 
@@ -468,7 +526,7 @@
         const done = isLearned(chapter.id);
         return '<a class="stair-card stair-' + chapter.order + (tone === "teal" ? " stair-teal" : "") + '"' +
           ' href="lesson-view.html?course=' + COURSE_COPY[courseId].number + "&chapter=" + chapter.order + '">' +
-          '<span class="stair-top"><span class="stair-num">CHẶNG 0' + chapter.order + "</span>" +
+          '<span class="stair-top"><span class="stair-num">CHẶNG ' + pad2(chapter.order) + "</span>" +
           '<span class="stair-arrow" aria-hidden="true">↗</span></span>' +
           '<span class="stair-title">' + CLUI.escapeHtml(chapter.title) + "</span>" +
           '<span class="stair-desc">' + CLUI.escapeHtml(chapter.description) + "</span>" +
@@ -476,9 +534,9 @@
           "</a>";
       }
 
-      function skeletonCards() {
+      function skeletonCards(total) {
         let html = "";
-        for (let index = 1; index <= 5; index += 1) {
+        for (let index = 1; index <= (total || 5); index += 1) {
           html += '<div class="stair-skeleton skeleton stair-' + index + '"></div>';
         }
         return html;
@@ -486,13 +544,17 @@
 
       function loadRoadmap() {
         const copy = COURSE_COPY[courseId];
+        const expectedTotal = courseId === "c2" ? 6 : 10;
         roadmapTitle.textContent = copy.title;
         roadmapSub.textContent = copy.sub;
         roadmapGoal.textContent = copy.goal;
         roadmapFoot.textContent = copy.title.toUpperCase();
+        if (roadmapFootRange) {
+          roadmapFootRange.textContent = "01 → " + pad2(expectedTotal) + " / LỘ TRÌNH HỌC TẬP";
+        }
         roadmapError.hidden = true;
         roadmapGrid.setAttribute("aria-busy", "true");
-        roadmapGrid.innerHTML = skeletonCards();
+        roadmapGrid.innerHTML = skeletonCards(expectedTotal);
         CLAPI.run(function () {
           return chaptersOf(courseId);
         }, { min: 320, max: 640 }).then(function (chapters) {
@@ -501,8 +563,12 @@
             roadmapError.hidden = false;
             return;
           }
+          roadmapSub.textContent = copy.eyebrow + " · " + chapters.length + " chủ đề nền tảng";
+          if (roadmapFootRange) {
+            roadmapFootRange.textContent = "01 → " + pad2(chapters.length) + " / LỘ TRÌNH HỌC TẬP";
+          }
           roadmapGrid.setAttribute("aria-busy", "false");
-          roadmapGrid.className = "roadmap-grid" + (courseId === "c2" ? " is-teal" : "");
+          roadmapGrid.className = "roadmap-grid" + (courseId === "c2" ? " is-teal" : "") + " roadmap-count-" + chapters.length;
           roadmapGrid.innerHTML = chapters.map(function (chapter) {
             return roadmapCard(chapter, courseId === "c2" ? "teal" : "violet");
           }).join("");
@@ -963,7 +1029,7 @@
         label.textContent = learned ? "Đã hiểu bản chất" : "Đánh dấu đã hiểu bản chất";
       }
 
-      document.getElementById("mark-learned").addEventListener("click", function () {
+      function toggleLearned() {
         const chapter = activeChapter;
         if (!chapter) {
           return;
@@ -978,8 +1044,13 @@
         map.updatedAt = new Date().toISOString();
         CLStore.write(progressKey(), map);
         updateMarkButton(chapter);
+        if (modernLesson) {
+          modernLesson.updateLearned();
+        }
         CLUI.toast(learned ? "Đã bỏ đánh dấu hiểu bản chất của chặng." : "Đã ghi nhận bạn hiểu bản chất chặng này.", learned ? "info" : "success");
-      });
+      }
+
+      document.getElementById("mark-learned").addEventListener("click", toggleLearned);
 
       function currentChapter() {
         const list = chaptersOf(courseId);
@@ -988,31 +1059,95 @@
         }) || null;
       }
 
-      function bindLessonNav(chapter) {
+       function canEditCourse() {
+         return user.role === "teacher" && CLAPI.canManageCourse(courseId);
+      }
+
+      function bindLessonNav(chapter, lesson) {
         const list = chaptersOf(courseId);
+        const courseNumber = COURSE_COPY[courseId].number;
         const prev = list.find(function (item) {
           return item.order === chapter.order - 1;
         });
         const next = list.find(function (item) {
           return item.order === chapter.order + 1;
         });
+        const prevUrl = prev ? "lesson-view.html?course=" + courseNumber + "&chapter=" + prev.order : "";
+        const nextUrl = next ? "lesson-view.html?course=" + courseNumber + "&chapter=" + next.order : "lesson-view.html?course=" + courseNumber;
+        const prevTitle = prev ? prev.title : "";
+        const nextTitle = next ? next.title : "Hoàn tất học phần";
         const prevLink = document.getElementById("lesson-prev");
         const nextLink = document.getElementById("lesson-next");
-        nextLink.textContent = "Bài sau →";
-        if (prev) {
-          prevLink.href = "lesson-view.html?course=" + COURSE_COPY[courseId].number + "&chapter=" + prev.order;
-          prevLink.removeAttribute("aria-disabled");
-        } else {
-          prevLink.href = "#";
-          prevLink.setAttribute("aria-disabled", "true");
+        if (prevLink) {
+          if (prev) {
+            prevLink.href = prevUrl;
+            prevLink.removeAttribute("aria-disabled");
+          } else {
+            prevLink.href = "#";
+            prevLink.setAttribute("aria-disabled", "true");
+          }
         }
-        if (next) {
-          nextLink.href = "lesson-view.html?course=" + COURSE_COPY[courseId].number + "&chapter=" + next.order;
-          nextLink.removeAttribute("aria-disabled");
-        } else {
-          nextLink.href = "lesson-view.html?course=" + COURSE_COPY[courseId].number;
-          nextLink.textContent = "Hoàn tất học phần →";
+        if (nextLink) {
+          nextLink.textContent = "Bài sau →";
+          if (next) {
+            nextLink.href = nextUrl;
+            nextLink.removeAttribute("aria-disabled");
+          } else {
+            nextLink.href = nextUrl;
+            nextLink.textContent = "Hoàn tất học phần →";
+          }
         }
+        const modernPrev = document.getElementById("ml-prev");
+        const modernNext = document.getElementById("ml-next");
+        if (modernPrev) {
+          const titleEl = modernPrev.querySelector("[data-ml-nav-title]");
+          if (titleEl) {
+            titleEl.textContent = prev ? prev.title : "Đây là bài đầu tiên";
+          }
+          if (prev) {
+            modernPrev.href = prevUrl;
+            modernPrev.removeAttribute("aria-disabled");
+            modernPrev.removeAttribute("tabindex");
+          } else {
+            modernPrev.removeAttribute("href");
+            modernPrev.setAttribute("aria-disabled", "true");
+          }
+        }
+        if (modernNext) {
+          const titleEl = modernNext.querySelector("[data-ml-nav-title]");
+          if (titleEl) {
+            titleEl.textContent = next ? next.title : "Hoàn tất học phần";
+          }
+          if (next) {
+            modernNext.href = nextUrl;
+            modernNext.removeAttribute("aria-disabled");
+          } else {
+            modernNext.href = nextUrl;
+          }
+        }
+        const practiceHref = "practice.html?lessonId=" + encodeURIComponent(lesson && lesson.id ? lesson.id : chapter.id);
+        if (window.CLLessonTOC) {
+          window.CLLessonTOC.setNav({
+            prev: prev ? { href: prevUrl, title: prevTitle } : null,
+            next: next ? { href: nextUrl, title: nextTitle } : { href: nextUrl, title: nextTitle, end: true },
+            practiceHref: practiceHref
+          });
+        }
+      }
+
+      function renderOrigin(chapter, deep) {
+        const content = chapter.content || {};
+        const origin = CLUI.origin.normalize(deep.conceptOrigin);
+        if (!origin) {
+          journeySection.hidden = true;
+          journeyRoot.innerHTML = "";
+          originControl = null;
+          return;
+        }
+        const formula = content.formula || chapter.formulaShort || "";
+        journeyRoot.innerHTML = CLUI.origin.journeyHtml(origin, { formula: formula, idPrefix: "lesson" });
+        originControl = CLUI.origin.bind(journeyRoot, origin, { formula: formula, idPrefix: "lesson" });
+        journeySection.hidden = false;
       }
 
       function renderLesson(chapter) {
@@ -1020,12 +1155,13 @@
         const copy = COURSE_COPY[courseId];
         const content = chapter.content || {};
         const deep = deepContent(chapter);
+        const lesson = lessonFor(chapter);
         document.title = chapter.title + " · Học bài · CalculusLab";
         document.getElementById("crumb-course").textContent = copy.title;
         document.getElementById("crumb-course").href = "lesson-view.html?course=" + copy.number;
-        document.getElementById("crumb-chapter").textContent = "Chặng 0" + chapter.order;
+        document.getElementById("crumb-chapter").textContent = "Chặng " + pad2(chapter.order);
         document.getElementById("lesson-badge").textContent =
-          "CHẶNG 0" + chapter.order + " · " + copy.title.toUpperCase();
+          "CHẶNG " + pad2(chapter.order) + " · " + copy.title.toUpperCase();
         document.getElementById("lesson-title").textContent = chapter.title;
         document.getElementById("lesson-desc").textContent = chapter.description;
 
@@ -1054,15 +1190,85 @@
         renderPrereq(chapter, deep);
         renderTraps(chapter, deep);
         renderScenario(chapter, deep);
+        renderOrigin(chapter, deep);
         selectLayer("analogy", false);
-        document.querySelector(".layer-tabs").scrollIntoView({ block: "nearest" });
 
+        if (modernLesson) {
+          modernLesson.destroy();
+          modernLesson = null;
+        }
         lessonSkeleton.hidden = true;
         lessonError.hidden = true;
+        lessonLayout.hidden = false;
         lessonContent.hidden = false;
         updateMarkButton(chapter);
-        renderGraph(chapter);
-        bindLessonNav(chapter);
+
+        if (lesson && window.CLModules && window.CLModules.modernLesson && modernBox) {
+          lessonContent.classList.add("is-modern");
+          legacyBox.hidden = true;
+          modernBox.hidden = false;
+          modernLesson = window.CLModules.modernLesson.mount({
+            container: modernBox,
+            lesson: lesson,
+            chapter: chapter,
+            courseTitle: copy.title,
+            chapterCount: chaptersOf(courseId).length,
+            notebookKey: notebookKey,
+            toast: CLUI.toast,
+            canEditLesson: canEditCourse(),
+            getLearned: function () {
+              return isLearned(chapter.id);
+            },
+            toggleLearned: toggleLearned
+          });
+        } else {
+          lessonContent.classList.remove("is-modern");
+          modernBox.hidden = true;
+          modernBox.innerHTML = "";
+          legacyBox.hidden = false;
+          document.querySelector(".layer-tabs").scrollIntoView({ block: "nearest" });
+          renderGraph(chapter);
+        }
+        if (window.CLLessonTOC) {
+          window.CLLessonTOC.setContext({
+            lessonTitle: lesson && lesson.title ? lesson.title : chapter.title,
+            chapterLabel: copy.title + " · Chặng " + pad2(chapter.order),
+            lessonId: lesson && lesson.id ? lesson.id : chapter.id,
+            practiceHref: "practice.html?lessonId=" + encodeURIComponent(lesson && lesson.id ? lesson.id : chapter.id)
+          });
+        }
+        bindLessonNav(chapter, lesson);
+        if (typeof window.rebuildLessonTOC === "function") {
+          window.rebuildLessonTOC();
+        }
+        if (lesson && window.CLLessonTOC) {
+          window.CLLessonTOC.refresh();
+        }
+        openOriginFromUrl();
+      }
+
+      function openOriginFromUrl() {
+        if (params.get("tab") !== "origin" || !originControl || journeySection.hidden) {
+          return;
+        }
+        if (lessonContent.classList.contains("is-modern")) {
+          return;
+        }
+        const stepParam = Number(params.get("step") || 0);
+        if (stepParam >= 1 && stepParam <= 4) {
+          originControl.go(stepParam - 1, false);
+        }
+        window.setTimeout(function () {
+          journeySection.scrollIntoView({ behavior: "smooth", block: "start" });
+          const activeStep = journeySection.querySelector(".origin-step.is-active");
+          if (activeStep) {
+            try {
+              activeStep.focus({ preventScroll: true });
+            } catch (err) {
+              activeStep.focus();
+            }
+          }
+        }, 80);
       }
 
       function formatCoefficient(value) {
@@ -1155,7 +1361,7 @@
         }
         const copy = COURSE_COPY[activeChapter.courseId] || COURSE_COPY.c1;
         document.getElementById("confused-context").textContent =
-          "Chặng 0" + activeChapter.order + " · " + activeChapter.title + " (" + copy.title +
+          "Chặng " + pad2(activeChapter.order) + " · " + activeChapter.title + " (" + copy.title +
           "). Chọn phần em chưa hiểu và ghi chú ngắn; câu hỏi sẽ được gửi tới giảng viên phụ trách khóa học.";
         document.getElementById("confused-error").hidden = true;
         document.getElementById("confused-note").removeAttribute("aria-invalid");
@@ -1228,21 +1434,31 @@
       });
 
       function loadLesson() {
-        const chapter = currentChapter();
-        if (!chapter) {
-          lessonSkeleton.hidden = true;
-          lessonError.hidden = false;
-          return;
+        if (window.CLLessonTOC) {
+          window.CLLessonTOC.closeDrawer();
         }
+        lessonLayout.hidden = true;
+        lessonError.hidden = true;
+        lessonEmpty.hidden = true;
+        lessonSkeleton.hidden = false;
         CLAPI.run(function () {
-          return chapter;
-        }, { min: 280, max: 520 }).then(function (data) {
-          renderLesson(data);
+          return CLModules.dataSource.ready();
+        }, { min: 280, max: 520 }).then(function () {
+          const chapter = currentChapter();
+          if (!chapter) {
+            lessonSkeleton.hidden = true;
+            lessonEmpty.hidden = false;
+            return;
+          }
+          renderLesson(chapter);
         }).catch(function () {
+          lessonLayout.hidden = true;
           lessonSkeleton.hidden = true;
           lessonError.hidden = false;
         });
       }
+
+      document.getElementById("lesson-retry").addEventListener("click", loadLesson);
 
       if (!courseId) {
         selectSection.hidden = false;
@@ -1261,5 +1477,10 @@
       loadLesson();
     });
   </script>
+  <script defer src="js/modules/data-source.js"></script>
+  <script defer src="js/modules/modern-lesson.js"></script>
+  <script defer src="js/modules/mini-quiz.js"></script>
+  <script defer src="js/modules/tutor.js"></script>
+  <script defer src="js/main.js"></script>
 </body>
 </html>
