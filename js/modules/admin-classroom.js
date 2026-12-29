@@ -273,10 +273,19 @@
     const logs=el('section',null,{class:'card cl-panel'});root.append(logs);logs.append(el('h2','Nhật ký hệ thống'));
     const kind=field(logs,'Lọc hành động',''), actorRole=field(logs,'Vai trò','',{choices:[['','Tất cả'],...roles]});
     const timeline=el('div');logs.append(timeline);
-    function showLogs(){const items=C.rows('auditLogs').filter(row=>row.action.includes(kind.value)&&(!actorRole.value||actorRole.value===row.actorRole)).reverse();timeline.replaceChildren(...items.map(row=>el('p',U.date(row.createdAt)+' · '+(C.find('accounts',row.actorId)?.name||row.actorId)+' · '+row.action+' · '+row.detail)));if(!items.length)timeline.append(el('p','Chưa có nhật ký phù hợp.'));}
-    kind.oninput=actorRole.onchange=showLogs;showLogs();
+    let logLimit=30;
+    function showLogs(){
+      const items=C.rows('auditLogs').filter(row=>row.action.includes(kind.value)&&(!actorRole.value||actorRole.value===row.actorRole)).reverse();
+      timeline.replaceChildren(...items.slice(0,logLimit).map(row=>el('p',U.date(row.createdAt)+' · '+(C.find('accounts',row.actorId)?.name||row.actorId)+' · '+row.action+' · '+row.detail)));
+      if(!items.length){timeline.append(el('p','Chưa có nhật ký phù hợp.'));return;}
+      if(items.length>logLimit)timeline.append(button('Xem thêm ('+(items.length-logLimit)+' dòng)',()=>{logLimit+=30;showLogs();}));
+    }
+    kind.oninput=actorRole.onchange=()=>{logLimit=30;showLogs();};showLogs();
     root.prepend(button('Bảng lệnh nhanh · Ctrl+K',()=>palette(exportBackup)));
-    document.onkeydown=event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if(!document.querySelector('dialog[open]'))palette(exportBackup);}};
+    if(!window.__clAdminPaletteBound){
+      window.__clAdminPaletteBound=true;
+      document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if(!document.querySelector('dialog[open]'))palette(exportBackup);}});
+    }
   }
   function palette(exportBackup) {
     dialog('Bảng lệnh nhanh',node=>{
