@@ -170,7 +170,11 @@
         const name=field(item,'Chương '+(index+1),chapter.title);
         const desc=field(item,'Mô tả chương',chapter.description,{area:true});
         item.append(el('p',lectures.some(row=>row.chapterId===chapter.id)?'Có bài giảng':'Chưa có bài giảng'));
-        actions(item,button('↑',()=>reorder(index,-1)),button('↓',()=>reorder(index,1)),button('Lưu chương',async()=>{
+        const upBtn=button('↑',()=>reorder(index,-1));
+        const downBtn=button('↓',()=>reorder(index,1));
+        upBtn.disabled=index===0;
+        downBtn.disabled=index===chapters.length-1;
+        actions(item,upBtn,downBtn,button('Lưu chương',async()=>{
           if(!name.value.trim())throw new Error('Cần tên chương.');
           await CLAPI.writeRecord('chapters',{...chapter,title:name.value.trim(),description:desc.value});await audit('chapter.update','course',current.id,name.value);draw();
         }),button('Xóa chương',async()=>{
