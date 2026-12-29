@@ -7,22 +7,22 @@ window.CL_AUTH = (function () {
 
   const ROLE_HOME = {
     student: "index.html",
-    teacher: "lesson-editor.html",
+    teacher: "teacher-dashboard.html",
     admin: "admin-dashboard.html"
   };
 
   const ROLE_PAGES = {
     student: [
       "index.html", "courses.html", "lesson-view.html", "practice.html", "exam-taking.html",
-      "flashcards.html", "my-progress.html", "gallery.html", "notifications.html", "profile.html", "settings.html"
+      "flashcards.html", "my-progress.html", "gallery.html", "notifications.html", "profile.html", "settings.html", "class-lectures.html"
     ],
     teacher: [
       "lesson-editor.html", "assignment-manager.html", "question-bank.html", "grading.html",
-      "class-stats.html", "gallery.html", "notifications.html", "profile.html", "settings.html"
+      "class-stats.html", "gallery.html", "notifications.html", "profile.html", "settings.html", "exam-manager.html", "teacher-dashboard.html", "curriculum-editor.html"
     ],
     admin: [
       "admin-users.html", "admin-courses.html", "admin-dashboard.html",
-      "gallery.html", "notifications.html", "profile.html", "settings.html"
+      "gallery.html", "notifications.html", "profile.html", "settings.html", "exam-manager.html", "teacher-dashboard.html", "lesson-editor.html", "curriculum-editor.html", "assignment-manager.html", "grading.html", "class-stats.html", "question-bank.html"
     ]
   };
 
@@ -65,6 +65,8 @@ window.CL_AUTH = (function () {
   }
 
   const STATUS_LABELS = {
+    active: "Hoạt động",
+    suspended: "Tạm khóa",
     approved: "Đã duyệt",
     pending: "Chờ duyệt",
     cancelled: "Đã hủy"
@@ -116,7 +118,16 @@ window.CL_AUTH = (function () {
           " đang ở trạng thái Chờ duyệt. Quản trị viên chưa phê duyệt nên bạn chưa thể đăng nhập; vui lòng thử lại sau."
       };
     }
-    if (account.status === "cancelled") {
+    if (account.status === "suspended") {
+      const reason = account.cancelledReason ? " Lý do: " + account.cancelledReason : "";
+      return {
+        ok: false,
+        code: "suspended",
+        message: "Tài khoản " + account.name + " đang bị tạm khóa." + reason +
+          " Vui lòng liên hệ quản trị viên để được mở khóa lại."
+      };
+    }
+    if (!["active", "approved"].includes(account.status)) {
       const reason = account.cancelledReason ? " Lý do: " + account.cancelledReason : "";
       return {
         ok: false,
@@ -182,7 +193,7 @@ window.CL_AUTH = (function () {
     const account = getAccounts().find(function (item) {
       return item.id === active.userId;
     });
-    return account ? getPublicAccount(account) : null;
+    return account && ["active", "approved"].includes(account.status) ? getPublicAccount(account) : null;
   }
 
   function logout() {
