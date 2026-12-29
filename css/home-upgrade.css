@@ -680,6 +680,9 @@ html[data-theme="dark"] .roadmap-teal {
   margin-top: 3px;
   color: var(--muted);
   font-size: 13px;
+  font-weight: 500;
+  letter-spacing: normal;
+  line-height: 1.5;
 }
 
 .roadmap-link {
