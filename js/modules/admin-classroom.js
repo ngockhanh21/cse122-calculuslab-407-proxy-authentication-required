@@ -125,8 +125,16 @@
     let selection=new URLSearchParams(location.search).get('id');
     function draw() {
       list.replaceChildren(el('h2','Danh sách khóa học'));
-      for(const course of C.rows('courses'))list.append(button(course.title+(course.status==='archived'?' · Đã lưu trữ':''),()=>{selection=course.id;draw();}));
-      list.append(button('+ Tạo khóa học',()=>{selection='new';draw();},'primary'));
+      const courseList=el('div',null,{class:'cl-select'});
+      for(const course of C.rows('courses')) {
+        const itemBtn=button(course.title+(course.status==='archived'?' · Đã lưu trữ':''),()=>{selection=course.id;draw();});
+        if(selection===course.id)itemBtn.setAttribute('aria-current','true');
+        courseList.append(itemBtn);
+      }
+      const newBtn=button('+ Tạo khóa học',()=>{selection='new';draw();},'primary');
+      if(selection==='new')newBtn.setAttribute('aria-current','true');
+      courseList.append(newBtn);
+      list.append(courseList);
       panel.replaceChildren();
       if(!selection){panel.append(el('p','Chọn khóa học để quản lý chương trình.'));return;}
       const current=C.find('courses',selection);
