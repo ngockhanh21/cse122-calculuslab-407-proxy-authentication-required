@@ -13,7 +13,10 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/math-render.css">
+  <link rel="stylesheet" href="css/math-toolbar.css">
+  <link rel="stylesheet" href="css/floating-graph.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -39,6 +42,20 @@
       </div>
 
       <div class="settings-grid">
+        <section class="card settings-card" id="admin-system-settings" hidden aria-labelledby="admin-system-title">
+          <h2 class="card-title" id="admin-system-title">Cấu hình hệ thống</h2>
+          <form class="stack" id="admin-system-form">
+            <label>Tên hệ thống <input class="input" name="systemName" required></label>
+            <label>Email hỗ trợ <input class="input" name="supportEmail" type="email" required></label>
+            <label>Múi giờ <input class="input" name="timezone" required></label>
+            <label><input name="allowRegistration" type="checkbox"> Cho phép đăng ký</label>
+            <label><input name="maintenanceMode" type="checkbox"> Chế độ bảo trì</label>
+            <div class="settings-actions">
+              <a class="btn btn-outline" href="admin-dashboard.html#system-settings">Cấu hình nâng cao</a>
+              <button class="btn btn-primary" type="submit">Lưu cấu hình hệ thống</button>
+            </div>
+          </form>
+        </section>
         <section class="card settings-card" aria-labelledby="theme-title">
           <div class="settings-card-head">
             <span class="settings-icon" aria-hidden="true">
@@ -151,6 +168,7 @@
   <script defer src="js/auth.js"></script>
   <script defer src="js/nav.js"></script>
   <script defer src="js/ui.js"></script>
+  <script defer src="js/api.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       const user = CL_AUTH.requireRole([]);
@@ -220,18 +238,65 @@
       });
       document.getElementById("save-settings").addEventListener("click", save);
       document.getElementById("reset-settings").addEventListener("click", function () {
-        fill(Object.assign({}, DEFAULTS));
-        CLUI.toast("Đã khôi phục cài đặt mặc định. Bấm Lưu cài đặt để áp dụng.", "info");
+        const defaults = Object.assign({}, DEFAULTS);
+        fill(defaults);
+        CLStore.write(storageKey, defaults);
+        CLUI.toast("Đã khôi phục và lưu cài đặt mặc định.", "success");
       });
       fill(readSettings());
+      if (user.role === 'admin') {
+        const section = document.getElementById('admin-system-settings');
+        const form = document.getElementById('admin-system-form');
+        const controls = [...form.elements].filter(control => control.name);
+        const readControl = control => control.type === 'checkbox' ? control.checked : control.value.trim();
+        let original;
+        Promise.resolve().then(() => CLModules.dataSource.ready()).then(() => {
+          original = CLStore.getObject('systemConfig', CL_DATA.systemConfig);
+          for (const control of controls) {
+            if (control.type === 'checkbox') control.checked = Boolean(original[control.name]);
+            else control.value = original[control.name] || '';
+          }
+          section.hidden = false;
+        });
+        form.addEventListener('submit', async event => {
+          event.preventDefault();
+          if (!original) return;
+          const patch = Object.fromEntries(controls.map(control => [control.name, readControl(control)])
+            .filter(([key, value]) => value !== original[key]));
+          if (Object.values(patch).includes('')) {
+            CLUI.toast('Điền đầy đủ thông tin cấu hình.', 'error');
+            return;
+          }
+          try {
+            if (Object.keys(patch).length) {
+              await CLAPI.updateSystemConfig(patch);
+              Object.assign(original, patch);
+              await CLAPI.writeRecord('auditLogs', {
+                id: 'audit-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+                actorId: user.id, actorRole: user.role, action: 'config.update', targetType: 'config',
+                targetId: 'systemConfig', detail: Object.keys(patch).join(', '), createdAt: new Date().toISOString()
+              });
+            }
+            CLUI.toast('Đã lưu cấu hình hệ thống.', 'success');
+          } catch (error) {
+            CLUI.toast(error.message, 'error');
+          }
+        });
+      }
     });
   </script>
   <script defer src="js/modules/data-source.js"></script>
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
-  <script defer src="js/math-render.js"></script>
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="js/modules/math-render.js"></script>
+  <script defer src="js/viz/math.js"></script>
+  <script defer src="js/viz/graph2d.js"></script>
+  <script defer src="js/viz/graph3d.js"></script>
+  <script defer src="js/modules/graph-engine.js"></script>
+  <script defer src="js/modules/math-toolbar.js"></script>
+  <script defer src="js/modules/floating-graph.js"></script>
 </body>
 </html>
