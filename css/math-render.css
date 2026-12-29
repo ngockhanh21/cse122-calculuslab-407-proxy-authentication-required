@@ -1,0 +1,52 @@
+.math-inline, .math-block {
+  font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", "DejaVu Math TeX Gyre", "Times New Roman", serif;
+  color: inherit;
+  line-height: 1.7;
+}
+.math-inline { font-size: 1.05em; display: inline-block; max-width: 100%; vertical-align: middle; overflow-x: auto; padding-block: .15em; }
+.math-block, .katex-display {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  margin-block: .75em;
+  padding: .6em;
+}
+.math-block { font-size: 1.12em; background: var(--color-surface-subtle); border-radius: .5rem; }
+.math-block .katex-display { margin: 0; padding: 0; overflow: visible; width: max-content; min-width: 100%; }
+.lesson-main .fo-formula { min-width: 0; max-width: 100%; }
+.math-fallback { white-space: pre-wrap; }
+.lesson-main :is(.ml-hook-grid, .ml-summary-grid, .ml-concept-grid, .ml-def-grid) > * { min-width: 0; }
+.lesson-main :is(.ml-formula, .ml-def-statement, .ml-theorem-statement) { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 768px) {
+  .lesson-main :is(.ml-hook-grid, .ml-summary-grid, .ml-concept-grid, .ml-def-grid) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.katex,
+.katex-html,
+.math-inline,
+span.math,
+span.katex {
+  overflow: visible !important;
+  overflow-x: visible !important;
+  overflow-y: visible !important;
+  max-width: none;
+  scrollbar-width: none; 
+}
+
+.katex::-webkit-scrollbar,
+.math-inline::-webkit-scrollbar {
+  display: none; 
+}
+
+.katex-display,
+.math-display {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0;
+  max-width: 100%;
+}
+
+.katex-display > .katex {
+  overflow: visible !important;
+  display: inline-block;
+}
