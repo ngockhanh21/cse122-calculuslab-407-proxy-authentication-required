@@ -345,10 +345,10 @@
       "accent": "violet",
       "formulaShort": "$a_n \\to L$ khi $n \\to \\infty$",
       "content": {
-        "overview": "Bạn bấm máy rút số ở phòng khám, màn hình hiện 1, 2, 3, … Mỗi số thứ tự ứng với đúng một người, không ai nhận hai số, có số thứ tự có thể chưa ai lấy. Toán học gọi quy tắc gán đó là một ánh xạ; khi miền gán là các số tự nhiên 1, 2, 3, … ta được một dãy số. Nếu thời gian chờ trung bình của người thứ n cứ nhích dần về 15 phút khi n tăng mãi, ta nói dãy thời gian chờ có giới hạn 15. Ngôn ngữ nền của giải tích: tập hợp, ánh xạ, dãy số và giới hạn dãy.",
+        "overview": "Bạn bấm máy rút số ở phòng khám, màn hình hiện $1, 2, 3, \\dots$ Mỗi số thứ tự ứng với đúng một người, không ai nhận hai số, có số thứ tự có thể chưa ai lấy. Toán học gọi quy tắc gán đó là một ánh xạ; khi miền gán là các số tự nhiên $1, 2, 3, \\dots$ ta được một dãy số. Nếu thời gian chờ trung bình của người thứ $n$ cứ nhích dần về $15$ phút khi $n$ tăng mãi, ta nói dãy thời gian chờ có giới hạn $15$. Ngôn ngữ nền của giải tích: tập hợp, ánh xạ, dãy số và giới hạn dãy.",
         "definition": "Khoảng $(a,b)$ gồm các số thực $x$ với $a < x < b$; đoạn $[a,b]$ gồm các số thực $x$ với $a \\le x \\le b$.",
         "formula": "$a_n \\to L$ khi $n \\to \\infty$",
-        "example": "Tính $\\lim_{n\\to \\infty}\\frac{2n + 1}{n + 3}$. → 2",
+        "example": "Tính $\\lim_{n \\to \\infty} \\frac{2n + 1}{n + 3}$. Kết quả: $2$.",
         "graph": {
           "expression": "sin(x)/x",
           "xMin": -12,
@@ -357,28 +357,28 @@
         },
         "realWorldAnalogy": {
           "title": "Hàng đợi rút số ở phòng khám",
-          "story": "Bạn bấm máy rút số ở phòng khám, màn hình hiện 1, 2, 3, … Mỗi số thứ tự ứng với đúng một người, không ai nhận hai số, có số thứ tự có thể chưa ai lấy. Toán học gọi quy tắc gán đó là một ánh xạ; khi miền gán là các số tự nhiên 1, 2, 3, … ta được một dãy số. Nếu thời gian chờ trung bình của người thứ n cứ nhích dần về 15 phút khi n tăng mãi, ta nói dãy thời gian chờ có giới hạn 15.",
+          "story": "Bạn bấm máy rút số ở phòng khám, màn hình hiện $1, 2, 3, \\dots$ Mỗi số thứ tự ứng với đúng một người, không ai nhận hai số, có số thứ tự có thể chưa ai lấy. Toán học gọi quy tắc gán đó là một ánh xạ; khi miền gán là các số tự nhiên $1, 2, 3, \\dots$ ta được một dãy số. Nếu thời gian chờ trung bình của người thứ $n$ cứ nhích dần về $15$ phút khi $n$ tăng mãi, ta nói dãy thời gian chờ có giới hạn $15$.",
           "mapping": [
             [
-              "Tập hợp A",
+              "Tập hợp $A$",
               "Danh sách những người đang chờ khám"
             ],
             [
-              "Ánh xạ $f:A \\to B$",
+              "Ánh xạ $f: A \\to B$",
               "Quy tắc mỗi số thứ tự gắn với đúng một người"
             ],
             [
-              "Dãy số ($a_{n}$)",
-              "Bảng số thứ tự 1, 2, 3, … xếp theo thứ tự tăng dần"
+              "Dãy số $(a_n)$",
+              "Bảng số thứ tự $1, 2, 3, \\dots$ xếp theo thứ tự tăng dần"
             ],
             [
-              "Giới hạn L",
-              "Thời gian chờ trung bình nhích dần về 15 phút"
+              "Giới hạn $L$",
+              "Thời gian chờ trung bình nhích dần về $15$ phút"
             ]
           ],
           "whyItMatters": "Mọi khái niệm của giải tích — giới hạn, đạo hàm, tích phân — đều được phát biểu bằng ngôn ngữ tập hợp, ánh xạ và dãy số. Hiểu dãy số giúp bạn nắm được ý nghĩa của tiến tới vô hạn một cách có kiểm soát."
         },
-        "plainExplanation": "Hãy hình dung dãy số như một danh sách có đánh số: số hạng thứ nhất, thứ hai, thứ ba, … Muốn biết danh sách này tiến về đâu, ta xem các số hạng ở thật xa về cuối. Nếu chúng dồn hết vào một khoảng nhỏ tùy ý quanh con số L, thì L là giới hạn. Ví dụ $a_{n}$ = 1/n: $a_{1}$ = 1, $a_{10}$ = 0,1, $a_{100}$ = 0,01; các số hạng dương và bé dần, nên giới hạn là 0. Một dãy vừa tăng vừa bị chặn trên thì bắt buộc phải dừng lại ở một giới hạn hữu hạn, giống như người leo cầu thang có trần nhà.",
+        "plainExplanation": "Hãy hình dung dãy số như một danh sách có đánh số: số hạng thứ nhất, thứ hai, thứ ba, ... Muốn biết danh sách này tiến về đâu, ta xem các số hạng ở thật xa về cuối. Nếu chúng dồn hết vào một khoảng nhỏ tùy ý quanh con số $L$, thì $L$ là giới hạn. Ví dụ $a_n = \\frac{1}{n}$: $a_1 = 1$, $a_{10} = 0{,}1$, $a_{100} = 0{,}01$; các số hạng dương và bé dần, nên giới hạn là $0$. Một dãy vừa tăng vừa bị chặn trên thì bắt buộc phải dừng lại ở một giới hạn hữu hạn, giống như người leo cầu thang có trần nhà.",
         "symbolGlossary": [
           {
             "symbol": "Tập hợp và khoảng",
@@ -390,34 +390,34 @@
             "symbol": "Ánh xạ",
             "pronunciation": "Ánh xạ",
             "plainMeaning": "Mỗi đầu vào có đúng một đầu ra, không được bỏ sót và không được rẽ nhánh.",
-            "example": "Ánh xạ $f:X \\to Y$ là quy tắc gán mỗi $x \\in X$ một và chỉ một phần tử $f(x) \\in Y$."
+            "example": "Ánh xạ $f: X \\to Y$ là quy tắc gán mỗi $x \\in X$ một và chỉ một phần tử $f(x) \\in Y$."
           },
           {
             "symbol": "Dãy số và giới hạn",
             "pronunciation": "Dãy số và giới hạn",
-            "plainMeaning": "Muốn dãy sai khác L nhỏ bao nhiêu cũng được, chỉ cần đi đủ sâu về cuối dãy.",
-            "example": "Dãy ($a_{n}$) có giới hạn L, viết $\\lim_{n\\to \\infty}a_n = L$, nếu với mọi $\\varepsilon$ > 0 tồn tại N sao cho n > N suy ra |$a_{n}$ − L| < $\\varepsilon$."
+            "plainMeaning": "Muốn dãy sai khác $L$ nhỏ bao nhiêu cũng được, chỉ cần đi đủ sâu về cuối dãy.",
+            "example": "Dãy $(a_n)$ có giới hạn $L$, viết $\\lim_{n \\to \\infty} a_n = L$, nếu với mọi $\\varepsilon > 0$ tồn tại $N$ sao cho $n > N \\Rightarrow |a_n - L| < \\varepsilon$."
           }
         ],
         "prerequisiteCheck": [
           {
-            "question": "Dãy số $a_{n}$ = 1/n. Mệnh đề nào sau đây đúng?",
+            "question": "Dãy số $a_n = \\frac{1}{n}$. Mệnh đề nào sau đây đúng?",
             "options": [
-              "Dãy tiến tới +$\\infty$",
-              "Dãy hội tụ về 0",
-              "Dãy hội tụ về 1",
+              "Dãy tiến tới $+\\infty$",
+              "Dãy hội tụ về $0$",
+              "Dãy hội tụ về $1$",
               "Dãy không hội tụ"
             ],
             "correctIndex": 1,
-            "rescueTip": "Thử tính $a_{10}$ = 0,1; $a_{100}$ = 0,01; $a_{1000}$ = 0,001 xem các số hạng nhỏ dần về đâu."
+            "rescueTip": "Thử tính $a_{10} = 0{,}1$; $a_{100} = 0{,}01$; $a_{1000} = 0{,}001$ xem các số hạng nhỏ dần về đâu."
           },
           {
-            "question": "Giới hạn $\\lim_{n\\to \\infty}\\frac{3n + 2}{n - 1}$ bằng bao nhiêu?",
+            "question": "Giới hạn $\\lim_{n \\to \\infty} \\frac{3n + 2}{n - 1}$ bằng bao nhiêu?",
             "options": [
-              "3",
-              "2",
-              "−2",
-              "+$\\infty$"
+              "$3$",
+              "$2$",
+              "$-2$",
+              "$+\\infty$"
             ],
             "correctIndex": 0,
             "rescueTip": "Chia cả tử và mẫu cho $n$ rồi cho $n \\to \\infty$."
@@ -425,54 +425,54 @@
           {
             "question": "Trong các dãy sau, dãy nào hội tụ về một số hữu hạn?",
             "options": [
-              "$a_{n}$ = $(−1)^n$",
-              "$a_{n}$ = $2^n$",
-              "$a_{n}$ = $(0,5)^n$",
-              "$a_{n}$ = n"
+              "$a_n = (-1)^n$",
+              "$a_n = 2^n$",
+              "$a_n = (0{,}5)^n$",
+              "$a_n = n$"
             ],
             "correctIndex": 2,
-            "rescueTip": "Dãy hình học $q^n$ hội tụ khi |q| < 1; dãy đan dấu hoặc tăng vô hạn thì không."
+            "rescueTip": "Dãy hình học $q^n$ hội tụ khi $|q| < 1$; dãy đan dấu hoặc tăng vô hạn thì không."
           }
         ],
         "commonTraps": [
           {
             "myth": "Dãy bị chặn thì hội tụ.",
-            "whyWrong": "Dãy $a_{n}$ = $(−1)^n$ bị chặn bởi −1 và 1 nhưng cứ nhảy qua lại, không tiến về một số nào cả.",
-            "counterExample": "Dãy $a_{n}$ = $(−1)^n$ bị chặn bởi −1 và 1 nhưng cứ nhảy qua lại, không tiến về một số nào cả.",
+            "whyWrong": "Dãy $a_n = (-1)^n$ bị chặn bởi $-1$ và $1$ nhưng cứ nhảy qua lại, không tiến về một số nào cả.",
+            "counterExample": "Dãy $a_n = (-1)^n$ bị chặn bởi $-1$ và $1$ nhưng cứ nhảy qua lại, không tiến về một số nào cả.",
             "correctWay": "Cần cả tính đơn điệu: dãy tăng và bị chặn trên (hoặc giảm và bị chặn dưới) mới chắc chắn hội tụ."
           },
           {
             "myth": "Giới hạn là giá trị mà dãy phải đạt tới ở một số hạng nào đó.",
-            "whyWrong": "$a_{n}$ = 1/n luôn dương nên không bao giờ bằng 0, nhưng $\\lim_{n\\to \\infty}\\frac{1}{n}=0$. Giới hạn là đích tiến sát, không cần chạm tới.",
-            "counterExample": "$a_{n}$ = 1/n luôn dương nên không bao giờ bằng 0, nhưng $\\lim_{n\\to \\infty}\\frac{1}{n}=0$. Giới hạn là đích tiến sát, không cần chạm tới.",
-            "correctWay": "Dùng định nghĩa $\\varepsilon$: |$a_{n}$ − L| nhỏ tùy ý kể từ chỉ số N nào đó là đủ."
+            "whyWrong": "$a_n = \\frac{1}{n}$ luôn dương nên không bao giờ bằng $0$, nhưng $\\lim_{n \\to \\infty} \\frac{1}{n} = 0$. Giới hạn là đích tiến sát, không cần chạm tới.",
+            "counterExample": "$a_n = \\frac{1}{n}$ luôn dương nên không bao giờ bằng $0$, nhưng $\\lim_{n \\to \\infty} \\frac{1}{n} = 0$. Giới hạn là đích tiến sát, không cần chạm tới.",
+            "correctWay": "Dùng định nghĩa $\\varepsilon$: $|a_n - L|$ nhỏ tùy ý kể từ chỉ số $N$ nào đó là đủ."
           },
           {
-            "myth": "Luôn tách được $\\lim(a_n+b_n)=\\lim a_n+\\lim b_n$.",
-            "whyWrong": "Với $a_n=n$ và $b_n=-n$, tổng luôn bằng $0$ nên có giới hạn $0$, nhưng $\\lim a_n$ và $\\lim b_n$ đều không tồn tại hữu hạn.",
-            "counterExample": "Với $a_n=n$ và $b_n=-n$, tổng luôn bằng $0$ nên có giới hạn $0$, nhưng $\\lim a_n$ và $\\lim b_n$ đều không tồn tại hữu hạn.",
+            "myth": "Luôn tách được $\\lim(a_n + b_n) = \\lim a_n + \\lim b_n$.",
+            "whyWrong": "Với $a_n = n$ và $b_n = -n$, tổng luôn bằng $0$ nên có giới hạn $0$, nhưng $\\lim a_n$ và $\\lim b_n$ đều không tồn tại hữu hạn.",
+            "counterExample": "Với $a_n = n$ và $b_n = -n$, tổng luôn bằng $0$ nên có giới hạn $0$, nhưng $\\lim a_n$ và $\\lim b_n$ đều không tồn tại hữu hạn.",
             "correctWay": "Chỉ dùng các phép toán giới hạn khi từng giới hạn đã tồn tại hữu hạn; nếu không phải biến đổi trước."
           }
         ],
         "interactiveScenario": {
-          "prompt": "Kéo thanh trượt đổi cơ số $a$ rồi bấm Phát để xem các số hạng $a,a^2,a^3,\\ldots$ xếp thành dãy. Với $0<a<1$ dãy teo dần về $0$; với $a=1$ dãy đứng yên; với $a>1$ dãy phình to nhanh.",
-          "paramLabel": "Cơ số a trong $a^n$",
+          "prompt": "Kéo thanh trượt đổi cơ số $a$ rồi bấm Phát để xem các số hạng $a, a^2, a^3, \\dots$ xếp thành dãy. Với $0 < a < 1$ dãy teo dần về $0$; với $a = 1$ dãy đứng yên; với $a > 1$ dãy phình to nhanh.",
+          "paramLabel": "Cơ số $a$ trong $a^n$",
           "unit": "",
           "min": 0.1,
           "max": 1.4,
           "step": 0.05,
           "defaultValue": 0.9,
-          "formulaNote": "Nhận ra dãy hình học hội tụ khi và chỉ khi $|a|<1$ (hoặc $a=1$)."
+          "formulaNote": "Nhận ra dãy hình học hội tụ khi và chỉ khi $|a| < 1$ (hoặc $a = 1$)."
         },
         "conceptOrigin": {
           "crisis": {
             "title": "Hàng đợi rút số ở phòng khám",
-            "story": "Bạn bấm máy rút số ở phòng khám, màn hình hiện 1, 2, 3, … Mỗi số thứ tự ứng với đúng một người, không ai nhận hai số, có số thứ tự có thể chưa ai lấy. Toán học gọi quy tắc gán đó là một ánh xạ; khi miền gán là các số tự nhiên 1, 2, 3, … ta được một dãy số. Nếu thời gian chờ trung bình của người thứ n cứ nhích dần về 15 phút khi n tăng mãi, ta nói dãy thời gian chờ có giới hạn 15.",
-            "failedAttempt": "Cách hiểu sai thường gặp: “Dãy bị chặn thì hội tụ.” — Dãy $a_{n}$ = $(−1)^n$ bị chặn bởi −1 và 1 nhưng cứ nhảy qua lại, không tiến về một số nào cả. Vì sao 0,9; 0,99; 0,999; … được nói là tiến tới 1 dù không số hạng nào bằng 1?"
+            "story": "Bạn bấm máy rút số ở phòng khám, màn hình hiện $1, 2, 3, \\dots$ Mỗi số thứ tự ứng với đúng một người, không ai nhận hai số, có số thứ tự có thể chưa ai lấy. Toán học gọi quy tắc gán đó là một ánh xạ; khi miền gán là các số tự nhiên $1, 2, 3, \\dots$ ta được một dãy số. Nếu thời gian chờ trung bình của người thứ $n$ cứ nhích dần về $15$ phút khi $n$ tăng mãi, ta nói dãy thời gian chờ có giới hạn $15$.",
+            "failedAttempt": "Cách hiểu sai thường gặp: \"Dãy bị chặn thì hội tụ.\" — Dãy $a_n = (-1)^n$ bị chặn bởi $-1$ và $1$ nhưng cứ nhảy qua lại, không tiến về một số nào cả. Vì sao $0{,}9; 0{,}99; 0{,}999; \\dots$ được nói là tiến tới $1$ dù không số hạng nào bằng $1$?"
           },
           "invention": {
             "title": "Nguyên lý dãy đơn điệu bị chặn",
-            "ahaMoment": "Hãy hình dung dãy số như một danh sách có đánh số: số hạng thứ nhất, thứ hai, thứ ba, … Muốn biết danh sách này tiến về đâu, ta xem các số hạng ở thật xa về cuối. Nếu chúng dồn hết vào một khoảng nhỏ tùy ý quanh con số L, thì L là giới hạn. Ví dụ $a_{n}$ = 1/n: $a_{1}$ = 1, $a_{10}$ = 0,1, $a_{100}$ = 0,01; các số hạng dương và bé dần, nên giới hạn là 0. Một dãy vừa tăng vừa bị chặn trên thì bắt buộc phải dừng lại ở một giới hạn hữu hạn, giống như người leo cầu thang có trần nhà.",
+            "ahaMoment": "Hãy hình dung dãy số như một danh sách có đánh số: số hạng thứ nhất, thứ hai, thứ ba, ... Muốn biết danh sách này tiến về đâu, ta xem các số hạng ở thật xa về cuối. Nếu chúng dồn hết vào một khoảng nhỏ tùy ý quanh con số $L$, thì $L$ là giới hạn. Ví dụ $a_n = \\frac{1}{n}$: $a_1 = 1$, $a_{10} = 0{,}1$, $a_{100} = 0{,}01$; các số hạng dương và bé dần, nên giới hạn là $0$. Một dãy vừa tăng vừa bị chặn trên thì bắt buộc phải dừng lại ở một giới hạn hữu hạn, giống như người leo cầu thang có trần nhà.",
             "era": "Toán học cổ điển → Giải tích hiện đại",
             "formulaAnatomy": [
               {
@@ -482,18 +482,18 @@
               },
               {
                 "symbol": "Ánh xạ",
-                "meaning": "Ánh xạ $f:X \\to Y$ là quy tắc gán mỗi $x \\in X$ một và chỉ một phần tử $f(x) \\in Y$.",
+                "meaning": "Ánh xạ $f: X \\to Y$ là quy tắc gán mỗi $x \\in X$ một và chỉ một phần tử $f(x) \\in Y$.",
                 "ifMissing": "Mỗi đầu vào có đúng một đầu ra, không được bỏ sót và không được rẽ nhánh."
               },
               {
                 "symbol": "Dãy số và giới hạn",
-                "meaning": "Dãy ($a_{n}$) có giới hạn L, viết $\\lim_{n\\to \\infty}a_n = L$, nếu với mọi $\\varepsilon$ > 0 tồn tại N sao cho n > N suy ra |$a_{n}$ − L| < $\\varepsilon$.",
-                "ifMissing": "Muốn dãy sai khác L nhỏ bao nhiêu cũng được, chỉ cần đi đủ sâu về cuối dãy."
+                "meaning": "Dãy $(a_n)$ có giới hạn $L$, viết $\\lim_{n \\to \\infty} a_n = L$, nếu với mọi $\\varepsilon > 0$ tồn tại $N$ sao cho $n > N \\Rightarrow |a_n - L| < \\varepsilon$.",
+                "ifMissing": "Muốn dãy sai khác $L$ nhỏ bao nhiêu cũng được, chỉ cần đi đủ sâu về cuối dãy."
               },
               {
                 "symbol": "Định nghĩa giới hạn dãy",
-                "meaning": "$\\lim_{n\\to \\infty}a_n = L$ ⇔ ∀$\\varepsilon$ > 0, ∃N: n > N ⇒ |$a_{n}$ − L| < $\\varepsilon$",
-                "ifMissing": "$\\varepsilon$ là sai số cho phép, N là chỉ số đủ xa."
+                "meaning": "$\\lim_{n \\to \\infty} a_n = L \\iff \\forall \\varepsilon > 0, \\exists N: n > N \\Rightarrow |a_n - L| < \\varepsilon$",
+                "ifMissing": "$\\varepsilon$ là sai số cho phép, $N$ là chỉ số đủ xa."
               }
             ]
           },
@@ -502,15 +502,15 @@
               "field": "Vật lý & Kỹ thuật",
               "icon": "activity",
               "useCase": "Tìm giới hạn dãy phân thức",
-              "howItWorks": "Tính $\\lim_{n\\to \\infty}\\frac{2n + 1}{n + 3}$.",
-              "example": "2"
+              "howItWorks": "Tính $\\lim_{n \\to \\infty} \\frac{2n + 1}{n + 3}$.",
+              "example": "$2$"
             },
             {
               "field": "Kinh tế & Tài chính",
               "icon": "trending-up",
               "useCase": "Chứng minh hội tụ bằng nguyên lý đơn điệu",
-              "howItWorks": "Cho $a_{n}$ = 1 − 1/$2^n$. Chứng minh dãy tăng và bị chặn trên, từ đó suy ra giới hạn.",
-              "example": "Dãy hội tụ về 1"
+              "howItWorks": "Cho $a_n = 1 - \\frac{1}{2^n}$. Chứng minh dãy tăng và bị chặn trên, từ đó suy ra giới hạn.",
+              "example": "Dãy hội tụ về $1$"
             },
             {
               "field": "AI & Data Science",
@@ -521,15 +521,15 @@
             }
           ],
           "interactiveThought": {
-            "prompt": "Dãy số $a_{n}$ = 1/n. Mệnh đề nào sau đây đúng?",
+            "prompt": "Dãy số $a_n = \\frac{1}{n}$. Mệnh đề nào sau đây đúng?",
             "options": [
-              "Dãy hội tụ về 1",
+              "Dãy hội tụ về $1$",
               "Dãy không hội tụ",
-              "Dãy tiến tới +$\\infty$",
-              "Dãy hội tụ về 0"
+              "Dãy tiến tới $+\\infty$",
+              "Dãy hội tụ về $0$"
             ],
             "correctIndex": 3,
-            "explanation": "Các số hạng dương giảm dần và nhỏ hơn 1/n tùy ý kể từ chỉ số n lớn, nên $\\lim_{n\\to \\infty}\\frac{1}{n}=0$. Dãy không bao giờ nhận giá trị âm nhưng vẫn tiến sát 0."
+            "explanation": "Các số hạng dương giảm dần và nhỏ hơn $\\frac{1}{n}$ tùy ý kể từ chỉ số $n$ lớn, nên $\\lim_{n \\to \\infty} \\frac{1}{n} = 0$. Dãy không bao giờ nhận giá trị âm nhưng vẫn tiến sát $0$."
           }
         }
       },
@@ -545,12 +545,12 @@
       "title": "Giới hạn và liên tục của hàm số",
       "description": "Giới hạn tại một điểm, vô cùng bé – vô cùng lớn và ba điều kiện liên tục.",
       "accent": "violet",
-      "formulaShort": "$$\\lim_{x \\to x_0}f(x)=L$$",
+      "formulaShort": "$\\lim_{x \\to x_0} f(x) = L$",
       "content": {
         "overview": "Bạn phóng to ảnh vệ tinh của một cây cầu bắc qua sông. Chính giữa nhịp cầu có đúng một viên gạch bị sứt, nên nếu hỏi mặt cầu cao bao nhiêu ngay tại vị trí viên gạch thì không có câu trả lời chính xác: chỗ đó là một lỗ hổng. Nhưng khi bạn bước lại gần mép lỗ từ bên trái hoặc bên phải, mặt cầu vẫn còn nguyên và cao gần như nhau; càng bước sát mép lỗ, con số đo được càng dồn về một giá trị duy nhất. Toán học gọi giá trị bị nhắm tới đó là giới hạn. Còn tính liên tục giống như mặt cầu lành lặn: đi từ đầu cầu sang đầu kia không phải nhảy vọt lên hay tụt hẳn xuống. Giới hạn tại một điểm, vô cùng bé – vô cùng lớn và ba điều kiện liên tục.",
-        "definition": "$$\\lim_{x \\to x_0}f(x)=L$$ nếu với mọi $$\\varepsilon>0$$ tồn tại $$\\delta>0$$ sao cho $$0<|x-x_0|<\\delta \\Rightarrow |f(x)-L|<\\varepsilon$$.",
-        "formula": "$$\\lim_{x \\to x_0}f(x)=L$$",
-        "example": "Tính $$\\lim_{x \\to 0}\\frac{\\sqrt{1+x}-1}{x}$$. Kết quả: $$\\frac{1}{2}$$.",
+        "definition": "$\\lim_{x \\to x_0} f(x) = L$ nếu với mọi $\\varepsilon > 0$ tồn tại $\\delta > 0$ sao cho $0 < |x - x_0| < \\delta \\Rightarrow |f(x) - L| < \\varepsilon$.",
+        "formula": "$\\lim_{x \\to x_0} f(x) = L$",
+        "example": "Tính $\\lim_{x \\to 0} \\frac{\\sqrt{1+x} - 1}{x}$. Kết quả: $\\frac{1}{2}$.",
         "graph": {
           "expression": "(x^2 - 1)/(x - 1)",
           "xMin": -2.5,
@@ -562,139 +562,139 @@
           "story": "Bạn phóng to ảnh vệ tinh của một cây cầu bắc qua sông. Chính giữa nhịp cầu có đúng một viên gạch bị sứt, nên nếu hỏi mặt cầu cao bao nhiêu ngay tại vị trí viên gạch thì không có câu trả lời chính xác: chỗ đó là một lỗ hổng. Nhưng khi bạn bước lại gần mép lỗ từ bên trái hoặc bên phải, mặt cầu vẫn còn nguyên và cao gần như nhau; càng bước sát mép lỗ, con số đo được càng dồn về một giá trị duy nhất. Toán học gọi giá trị bị nhắm tới đó là giới hạn. Còn tính liên tục giống như mặt cầu lành lặn: đi từ đầu cầu sang đầu kia không phải nhảy vọt lên hay tụt hẳn xuống.",
           "mapping": [
             [
-              "Giới hạn $\\lim_{x \\to x_0} f(x)=L$.",
-              "Mặt cầu tiến sát cao độ L khi bạn bước lại gần lỗ gạch"
+              "Giới hạn $\\lim_{x \\to x_0} f(x) = L$",
+              "Mặt cầu tiến sát cao độ $L$ khi bạn bước lại gần lỗ gạch"
             ],
             [
-              "x → $x_{0}$",
+              "$x \\to x_0$",
               "Bước chân ngày càng sát vị trí viên gạch bị sứt"
             ],
             [
-              "f($x_{0}$) không xác định",
+              "$f(x_0)$ không xác định",
               "Ngay tại lỗ gạch không có mặt cầu để đo"
             ],
             [
-              "Hàm liên tục tại $x_{0}$",
+              "Hàm liên tục tại $x_0$",
               "Mặt cầu liền mạch, đi qua vị trí đó không bị hẫng"
             ]
           ],
           "whyItMatters": "Giới hạn là nền móng của toàn bộ giải tích: đạo hàm được định nghĩa bằng giới hạn của tỉ số, tích phân bằng giới hạn của tổng, còn tính liên tục là điều kiện để các định lý lớn như định lý giá trị trung bình phát biểu được."
         },
-        "plainExplanation": "Hãy tưởng tượng bạn muốn biết mặt cầu cao bao nhiêu khi tiến sát chỗ sứt. Đứng cách một mét, bạn đo được 2,9 mét; cách nửa mét, được 2,95 mét; cứ mỗi lần tiến gần hơn, con số lại nhích về 3 mét. Điều quan trọng là ta không cần đứng đúng vào lỗ gạch. Với f(x) = $\\frac{x^2-1}{x-1}$, thay x = 1 vào gặp 0/0 vì tử và mẫu cùng bằng 0. Nhưng với mọi x khác 1, ta rút gọn được f(x) = x + 1, và khi x tiến tới 1 thì x + 1 tiến tới 2. Muốn hàm liên tục tại một điểm cần đủ ba điều kiện: điểm đó thuộc tập xác định, giới hạn tồn tại, và giới hạn đúng bằng giá trị của hàm tại điểm đó.",
+        "plainExplanation": "Hãy tưởng tượng bạn muốn biết mặt cầu cao bao nhiêu khi tiến sát chỗ sứt. Đứng cách $1$ mét, bạn đo được $2{,}9$ mét; cách nửa mét, được $2{,}95$ mét; cứ mỗi lần tiến gần hơn, con số lại nhích về $3$ mét. Điều quan trọng là ta không cần đứng đúng vào lỗ gạch. Với $f(x) = \\frac{x^2 - 1}{x - 1}$, thay $x = 1$ vào gặp $\\frac{0}{0}$ vì tử và mẫu cùng bằng $0$. Nhưng với mọi $x \\ne 1$, ta rút gọn được $f(x) = x + 1$, và khi $x$ tiến tới $1$ thì $x + 1$ tiến tới $2$. Muốn hàm liên tục tại một điểm cần đủ ba điều kiện: điểm đó thuộc tập xác định, giới hạn tồn tại, và giới hạn đúng bằng giá trị của hàm tại điểm đó.",
         "symbolGlossary": [
           {
             "symbol": "Giới hạn hữu hạn tại một điểm",
             "pronunciation": "Giới hạn hữu hạn tại một điểm",
-            "plainMeaning": "Muốn f(x) gần L bao nhiêu cũng được, chỉ cần x đủ gần $x_{0}$ (nhưng khác $x_{0}$).",
-            "example": "$$\\lim_{x \\to x_0}f(x)=L$$ nếu với mọi $$\\varepsilon>0$$ tồn tại $$\\delta>0$$ sao cho $$0<|x-x_0|<\\delta \\Rightarrow |f(x)-L|<\\varepsilon$$."
+            "plainMeaning": "Muốn $f(x)$ gần $L$ bao nhiêu cũng được, chỉ cần $x$ đủ gần $x_0$ (nhưng khác $x_0$).",
+            "example": "$\\lim_{x \\to x_0} f(x) = L$ nếu với mọi $\\varepsilon > 0$ tồn tại $\\delta > 0$ sao cho $0 < |x - x_0| < \\delta \\Rightarrow |f(x) - L| < \\varepsilon$."
           },
           {
             "symbol": "Vô cùng bé",
             "pronunciation": "Vô cùng bé",
-            "plainMeaning": "Một đại lượng teo dần về 0 khi tiến sát điểm đang xét.",
-            "example": "$\\alpha(x)$ là vô cùng bé khi $x \\to x_0$ nếu $\\lim_{x \\to x_0}\\alpha(x)=0$."
+            "plainMeaning": "Một đại lượng teo dần về $0$ khi tiến sát điểm đang xét.",
+            "example": "$\\alpha(x)$ là vô cùng bé khi $x \\to x_0$ nếu $\\lim_{x \\to x_0} \\alpha(x) = 0$."
           },
           {
             "symbol": "Hàm liên tục tại điểm",
             "pronunciation": "Hàm liên tục tại điểm",
-            "plainMeaning": "Đồ thị liền một mạch tại $x_{0}$, không có lỗ hổng hay bậc nhảy.",
-            "example": "$f$ liên tục tại $x_0$ nếu $f$ xác định tại $x_0$, giới hạn $\\lim_{x \\to x_0}f(x)$ tồn tại và bằng $f(x_0)$."
+            "plainMeaning": "Đồ thị liền một mạch tại $x_0$, không có lỗ hổng hay bậc nhảy.",
+            "example": "$f$ liên tục tại $x_0$ nếu $f$ xác định tại $x_0$, giới hạn $\\lim_{x \\to x_0} f(x)$ tồn tại và bằng $f(x_0)$."
           }
         ],
         "prerequisiteCheck": [
           {
-            "question": "Tính $\\lim_{x \\to 3}\\frac{x^2-9}{x-3}$.",
+            "question": "Tính $\\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3}$.",
             "options": [
-              "3",
-              "0",
+              "$3$",
+              "$0$",
               "Không tồn tại",
-              "6"
+              "$6$"
             ],
             "correctIndex": 3,
-            "rescueTip": "Phân tích $x^{2}$ − 9 = (x − 3)(x + 3) rồi rút gọn (x − 3)."
+            "rescueTip": "Phân tích $x^2 - 9 = (x - 3)(x + 3)$ rồi rút gọn $(x - 3)$."
           },
           {
-            "question": "Giới hạn $\\lim_{x \\to 0}\\frac{|x|}{x}$ bằng bao nhiêu?",
+            "question": "Giới hạn $\\lim_{x \\to 0} \\frac{|x|}{x}$ bằng bao nhiêu?",
             "options": [
-              "−1",
-              "0",
+              "$-1$",
+              "$0$",
               "Không tồn tại",
-              "1"
+              "$1$"
             ],
             "correctIndex": 2,
-            "rescueTip": "Tính giới hạn bên trái (x < 0) và bên phải (x > 0) rồi so sánh."
+            "rescueTip": "Tính giới hạn bên trái ($x < 0$) và bên phải ($x > 0$) rồi so sánh."
           },
           {
-            "question": "Giới hạn $\\lim_{x \\to +\\infty}\\frac{3x^2+1}{x^2-2}$ bằng bao nhiêu?",
+            "question": "Giới hạn $\\lim_{x \\to +\\infty} \\frac{3x^2 + 1}{x^2 - 2}$ bằng bao nhiêu?",
             "options": [
-              "1",
-              "−1/2",
-              "+$\\infty$",
-              "3"
+              "$1$",
+              "$-\\frac{1}{2}$",
+              "$+\\infty$",
+              "$3$"
             ],
             "correctIndex": 3,
-            "rescueTip": "Chia cả tử và mẫu cho $x^{2}$."
+            "rescueTip": "Chia cả tử và mẫu cho $x^2$."
           }
         ],
         "commonTraps": [
           {
-            "myth": "Tính giới hạn chỉ cần thay số $x_{0}$ vào hàm số.",
-            "whyWrong": "Cách thay trực tiếp chỉ đúng với hàm liên tục. Nếu ra dạng vô định 0/0 hoặc $\\infty$/$\\infty$ thì phép thay số không cho thông tin gì.",
-            "counterExample": "Cách thay trực tiếp chỉ đúng với hàm liên tục. Nếu ra dạng vô định 0/0 hoặc $\\infty$/$\\infty$ thì phép thay số không cho thông tin gì.",
+            "myth": "Tính giới hạn chỉ cần thay số $x_0$ vào hàm số.",
+            "whyWrong": "Cách thay trực tiếp chỉ đúng với hàm liên tục. Nếu ra dạng vô định $\\frac{0}{0}$ hoặc $\\frac{\\infty}{\\infty}$ thì phép thay số không cho thông tin gì.",
+            "counterExample": "Cách thay trực tiếp chỉ đúng với hàm liên tục. Nếu ra dạng vô định $\\frac{0}{0}$ hoặc $\\frac{\\infty}{\\infty}$ thì phép thay số không cho thông tin gì.",
             "correctWay": "Thử thay số trước; nếu gặp dạng vô định thì rút gọn, nhân liên hợp hoặc dùng VCB tương đương rồi mới lấy giới hạn."
           },
           {
-            "myth": "Hàm không xác định tại $x_{0}$ thì không thể có giới hạn tại $x_{0}$.",
-            "whyWrong": "$\\frac{x^2-1}{x-1}$ không xác định tại x = 1 nhưng $\\lim_{x\\to 1}$ f(x) = 2 vẫn tồn tại vì giới hạn chỉ quan tâm các điểm x ≠ $x_{0}$.",
-            "counterExample": "$\\frac{x^2-1}{x-1}$ không xác định tại x = 1 nhưng $\\lim_{x\\to 1}$ f(x) = 2 vẫn tồn tại vì giới hạn chỉ quan tâm các điểm x ≠ $x_{0}$.",
-            "correctWay": "Phân biệt $f(x_0)$ với $\\lim_{x \\to x_0}f(x)$. Giới hạn bỏ qua đúng điểm $x_0$."
+            "myth": "Hàm không xác định tại $x_0$ thì không thể có giới hạn tại $x_0$.",
+            "whyWrong": "$\\frac{x^2 - 1}{x - 1}$ không xác định tại $x = 1$ nhưng $\\lim_{x \\to 1} f(x) = 2$ vẫn tồn tại vì giới hạn chỉ quan tâm các điểm $x \\ne x_0$.",
+            "counterExample": "$\\frac{x^2 - 1}{x - 1}$ không xác định tại $x = 1$ nhưng $\\lim_{x \\to 1} f(x) = 2$ vẫn tồn tại vì giới hạn chỉ quan tâm các điểm $x \\ne x_0$.",
+            "correctWay": "Phân biệt $f(x_0)$ với $\\lim_{x \\to x_0} f(x)$. Giới hạn bỏ qua đúng điểm $x_0$."
           },
           {
-            "myth": "Có $\\lim_{x \\to x_0}|f(x)|=0$ thì suy ra ngay $f$ liên tục hay $f$ có giới hạn dương.",
-            "whyWrong": "$|f(x)| \\to 0$ chỉ cho biết $f(x) \\to 0$. Ví dụ $|(-1)^x|$ không xác định với mọi $x$ thực; còn $f(x)=x\\sin(1/x) \\to 0$ nhưng dao động vô hạn tần số quanh $0$.",
-            "counterExample": "$|f(x)| \\to 0$ chỉ cho biết $f(x) \\to 0$. Ví dụ $|(-1)^x|$ không xác định với mọi $x$ thực; còn $f(x)=x\\sin(1/x) \\to 0$ nhưng dao động vô hạn tần số quanh $0$.",
-            "correctWay": "Kết luận đúng: $\\lim_{x \\to x_0}f(x)=0 \\iff \\lim_{x \\to x_0}|f(x)|=0$. Về liên tục phải kiểm tra thêm $f(x_0)=0$."
+            "myth": "Có $\\lim_{x \\to x_0} |f(x)| = 0$ thì suy ra ngay $f$ liên tục hay $f$ có giới hạn dương.",
+            "whyWrong": "$|f(x)| \\to 0$ chỉ cho biết $f(x) \\to 0$. Ví dụ $|(-1)^x|$ không xác định với mọi $x$ thực; còn $f(x) = x\\sin\\left(\\frac{1}{x}\\right) \\to 0$ nhưng dao động vô hạn tần số quanh $0$.",
+            "counterExample": "$|f(x)| \\to 0$ chỉ cho biết $f(x) \\to 0$. Ví dụ $|(-1)^x|$ không xác định với mọi $x$ thực; còn $f(x) = x\\sin\\left(\\frac{1}{x}\\right) \\to 0$ nhưng dao động vô hạn tần số quanh $0$.",
+            "correctWay": "Kết luận đúng: $\\lim_{x \\to x_0} f(x) = 0 \\iff \\lim_{x \\to x_0} |f(x)| = 0$. Về liên tục phải kiểm tra thêm $f(x_0) = 0$."
           }
         ],
         "interactiveScenario": {
-          "prompt": "Kéo điểm A dọc đồ thị. Đường thẳng y = x + 1 bị khoét mất đúng điểm (1; 2), nhưng hai bên lỗ hổng đều dẫn về độ cao 2.",
-          "paramLabel": "Vị trí x trên đồ thị",
+          "prompt": "Kéo điểm $A$ dọc đồ thị. Đường thẳng $y = x + 1$ bị khoét mất đúng điểm $(1; 2)$, nhưng hai bên lỗ hổng đều dẫn về độ cao $2$.",
+          "paramLabel": "Vị trí $x$ trên đồ thị",
           "unit": "",
           "min": -2.5,
           "max": 4.5,
           "step": 0.07,
           "defaultValue": 0.5,
-          "formulaNote": "Thấy rằng giới hạn tại $x_{0}$ không phụ thuộc việc hàm có xác định tại $x_{0}$ hay không."
+          "formulaNote": "Thấy rằng giới hạn tại $x_0$ không phụ thuộc việc hàm có xác định tại $x_0$ hay không."
         },
         "conceptOrigin": {
           "crisis": {
             "title": "Chiếc cầu sứt đúng một viên gạch",
             "story": "Bạn phóng to ảnh vệ tinh của một cây cầu bắc qua sông. Chính giữa nhịp cầu có đúng một viên gạch bị sứt, nên nếu hỏi mặt cầu cao bao nhiêu ngay tại vị trí viên gạch thì không có câu trả lời chính xác: chỗ đó là một lỗ hổng. Nhưng khi bạn bước lại gần mép lỗ từ bên trái hoặc bên phải, mặt cầu vẫn còn nguyên và cao gần như nhau; càng bước sát mép lỗ, con số đo được càng dồn về một giá trị duy nhất. Toán học gọi giá trị bị nhắm tới đó là giới hạn. Còn tính liên tục giống như mặt cầu lành lặn: đi từ đầu cầu sang đầu kia không phải nhảy vọt lên hay tụt hẳn xuống.",
-            "failedAttempt": "Cách hiểu sai thường gặp: “Tính giới hạn chỉ cần thay số $x_0$ vào hàm số.” Cách thay trực tiếp chỉ đúng với hàm liên tục. Nếu ra dạng vô định $\\frac00$ hoặc $\\frac{\\infty}{\\infty}$ thì phép thay số không cho thông tin gì. Vì sao $\\frac{x^2-1}{x-1}$ không xác định tại $x=1$ nhưng vẫn có giới hạn bằng $2$ khi $x \\to 1$?"
+            "failedAttempt": "Cách hiểu sai thường gặp: \"Tính giới hạn chỉ cần thay số $x_0$ vào hàm số.\" Cách thay trực tiếp chỉ đúng với hàm liên tục. Nếu ra dạng vô định $\\frac{0}{0}$ hoặc $\\frac{\\infty}{\\infty}$ thì phép thay số không cho thông tin gì. Vì sao $\\frac{x^2 - 1}{x - 1}$ không xác định tại $x = 1$ nhưng vẫn có giới hạn bằng $2$ khi $x \\to 1$?"
           },
           "invention": {
             "title": "Quan hệ giới hạn hai phía",
-            "ahaMoment": "Hãy tưởng tượng bạn muốn biết mặt cầu cao bao nhiêu khi tiến sát chỗ sứt. Đứng cách một mét, bạn đo được 2,9 mét; cách nửa mét, được 2,95 mét; cứ mỗi lần tiến gần hơn, con số lại nhích về 3 mét. Điều quan trọng là ta không cần đứng đúng vào lỗ gạch. Với f(x) = $\\frac{x^2-1}{x-1}$, thay x = 1 vào gặp 0/0 vì tử và mẫu cùng bằng 0. Nhưng với mọi x khác 1, ta rút gọn được f(x) = x + 1, và khi x tiến tới 1 thì x + 1 tiến tới 2. Muốn hàm liên tục tại một điểm cần đủ ba điều kiện: điểm đó thuộc tập xác định, giới hạn tồn tại, và giới hạn đúng bằng giá trị của hàm tại điểm đó.",
+            "ahaMoment": "Hãy tưởng tượng bạn muốn biết mặt cầu cao bao nhiêu khi tiến sát chỗ sứt. Đứng cách $1$ mét, bạn đo được $2{,}9$ mét; cách nửa mét, được $2{,}95$ mét; cứ mỗi lần tiến gần hơn, con số lại nhích về $3$ mét. Điều quan trọng là ta không cần đứng đúng vào lỗ gạch. Với $f(x) = \\frac{x^2 - 1}{x - 1}$, thay $x = 1$ vào gặp $\\frac{0}{0}$ vì tử và mẫu cùng bằng $0$. Nhưng với mọi $x \\ne 1$, ta rút gọn được $f(x) = x + 1$, và khi $x$ tiến tới $1$ thì $x + 1$ tiến tới $2$. Muốn hàm liên tục tại một điểm cần đủ ba điều kiện: điểm đó thuộc tập xác định, giới hạn tồn tại, và giới hạn đúng bằng giá trị của hàm tại điểm đó.",
             "era": "Toán học cổ điển → Giải tích hiện đại",
             "formulaAnatomy": [
               {
                 "symbol": "Giới hạn hữu hạn tại một điểm",
-                "meaning": "$$\\lim_{x \\to x_0}f(x)=L$$ nếu với mọi $$\\varepsilon>0$$ tồn tại $$\\delta>0$$ sao cho $$0<|x-x_0|<\\delta \\Rightarrow |f(x)-L|<\\varepsilon$$.",
-                "ifMissing": "Muốn f(x) gần L bao nhiêu cũng được, chỉ cần x đủ gần $x_{0}$ (nhưng khác $x_{0}$)."
+                "meaning": "$\\lim_{x \\to x_0} f(x) = L$ nếu với mọi $\\varepsilon > 0$ tồn tại $\\delta > 0$ sao cho $0 < |x - x_0| < \\delta \\Rightarrow |f(x) - L| < \\varepsilon$.",
+                "ifMissing": "Muốn $f(x)$ gần $L$ bao nhiêu cũng được, chỉ cần $x$ đủ gần $x_0$ (nhưng khác $x_0$)."
               },
               {
                 "symbol": "Vô cùng bé",
-                "meaning": "$\\alpha(x)$ là vô cùng bé khi $x \\to x_0$ nếu $\\lim_{x \\to x_0}\\alpha(x)=0$.",
-                "ifMissing": "Một đại lượng teo dần về 0 khi tiến sát điểm đang xét."
+                "meaning": "$\\alpha(x)$ là vô cùng bé khi $x \\to x_0$ nếu $\\lim_{x \\to x_0} \\alpha(x) = 0$.",
+                "ifMissing": "Một đại lượng teo dần về $0$ khi tiến sát điểm đang xét."
               },
               {
                 "symbol": "Hàm liên tục tại điểm",
-                "meaning": "$f$ liên tục tại $x_0$ nếu $f$ xác định tại $x_0$, giới hạn $\\lim_{x \\to x_0}f(x)$ tồn tại và bằng $f(x_0)$.",
-                "ifMissing": "Đồ thị liền một mạch tại $x_{0}$, không có lỗ hổng hay bậc nhảy."
+                "meaning": "$f$ liên tục tại $x_0$ nếu $f$ xác định tại $x_0$, giới hạn $\\lim_{x \\to x_0} f(x)$ tồn tại và bằng $f(x_0)$.",
+                "ifMissing": "Đồ thị liền một mạch tại $x_0$, không có lỗ hổng hay bậc nhảy."
               },
               {
                 "symbol": "Giới hạn hai phía",
-                "meaning": "$\\lim_{x \\to x_0}f(x)=L \\iff \\lim_{x \\to x_0^-}f(x)=\\lim_{x \\to x_0^+}f(x)=L$.",
+                "meaning": "$\\lim_{x \\to x_0} f(x) = L \\iff \\lim_{x \\to x_0^-} f(x) = \\lim_{x \\to x_0^+} f(x) = L$.",
                 "ifMissing": "Dùng để xét giới hạn tại điểm gãy, giá trị tuyệt đối."
               }
             ]
@@ -703,16 +703,16 @@
             {
               "field": "Vật lý & Kỹ thuật",
               "icon": "activity",
-              "useCase": "Khử dạng 0/0 bằng nhân liên hợp",
-              "howItWorks": "Tính $\\lim_{x \\to 0}\\frac{\\sqrt{1+x}-1}{x}$.",
-              "example": "1/2"
+              "useCase": "Khử dạng $\\frac{0}{0}$ bằng nhân liên hợp",
+              "howItWorks": "Tính $\\lim_{x \\to 0} \\frac{\\sqrt{1+x} - 1}{x}$.",
+              "example": "$\\frac{1}{2}$"
             },
             {
               "field": "Kinh tế & Tài chính",
               "icon": "trending-up",
               "useCase": "Dùng vô cùng bé tương đương",
-              "howItWorks": "Tính $\\lim_{x \\to 0}\\frac{1-\\cos x}{x\\sin x}$.",
-              "example": "1/2"
+              "howItWorks": "Tính $\\lim_{x \\to 0} \\frac{1 - \\cos x}{x \\sin x}$.",
+              "example": "$\\frac{1}{2}$"
             },
             {
               "field": "AI & Data Science",
@@ -723,15 +723,15 @@
             }
           ],
           "interactiveThought": {
-            "prompt": "Tính $\\lim_{x \\to 3}\\frac{x^2-9}{x-3}$.",
+            "prompt": "Tính $\\lim_{x \\to 3} \\frac{x^2 - 9}{x - 3}$.",
             "options": [
               "Không tồn tại",
-              "6",
-              "3",
-              "0"
+              "$6$",
+              "$3$",
+              "$0$"
             ],
             "correctIndex": 1,
-            "explanation": "Với $x \\ne 3$: $\\frac{x^2-9}{x-3}=x+3$. Do đó $\\lim_{x \\to 3}(x+3)=6$."
+            "explanation": "Với $x \\ne 3$: $\\frac{x^2 - 9}{x - 3} = x + 3$. Do đó $\\lim_{x \\to 3}(x + 3) = 6$."
           }
         }
       },
@@ -747,12 +747,12 @@
       "title": "Đạo hàm và vi phân",
       "description": "Tốc độ biến thiên tức thời, quy tắc tính đạo hàm và ý nghĩa của vi phân.",
       "accent": "violet",
-      "formulaShort": "$f\\prime(x) = \\lim_{\\Delta x\\to 0} \\frac{\\Delta y}{\\Delta x}$",
+      "formulaShort": "$f'(x) = \\lim_{\\Delta x \\to 0} \\frac{\\Delta y}{\\Delta x}$",
       "content": {
-        "overview": "Khi xe máy chạy trên một cung đường, đồng hồ tốc độ không hiển thị tốc độ trung bình cả chặng mà hiển thị tốc độ ngay tại thời điểm hiện tại. Muốn đo chính xác, ta lấy quãng đường đi thêm trong một khoảng thời gian rất ngắn chia cho khoảng thời gian đó; cho khoảng thời gian teo dần về 0, tỉ số ấy dồn về tốc độ tức thời. Trên đồ thị quãng đường – thời gian, đó chính là hệ số góc của đường thẳng tiếp xúc với đồ thị tại điểm đang xét. Tốc độ biến thiên tức thời, quy tắc tính đạo hàm và ý nghĩa của vi phân.",
-        "definition": "Đạo hàm tại $x_0$ được định nghĩa bằng $f' (x_0)=\\lim_{\\Delta x \\to 0}\\frac{f(x_0+\\Delta x)-f(x_0)}{\\Delta x}$, nếu giới hạn hữu hạn tồn tại.",
-        "formula": "$f\\prime(x) = \\lim_{\\Delta x\\to 0} \\frac{\\Delta y}{\\Delta x}$",
-        "example": "Dùng định nghĩa tính đạo hàm của f(x) = $x^{2}$ tại $x_{0}$ = 3. → f′(3) = 6",
+        "overview": "Khi xe máy chạy trên một cung đường, đồng hồ tốc độ không hiển thị tốc độ trung bình cả chặng mà hiển thị tốc độ ngay tại thời điểm hiện tại. Muốn đo chính xác, ta lấy quãng đường đi thêm trong một khoảng thời gian rất ngắn chia cho khoảng thời gian đó; cho khoảng thời gian teo dần về $0$, tỉ số ấy dồn về tốc độ tức thời. Trên đồ thị quãng đường – thời gian, đó chính là hệ số góc của đường thẳng tiếp xúc với đồ thị tại điểm đang xét. Tốc độ biến thiên tức thời, quy tắc tính đạo hàm và ý nghĩa của vi phân.",
+        "definition": "Đạo hàm tại $x_0$ được định nghĩa bằng $f'(x_0) = \\lim_{\\Delta x \\to 0} \\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x}$, nếu giới hạn hữu hạn tồn tại.",
+        "formula": "$f'(x) = \\lim_{\\Delta x \\to 0} \\frac{\\Delta y}{\\Delta x}$",
+        "example": "Dùng định nghĩa tính đạo hàm của $f(x) = x^2$ tại $x_0 = 3$. Kết quả: $f'(3) = 6$.",
         "graph": {
           "expression": "x^2",
           "xMin": -4.5,
@@ -761,19 +761,19 @@
         },
         "realWorldAnalogy": {
           "title": "Kim đồng hồ tốc độ và tiếp tuyến",
-          "story": "Khi xe máy chạy trên một cung đường, đồng hồ tốc độ không hiển thị tốc độ trung bình cả chặng mà hiển thị tốc độ ngay tại thời điểm hiện tại. Muốn đo chính xác, ta lấy quãng đường đi thêm trong một khoảng thời gian rất ngắn chia cho khoảng thời gian đó; cho khoảng thời gian teo dần về 0, tỉ số ấy dồn về tốc độ tức thời. Trên đồ thị quãng đường – thời gian, đó chính là hệ số góc của đường thẳng tiếp xúc với đồ thị tại điểm đang xét.",
+          "story": "Khi xe máy chạy trên một cung đường, đồng hồ tốc độ không hiển thị tốc độ trung bình cả chặng mà hiển thị tốc độ ngay tại thời điểm hiện tại. Muốn đo chính xác, ta lấy quãng đường đi thêm trong một khoảng thời gian rất ngắn chia cho khoảng thời gian đó; cho khoảng thời gian teo dần về $0$, tỉ số ấy dồn về tốc độ tức thời. Trên đồ thị quãng đường – thời gian, đó chính là hệ số góc của đường thẳng tiếp xúc với đồ thị tại điểm đang xét.",
           "mapping": [
             [
               "Tỉ số $\\frac{\\Delta y}{\\Delta x}$",
               "Quãng đường đi thêm chia thời gian đi thêm"
             ],
             [
-              "Δx → 0",
-              "Khoảng thời gian đo được thu ngắn dần về 0"
+              "$\\Delta x \\to 0$",
+              "Khoảng thời gian đo được thu ngắn dần về $0$"
             ],
             [
-              "f′($x_{0}$)",
-              "Số hiển thị trên đồng hồ tốc độ tại thời điểm $x_{0}$"
+              "$f'(x_0)$",
+              "Số hiển thị trên đồng hồ tốc độ tại thời điểm $x_0$"
             ],
             [
               "Tiếp tuyến",
@@ -782,41 +782,41 @@
           ],
           "whyItMatters": "Đạo hàm là công cụ đo mọi tốc độ thay đổi: tốc độ xe, tốc độ tăng dân số, lợi nhuận cận biên, nhiệt độ nguội dần. Không có đạo hàm sẽ không có tối ưu hóa, không có mô hình vật lý hiện đại."
         },
-        "plainExplanation": "Muốn biết hàm số đổi nhanh hay chậm tại một điểm, ta lấy một bước nhỏ Δx, xem hàm thay đổi bao nhiêu (Δy) rồi tính tỉ lệ $\\frac{\\Delta y}{\\Delta x}$. Nếu bước càng nhỏ mà tỉ lệ càng ổn định về một con số, con số đó là đạo hàm. Hãy tưởng tượng bạn leo dốc: bản đồ ghi độ cao theo vị trí, còn đạo hàm cho biết độ dốc của con dốc ngay dưới chân bạn. Nhờ các quy tắc tính (tổng, tích, thương, hàm hợp), ta không phải lần nào cũng quay lại giới hạn tỉ số sai phân; chỉ cần một bảng đạo hàm cơ bản và vài quy tắc là xử lý được đa số hàm số.",
+        "plainExplanation": "Muốn biết hàm số đổi nhanh hay chậm tại một điểm, ta lấy một bước nhỏ $\\Delta x$, xem hàm thay đổi bao nhiêu ($\\Delta y$) rồi tính tỉ lệ $\\frac{\\Delta y}{\\Delta x}$. Nếu bước càng nhỏ mà tỉ lệ càng ổn định về một con số, con số đó là đạo hàm. Hãy tưởng tượng bạn leo dốc: bản đồ ghi độ cao theo vị trí, còn đạo hàm cho biết độ dốc của con dốc ngay dưới chân bạn. Nhờ các quy tắc tính (tổng, tích, thương, hàm hợp), ta không phải lần nào cũng quay lại giới hạn tỉ số sai phân; chỉ cần một bảng đạo hàm cơ bản và vài quy tắc là xử lý được đa số hàm số.",
         "symbolGlossary": [
           {
             "symbol": "Đạo hàm tại một điểm",
             "pronunciation": "Đạo hàm tại một điểm",
-            "plainMeaning": "Tốc độ biến thiên tức thời của f tại $x_{0}$, cũng là hệ số góc tiếp tuyến.",
-            "example": "$f' (x_0)=\\lim_{\\Delta x \\to 0}\\frac{f(x_0+\\Delta x)-f(x_0)}{\\Delta x}$, nếu giới hạn hữu hạn tồn tại."
+            "plainMeaning": "Tốc độ biến thiên tức thời của $f$ tại $x_0$, cũng là hệ số góc tiếp tuyến.",
+            "example": "$f'(x_0) = \\lim_{\\Delta x \\to 0} \\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x}$, nếu giới hạn hữu hạn tồn tại."
           },
           {
             "symbol": "Hàm khả vi",
             "pronunciation": "Hàm khả vi",
-            "plainMeaning": "Đạo hàm cho phép ta xấp xỉ f quanh $x_{0}$ bằng một đường thẳng.",
-            "example": "f khả vi tại $x_{0}$ nếu f′($x_{0}$) tồn tại; khả vi trên khoảng nếu khả vi tại mọi điểm của khoảng."
+            "plainMeaning": "Đạo hàm cho phép ta xấp xỉ $f$ quanh $x_0$ bằng một đường thẳng.",
+            "example": "$f$ khả vi tại $x_0$ nếu $f'(x_0)$ tồn tại; khả vi trên khoảng nếu khả vi tại mọi điểm của khoảng."
           },
           {
             "symbol": "Vi phân",
             "pronunciation": "Vi phân",
-            "plainMeaning": "Với bước nhỏ, lượng thay đổi thật Δy xấp xỉ bằng dy.",
-            "example": "dy = f′(x)dx, trong đó dx = Δx; khi đó Δy = dy + o(Δx)."
+            "plainMeaning": "Với bước nhỏ, lượng thay đổi thật $\\Delta y$ xấp xỉ bằng $dy$.",
+            "example": "$dy = f'(x)\\,dx$, trong đó $dx = \\Delta x$; khi đó $\\Delta y = dy + o(\\Delta x)$."
           }
         ],
         "prerequisiteCheck": [
           {
-            "question": "Đạo hàm của f(x) = $x^{3}$ tại x = 2 bằng bao nhiêu?",
+            "question": "Đạo hàm của $f(x) = x^3$ tại $x = 2$ bằng bao nhiêu?",
             "options": [
-              "12",
-              "6",
-              "8",
-              "3"
+              "$12$",
+              "$6$",
+              "$8$",
+              "$3$"
             ],
             "correctIndex": 0,
-            "rescueTip": "Tính f′(x) = 3$x^{2}$ rồi thay x = 2."
+            "rescueTip": "Tính $f'(x) = 3x^2$ rồi thay $x = 2$."
           },
           {
-            "question": "Đạo hàm của hàm số $y=\\sin x$ là biểu thức nào?",
+            "question": "Đạo hàm của hàm số $y = \\sin x$ là biểu thức nào?",
             "options": [
               "$-\\sin x$",
               "$\\cos x$",
@@ -824,43 +824,43 @@
               "$\\sin x$"
             ],
             "correctIndex": 1,
-            "rescueTip": "Nhớ vòng tròn lượng giác: $(\\sin x)'=\\cos x$ và $(\\cos x)'=-\\sin x$."
+            "rescueTip": "Nhớ vòng tròn lượng giác: $(\\sin x)' = \\cos x$ và $(\\cos x)' = -\\sin x$."
           },
           {
-            "question": "Phát biểu nào đúng với hai hàm u(x), v(x) khả vi?",
+            "question": "Phát biểu nào đúng với hai hàm $u(x), v(x)$ khả vi?",
             "options": [
-              "(u + v)′ = u′v′",
-              "(u/v)′ = u′/v′",
-              "(uv)′ = u′v + uv′",
-              "(uv)′ = u′v′"
+              "$(u + v)' = u'v'$",
+              "$\\left(\\frac{u}{v}\\right)' = \\frac{u'}{v'}$",
+              "$(uv)' = u'v + uv'$",
+              "$(uv)' = u'v'$"
             ],
             "correctIndex": 2,
-            "rescueTip": "Nhớ ví dụ kiểm tra u = v = x: ($x^{2}$)′ = 2x."
+            "rescueTip": "Nhớ ví dụ kiểm tra $u = v = x$: $(x^2)' = 2x$."
           }
         ],
         "commonTraps": [
           {
-            "myth": "Đạo hàm của tích bằng tích các đạo hàm: (uv)′ = u′v′.",
-            "whyWrong": "Thử u = x, v = x: ($x^{2}$)′ = 2x nhưng u′v′ = 1·1 = 1. Quy tắc đúng là (uv)′ = u′v + uv′.",
-            "counterExample": "Thử u = x, v = x: ($x^{2}$)′ = 2x nhưng u′v′ = 1·1 = 1. Quy tắc đúng là (uv)′ = u′v + uv′.",
-            "correctWay": "Dùng quy tắc tích (u′v + uv′); chỉ với hằng số nhân mới được đưa hằng số ra ngoài."
+            "myth": "Đạo hàm của tích bằng tích các đạo hàm: $(uv)' = u'v'$.",
+            "whyWrong": "Thử $u = x, v = x$: $(x^2)' = 2x$ nhưng $u'v' = 1 \\cdot 1 = 1$. Quy tắc đúng là $(uv)' = u'v + uv'$.",
+            "counterExample": "Thử $u = x, v = x$: $(x^2)' = 2x$ nhưng $u'v' = 1 \\cdot 1 = 1$. Quy tắc đúng là $(uv)' = u'v + uv'$.",
+            "correctWay": "Dùng quy tắc tích ($u'v + uv'$); chỉ với hằng số nhân mới được đưa hằng số ra ngoài."
           },
           {
             "myth": "Hàm liên tục thì khả vi.",
-            "whyWrong": "f(x) = |x| liên tục tại 0 nhưng không có đạo hàm tại 0 vì tỉ số sai phân bên trái bằng −1, bên phải bằng +1.",
-            "counterExample": "f(x) = |x| liên tục tại 0 nhưng không có đạo hàm tại 0 vì tỉ số sai phân bên trái bằng −1, bên phải bằng +1.",
+            "whyWrong": "$f(x) = |x|$ liên tục tại $0$ nhưng không có đạo hàm tại $0$ vì tỉ số sai phân bên trái bằng $-1$, bên phải bằng $+1$.",
+            "counterExample": "$f(x) = |x|$ liên tục tại $0$ nhưng không có đạo hàm tại $0$ vì tỉ số sai phân bên trái bằng $-1$, bên phải bằng $+1$.",
             "correctWay": "Khả vi mạnh hơn liên tục. Tại điểm nhọn, điểm gãy, đồ thị không có tiếp tuyến."
           },
           {
-            "myth": "Quên đạo hàm hàm bên trong khi tính [f(u(x))]′.",
-            "whyWrong": "Tính $(\\sin(2x))\\prime=\\cos(2x)$ là thiếu bước nhân với $u'=2$. Kết quả đúng là $2\\cos(2x)$.",
-            "counterExample": "Tính $(\\sin(2x))\\prime=\\cos(2x)$ là thiếu bước nhân với $u'=2$. Kết quả đúng là $2\\cos(2x)$.",
+            "myth": "Quên đạo hàm hàm bên trong khi tính $[f(u(x))]'$.",
+            "whyWrong": "Tính $(\\sin(2x))' = \\cos(2x)$ là thiếu bước nhân với $u' = 2$. Kết quả đúng là $2\\cos(2x)$.",
+            "counterExample": "Tính $(\\sin(2x))' = \\cos(2x)$ là thiếu bước nhân với $u' = 2$. Kết quả đúng là $2\\cos(2x)$.",
             "correctWay": "Đạo hàm từ ngoài vào trong rồi nhân với đạo hàm của lớp trong cùng."
           }
         ],
         "interactiveScenario": {
-          "prompt": "Kéo hai thanh trượt a và b trong f(x) = a$x^{2}$ + bx. Quan sát điểm A và đường tiếp tuyến: đạo hàm f′(x) = 2ax + b phụ thuộc cả a lẫn b.",
-          "paramLabel": "Hệ số a",
+          "prompt": "Kéo hai thanh trượt $a$ và $b$ trong $f(x) = ax^2 + bx$. Quan sát điểm $A$ và đường tiếp tuyến: đạo hàm $f'(x) = 2ax + b$ phụ thuộc cả $a$ lẫn $b$.",
+          "paramLabel": "Hệ số $a$",
           "unit": "",
           "min": -2,
           "max": 2,
@@ -871,32 +871,32 @@
         "conceptOrigin": {
           "crisis": {
             "title": "Kim đồng hồ tốc độ và tiếp tuyến",
-            "story": "Khi xe máy chạy trên một cung đường, đồng hồ tốc độ không hiển thị tốc độ trung bình cả chặng mà hiển thị tốc độ ngay tại thời điểm hiện tại. Muốn đo chính xác, ta lấy quãng đường đi thêm trong một khoảng thời gian rất ngắn chia cho khoảng thời gian đó; cho khoảng thời gian teo dần về 0, tỉ số ấy dồn về tốc độ tức thời. Trên đồ thị quãng đường – thời gian, đó chính là hệ số góc của đường thẳng tiếp xúc với đồ thị tại điểm đang xét.",
-            "failedAttempt": "Cách hiểu sai thường gặp: “Đạo hàm của tích bằng tích các đạo hàm: $(uv)\\prime=u\\prime v\\prime$.” Thử $u=x$, $v=x$: $(x^2)\\prime=2x$ nhưng $u\\prime v\\prime=1\\cdot1=1$. Quy tắc đúng là $(uv)\\prime=u\\prime v+uv\\prime$. Làm sao đo được tốc độ tại đúng một khoảnh khắc nếu mọi phép đo đều mất một chút thời gian?"
+            "story": "Khi xe máy chạy trên một cung đường, đồng hồ tốc độ không hiển thị tốc độ trung bình cả chặng mà hiển thị tốc độ ngay tại thời điểm hiện tại. Muốn đo chính xác, ta lấy quãng đường đi thêm trong một khoảng thời gian rất ngắn chia cho khoảng thời gian đó; cho khoảng thời gian teo dần về $0$, tỉ số ấy dồn về tốc độ tức thời. Trên đồ thị quãng đường – thời gian, đó chính là hệ số góc của đường thẳng tiếp xúc với đồ thị tại điểm đang xét.",
+            "failedAttempt": "Cách hiểu sai thường gặp: \"Đạo hàm của tích bằng tích các đạo hàm: $(uv)' = u'v'$.\" Thử $u = x, v = x$: $(x^2)' = 2x$ nhưng $u'v' = 1 \\cdot 1 = 1$. Quy tắc đúng là $(uv)' = u'v + uv'$. Làm sao đo được tốc độ tại đúng một khoảnh khắc nếu mọi phép đo đều mất một chút thời gian?"
           },
           "invention": {
             "title": "Liên hệ khả vi và liên tục",
-            "ahaMoment": "Muốn biết hàm số đổi nhanh hay chậm tại một điểm, ta lấy một bước nhỏ Δx, xem hàm thay đổi bao nhiêu (Δy) rồi tính tỉ lệ $\\frac{\\Delta y}{\\Delta x}$. Nếu bước càng nhỏ mà tỉ lệ càng ổn định về một con số, con số đó là đạo hàm. Hãy tưởng tượng bạn leo dốc: bản đồ ghi độ cao theo vị trí, còn đạo hàm cho biết độ dốc của con dốc ngay dưới chân bạn. Nhờ các quy tắc tính (tổng, tích, thương, hàm hợp), ta không phải lần nào cũng quay lại giới hạn tỉ số sai phân; chỉ cần một bảng đạo hàm cơ bản và vài quy tắc là xử lý được đa số hàm số.",
+            "ahaMoment": "Muốn biết hàm số đổi nhanh hay chậm tại một điểm, ta lấy một bước nhỏ $\\Delta x$, xem hàm thay đổi bao nhiêu ($\\Delta y$) rồi tính tỉ lệ $\\frac{\\Delta y}{\\Delta x}$. Nếu bước càng nhỏ mà tỉ lệ càng ổn định về một con số, con số đó là đạo hàm. Hãy tưởng tượng bạn leo dốc: bản đồ ghi độ cao theo vị trí, còn đạo hàm cho biết độ dốc của con dốc ngay dưới chân bạn. Nhờ các quy tắc tính (tổng, tích, thương, hàm hợp), ta không phải lần nào cũng quay lại giới hạn tỉ số sai phân; chỉ cần một bảng đạo hàm cơ bản và vài quy tắc là xử lý được đa số hàm số.",
             "era": "Toán học cổ điển → Giải tích hiện đại",
             "formulaAnatomy": [
               {
                 "symbol": "Đạo hàm tại một điểm",
-                "meaning": "$f\\prime(x_0)=\\lim_{\\Delta x \\to 0}\\frac{f(x_0+\\Delta x)-f(x_0)}{\\Delta x}$, nếu giới hạn hữu hạn tồn tại.",
-                "ifMissing": "Tốc độ biến thiên tức thời của f tại $x_{0}$, cũng là hệ số góc tiếp tuyến."
+                "meaning": "$f'(x_0) = \\lim_{\\Delta x \\to 0} \\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x}$, nếu giới hạn hữu hạn tồn tại.",
+                "ifMissing": "Tốc độ biến thiên tức thời của $f$ tại $x_0$, cũng là hệ số góc tiếp tuyến."
               },
               {
                 "symbol": "Hàm khả vi",
-                "meaning": "f khả vi tại $x_{0}$ nếu f′($x_{0}$) tồn tại; khả vi trên khoảng nếu khả vi tại mọi điểm của khoảng.",
-                "ifMissing": "Đạo hàm cho phép ta xấp xỉ f quanh $x_{0}$ bằng một đường thẳng."
+                "meaning": "$f$ khả vi tại $x_0$ nếu $f'(x_0)$ tồn tại; khả vi trên khoảng nếu khả vi tại mọi điểm của khoảng.",
+                "ifMissing": "Đạo hàm cho phép ta xấp xỉ $f$ quanh $x_0$ bằng một đường thẳng."
               },
               {
                 "symbol": "Vi phân",
-                "meaning": "dy = f′(x)dx, trong đó dx = Δx; khi đó Δy = dy + o(Δx).",
-                "ifMissing": "Với bước nhỏ, lượng thay đổi thật Δy xấp xỉ bằng dy."
+                "meaning": "$dy = f'(x)\\,dx$, trong đó $dx = \\Delta x$; khi đó $\\Delta y = dy + o(\\Delta x)$.",
+                "ifMissing": "Với bước nhỏ, lượng thay đổi thật $\\Delta y$ xấp xỉ bằng $dy$."
               },
               {
                 "symbol": "Định nghĩa đạo hàm",
-                "meaning": "$f\\prime(x_0)=\\lim_{\\Delta x \\to 0}\\frac{f(x_0+\\Delta x)-f(x_0)}{\\Delta x}$.",
+                "meaning": "$f'(x_0) = \\lim_{\\Delta x \\to 0} \\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x}$.",
                 "ifMissing": "Xuất phát điểm của mọi quy tắc tính đạo hàm."
               }
             ]
@@ -906,34 +906,34 @@
               "field": "Vật lý & Kỹ thuật",
               "icon": "activity",
               "useCase": "Đạo hàm bằng định nghĩa",
-              "howItWorks": "Dùng định nghĩa tính đạo hàm của f(x) = $x^{2}$ tại $x_{0}$ = 3.",
-              "example": "f′(3) = 6"
+              "howItWorks": "Dùng định nghĩa tính đạo hàm của $f(x) = x^2$ tại $x_0 = 3$.",
+              "example": "$f'(3) = 6$"
             },
             {
               "field": "Kinh tế & Tài chính",
               "icon": "trending-up",
               "useCase": "Đạo hàm của thương",
-              "howItWorks": "Tính $f\\prime(x)$ với $f(x)=\\frac{x^2+1}{x-1}$.",
-              "example": "f′(x) = ($x^{2}$ − 2x − 1)/$(x - 1)^{2}$"
+              "howItWorks": "Tính $f'(x)$ với $f(x) = \\frac{x^2 + 1}{x - 1}$.",
+              "example": "$f'(x) = \\frac{x^2 - 2x - 1}{(x - 1)^2}$"
             },
             {
               "field": "AI & Data Science",
               "icon": "cpu",
               "useCase": "Đạo hàm và vi phân",
               "howItWorks": "Đạo hàm là công cụ đo mọi tốc độ thay đổi: tốc độ xe, tốc độ tăng dân số, lợi nhuận cận biên, nhiệt độ nguội dần. Không có đạo hàm sẽ không có tối ưu hóa, không có mô hình vật lý hiện đại.",
-              "example": "Hiểu đạo hàm là giới hạn của tỉ số sai phân, tính thành thạo đạo hàm bằng quy tắc và giải thích được vi phân dy = f′(x)dx."
+              "example": "Hiểu đạo hàm là giới hạn của tỉ số sai phân, tính thành thạo đạo hàm bằng quy tắc và giải thích được vi phân $dy = f'(x)\\,dx$."
             }
           ],
           "interactiveThought": {
-            "prompt": "Đạo hàm của $f(x)=x^3$ tại $x=2$ bằng bao nhiêu?",
+            "prompt": "Đạo hàm của $f(x) = x^3$ tại $x = 2$ bằng bao nhiêu?",
             "options": [
-              "3",
-              "12",
-              "6",
-              "8"
+              "$3$",
+              "$12$",
+              "$6$",
+              "$8$"
             ],
             "correctIndex": 1,
-            "explanation": "f′(x) = 3$x^{2}$, nên f′(2) = 3·$2^{2}$ = 12. Đây cũng là hệ số góc tiếp tuyến của y = $x^{3}$ tại điểm (2; 8)."
+            "explanation": "$f'(x) = 3x^2$, nên $f'(2) = 3 \\cdot 2^2 = 12$. Đây cũng là hệ số góc tiếp tuyến của $y = x^3$ tại điểm $(2; 8)$."
           }
         }
       },
@@ -949,12 +949,12 @@
       "title": "Các định lý về hàm khả vi, L'Hôpital, Taylor",
       "description": "Rolle, Lagrange, Cauchy, quy tắc L'Hôpital và khai triển Taylor – Maclaurin.",
       "accent": "violet",
-      "formulaShort": "$f(b) - f(a) = f\\prime(c)(b - a)$",
+      "formulaShort": "$f(b) - f(a) = f'(c)(b - a)$",
       "content": {
-        "overview": "Một xe đi từ trạm A đến trạm B dài 60 km mất đúng 1 giờ, nên tốc độ trung bình là 60 km/h. Dù lúc lên dốc xe chạy chậm và lúc xuống dốc chạy nhanh, định lý Lagrange khẳng định chắc chắn có ít nhất một thời điểm đồng hồ tốc độ chỉ đúng 60 km/h. Còn khi lộ trình quay lại đúng điểm xuất phát, định lý Rolle đảm bảo có lúc xe dừng lại hoặc đổi hướng tức thời — đạo hàm bằng 0. Các định lý này là bộ khung để chứng minh những công cụ tính toán như L'Hôpital và Taylor. Rolle, Lagrange, Cauchy, quy tắc L'Hôpital và khai triển Taylor – Maclaurin.",
-        "definition": "Nếu f liên tục trên [a; b] và khả vi trên (a; b) thì tồn tại c ∈ (a; b) sao cho f′(c) = [f(b) − f(a)]/(b − a).",
-        "formula": "$f(b) - f(a) = f\\prime(c)(b - a)$",
-        "example": "Tính $\\lim_{x \\to +\\infty}\\frac{\\ln x}{x}$. Kết quả: $0$.",
+        "overview": "Một xe đi từ trạm A đến trạm B dài $60$ km mất đúng $1$ giờ, nên tốc độ trung bình là $60$ km/h. Dù lúc lên dốc xe chạy chậm và lúc xuống dốc chạy nhanh, định lý Lagrange khẳng định chắc chắn có ít nhất một thời điểm đồng hồ tốc độ chỉ đúng $60$ km/h. Còn khi lộ trình quay lại đúng điểm xuất phát, định lý Rolle đảm bảo có lúc xe dừng lại hoặc đổi hướng tức thời — đạo hàm bằng $0$. Các định lý này là bộ khung để chứng minh những công cụ tính toán như L'Hôpital và Taylor. Rolle, Lagrange, Cauchy, quy tắc L'Hôpital và khai triển Taylor – Maclaurin.",
+        "definition": "Nếu $f$ liên tục trên $[a; b]$ và khả vi trên $(a; b)$ thì tồn tại $c \\in (a; b)$ sao cho $f'(c) = \\frac{f(b) - f(a)}{b - a}$.",
+        "formula": "$f(b) - f(a) = f'(c)(b - a)$",
+        "example": "Tính $\\lim_{x \\to +\\infty} \\frac{\\ln x}{x}$. Kết quả: $0$.",
         "graph": {
           "expression": "4*x - x^2",
           "xMin": -1,
@@ -963,78 +963,78 @@
         },
         "realWorldAnalogy": {
           "title": "Camera tốc độ trên cung đường núi",
-          "story": "Một xe đi từ trạm A đến trạm B dài 60 km mất đúng 1 giờ, nên tốc độ trung bình là 60 km/h. Dù lúc lên dốc xe chạy chậm và lúc xuống dốc chạy nhanh, định lý Lagrange khẳng định chắc chắn có ít nhất một thời điểm đồng hồ tốc độ chỉ đúng 60 km/h. Còn khi lộ trình quay lại đúng điểm xuất phát, định lý Rolle đảm bảo có lúc xe dừng lại hoặc đổi hướng tức thời — đạo hàm bằng 0. Các định lý này là bộ khung để chứng minh những công cụ tính toán như L'Hôpital và Taylor.",
+          "story": "Một xe đi từ trạm A đến trạm B dài $60$ km mất đúng $1$ giờ, nên tốc độ trung bình là $60$ km/h. Dù lúc lên dốc xe chạy chậm và lúc xuống dốc chạy nhanh, định lý Lagrange khẳng định chắc chắn có ít nhất một thời điểm đồng hồ tốc độ chỉ đúng $60$ km/h. Còn khi lộ trình quay lại đúng điểm xuất phát, định lý Rolle đảm bảo có lúc xe dừng lại hoặc đổi hướng tức thời — đạo hàm bằng $0$. Các định lý này là bộ khung để chứng minh những công cụ tính toán như L'Hôpital và Taylor.",
           "mapping": [
             [
-              "f(b) = f(a)",
+              "$f(b) = f(a)$",
               "Xe xuất phát và kết thúc ở cùng một độ cao"
             ],
             [
-              "f′(c) = 0 (Rolle)",
+              "$f'(c) = 0$ (Rolle)",
               "Trên hành trình có lúc xe tạm dừng hoặc đổi hướng"
             ],
             [
-              "[f(b) − f(a)]/(b − a) (Lagrange)",
+              "$\\frac{f(b) - f(a)}{b - a}$ (Lagrange)",
               "Tốc độ trung bình của cả chặng"
             ],
             [
-              "f′(c) bằng tốc độ trung bình",
+              "$f'(c)$ bằng tốc độ trung bình",
               "Có một thời điểm đồng hồ tốc độ chỉ đúng con số trung bình"
             ]
           ],
           "whyItMatters": "Rolle, Lagrange, Cauchy là cầu nối giữa đạo hàm tại một điểm và sự thay đổi trên cả đoạn. Từ chúng suy ra quy tắc L'Hôpital, khai triển Taylor, tiêu chuẩn đơn điệu và cực trị — những công cụ không thể thiếu khi khảo sát hàm số."
         },
-        "plainExplanation": "Hãy tưởng tượng bạn đi bộ từ chân núi lên đỉnh rồi quay về đúng chỗ cũ. Định lý Rolle nói rằng trên đường đi phải có lúc bạn đứng yên theo phương ngang — tức là độ dốc bằng 0. Định lý Lagrange nói rằng độ dốc trung bình của cả chặng được thể hiện ở ít nhất một điểm nào đó: nếu trung bình mỗi giờ bạn lên 100 m thì có lúc bạn leo đúng 100 m/giờ. Quy tắc L'Hôpital là ứng dụng trực tiếp: khi tử và mẫu cùng về 0 hoặc cùng ra vô cực, ta có thể thay tỉ số hàm bằng tỉ số đạo hàm rồi thử lại. Taylor là cách nối tiếp: thay một hàm phức tạp bằng một đa thức khớp nó tại điểm $x_{0}$ về giá trị, độ dốc, độ cong, …",
+        "plainExplanation": "Hãy tưởng tượng bạn đi bộ từ chân núi lên đỉnh rồi quay về đúng chỗ cũ. Định lý Rolle nói rằng trên đường đi phải có lúc bạn đứng yên theo phương ngang — tức là độ dốc bằng $0$. Định lý Lagrange nói rằng độ dốc trung bình của cả chặng được thể hiện ở ít nhất một điểm nào đó: nếu trung bình mỗi giờ bạn lên $100$ m thì có lúc bạn leo đúng $100$ m/giờ. Quy tắc L'Hôpital là ứng dụng trực tiếp: khi tử và mẫu cùng về $0$ hoặc cùng ra vô cực, ta có thể thay tỉ số hàm bằng tỉ số đạo hàm rồi thử lại. Taylor là cách nối tiếp: thay một hàm phức tạp bằng một đa thức khớp nó tại điểm $x_0$ về giá trị, độ dốc, độ cong, ...",
         "symbolGlossary": [
           {
             "symbol": "Định lý Lagrange",
             "pronunciation": "Định lý Lagrange",
             "plainMeaning": "Tốc độ trung bình trên đoạn luôn được tái hiện tại một thời điểm nào đó.",
-            "example": "Nếu f liên tục trên [a; b] và khả vi trên (a; b) thì tồn tại c ∈ (a; b) sao cho f′(c) = [f(b) − f(a)]/(b − a)."
+            "example": "Nếu $f$ liên tục trên $[a; b]$ và khả vi trên $(a; b)$ thì tồn tại $c \\in (a; b)$ sao cho $f'(c) = \\frac{f(b) - f(a)}{b - a}$."
           },
           {
             "symbol": "Quy tắc L'Hôpital",
             "pronunciation": "Quy tắc L'Hôpital",
             "plainMeaning": "Thay tỉ số hàm bằng tỉ số đạo hàm để khử dạng vô định.",
-            "example": "Nếu $\\lim\\frac{f(x)}{g(x)}$ có dạng $\\frac00$ hoặc $\\frac{\\infty}{\\infty}$ thì $\\lim\\frac{f(x)}{g(x)}=\\lim\\frac{f\\prime(x)}{g\\prime(x)}$, miễn là giới hạn bên phải tồn tại (hoặc bằng $\\pm\\infty$)."
+            "example": "Nếu $\\lim \\frac{f(x)}{g(x)}$ có dạng $\\frac{0}{0}$ hoặc $\\frac{\\infty}{\\infty}$ thì $\\lim \\frac{f(x)}{g(x)} = \\lim \\frac{f'(x)}{g'(x)}$, miễn là giới hạn bên phải tồn tại (hoặc bằng $\\pm\\infty$)."
           },
           {
             "symbol": "Đa thức Taylor",
             "pronunciation": "Đa thức Taylor",
-            "plainMeaning": "Đa thức khớp f tại $x_{0}$ về giá trị và n đạo hàm đầu tiên.",
-            "example": "$P_{n}$(x) = Σ (k=0..n) f⁽ᵏ⁾($x_{0}$)(x − $x_{0}$)ᵏ/k! là đa thức Taylor bậc n của f quanh $x_{0}$; khi $x_{0}$ = 0 gọi là Maclaurin."
+            "plainMeaning": "Đa thức khớp $f$ tại $x_0$ về giá trị và $n$ đạo hàm đầu tiên.",
+            "example": "$P_n(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(x_0)}{k!}(x - x_0)^k$ là đa thức Taylor bậc $n$ của $f$ quanh $x_0$; khi $x_0 = 0$ gọi là Maclaurin."
           }
         ],
         "prerequisiteCheck": [
           {
             "question": "Điều kiện nào là đủ để áp dụng định lý Rolle cho $f$ trên $[a,b]$?",
             "options": [
-              "Chỉ cần f(a) = f(b)",
-              "Chỉ cần f liên tục trên [a; b]",
-              "Chỉ cần f′(a) = f′(b)",
-              "f liên tục trên [a; b], khả vi trên (a; b) và f(a) = f(b)"
+              "Chỉ cần $f(a) = f(b)$",
+              "Chỉ cần $f$ liên tục trên $[a; b]$",
+              "Chỉ cần $f'(a) = f'(b)$",
+              "$f$ liên tục trên $[a; b]$, khả vi trên $(a; b)$ và $f(a) = f(b)$"
             ],
             "correctIndex": 3,
             "rescueTip": "Nhắc lại đủ ba giả thiết: liên tục trên đoạn đóng, khả vi trong khoảng mở, giá trị hai đầu bằng nhau."
           },
           {
-            "question": "Tính $\\lim_{x\\to 0}$ ($e^x$ − 1)/x.",
+            "question": "Tính $\\lim_{x \\to 0} \\frac{e^x - 1}{x}$.",
             "options": [
-              "1",
-              "0",
-              "e",
+              "$1$",
+              "$0$",
+              "$e$",
               "Không tồn tại"
             ],
             "correctIndex": 0,
-            "rescueTip": "Dạng 0/0: thử L'Hôpital hoặc VCB $e^x$ − 1 ~ x."
+            "rescueTip": "Dạng $\\frac{0}{0}$: thử L'Hôpital hoặc VCB $e^x - 1 \\sim x$."
           },
           {
             "question": "Khai triển Maclaurin của $\\sin x$ đến bậc $3$ là đa thức nào?",
             "options": [
-              "x − $x^{2}$/2",
-              "1 − $x^{2}$/2",
-              "x − $x^{3}$/6",
-              "x + $x^{3}$/6"
+              "$x - \\frac{x^2}{2}$",
+              "$1 - \\frac{x^2}{2}$",
+              "$x - \\frac{x^3}{6}$",
+              "$x + \\frac{x^3}{6}$"
             ],
             "correctIndex": 2,
             "rescueTip": "$\\sin x$ là hàm lẻ nên chỉ có lũy thừa bậc lẻ; đạo hàm bậc ba của $\\sin x$ tại $0$ bằng $-1$."
@@ -1043,63 +1043,63 @@
         "commonTraps": [
           {
             "myth": "Dùng L'Hôpital cho mọi giới hạn tỉ số.",
-            "whyWrong": "Với $\\lim_{x\\to 0}$ $\\frac{x + 1}{x + 2}$ = 1/2, nếu đạo hàm tử mẫu được 1/1 = 1 là sai, vì biểu thức không có dạng vô định.",
-            "counterExample": "Với $\\lim_{x\\to 0}$ $\\frac{x + 1}{x + 2}$ = 1/2, nếu đạo hàm tử mẫu được 1/1 = 1 là sai, vì biểu thức không có dạng vô định.",
-            "correctWay": "Luôn thử thay số trước: chỉ dùng L'Hôpital khi ra 0/0 hoặc $\\infty$/$\\infty$."
+            "whyWrong": "Với $\\lim_{x \\to 0} \\frac{x + 1}{x + 2} = \\frac{1}{2}$, nếu đạo hàm tử mẫu được $\\frac{1}{1} = 1$ là sai, vì biểu thức không có dạng vô định.",
+            "counterExample": "Với $\\lim_{x \\to 0} \\frac{x + 1}{x + 2} = \\frac{1}{2}$, nếu đạo hàm tử mẫu được $\\frac{1}{1} = 1$ là sai, vì biểu thức không có dạng vô định.",
+            "correctWay": "Luôn thử thay số trước: chỉ dùng L'Hôpital khi ra $\\frac{0}{0}$ hoặc $\\frac{\\infty}{\\infty}$."
           },
           {
             "myth": "Đạo hàm cả tử lẫn mẫu theo quy tắc thương.",
-            "whyWrong": "Quy tắc L'Hôpital yêu cầu lấy f′(x) và g′(x) riêng biệt, rồi chia f′(x)/g′(x); không phải đạo hàm của f/g.",
-            "counterExample": "Quy tắc L'Hôpital yêu cầu lấy f′(x) và g′(x) riêng biệt, rồi chia f′(x)/g′(x); không phải đạo hàm của f/g.",
+            "whyWrong": "Quy tắc L'Hôpital yêu cầu lấy $f'(x)$ và $g'(x)$ riêng biệt, rồi chia $\\frac{f'(x)}{g'(x)}$; không phải đạo hàm của $\\frac{f}{g}$.",
+            "counterExample": "Quy tắc L'Hôpital yêu cầu lấy $f'(x)$ và $g'(x)$ riêng biệt, rồi chia $\\frac{f'(x)}{g'(x)}$; không phải đạo hàm của $\\frac{f}{g}$.",
             "correctWay": "Viết rõ tử, mẫu; đạo hàm từng biểu thức độc lập rồi lập tỉ số mới."
           },
           {
-            "myth": "Taylor chỉ đúng khi x ở rất gần $x_{0}$, hoặc dùng đa thức bậc thấp ở xa $x_{0}$.",
-            "whyWrong": "Với $\\sin x$, đa thức bậc $5$ khớp tốt quanh $0$ nhưng đến $x=6$ thì lệch rõ; còn khai triển quanh $0$ không phản ánh tốt hành vi quanh $x=\\pi$.",
-            "counterExample": "Với $\\sin x$, đa thức bậc $5$ khớp tốt quanh $0$ nhưng đến $x=6$ thì lệch rõ; còn khai triển quanh $0$ không phản ánh tốt hành vi quanh $x=\\pi$.",
+            "myth": "Taylor chỉ đúng khi $x$ ở rất gần $x_0$, hoặc dùng đa thức bậc thấp ở xa $x_0$.",
+            "whyWrong": "Với $\\sin x$, đa thức bậc $5$ khớp tốt quanh $0$ nhưng đến $x = 6$ thì lệch rõ; còn khai triển quanh $0$ không phản ánh tốt hành vi quanh $x = \\pi$.",
+            "counterExample": "Với $\\sin x$, đa thức bậc $5$ khớp tốt quanh $0$ nhưng đến $x = 6$ thì lệch rõ; còn khai triển quanh $0$ không phản ánh tốt hành vi quanh $x = \\pi$.",
             "correctWay": "Chọn điểm khai triển gần nơi cần xấp xỉ và ước lượng sai số bằng phần dư."
           }
         ],
         "interactiveScenario": {
-          "prompt": "Đường cong đi qua hai điểm (0; 0) và (4; 0) cùng độ cao, nên theo Rolle có điểm c = 2 với tiếp tuyến nằm ngang. Kéo điểm A để xem tiếp tuyến tại các vị trí khác.",
-          "paramLabel": "Vị trí x trên đồ thị",
+          "prompt": "Đường cong đi qua hai điểm $(0; 0)$ và $(4; 0)$ cùng độ cao, nên theo Rolle có điểm $c = 2$ với tiếp tuyến nằm ngang. Kéo điểm $A$ để xem tiếp tuyến tại các vị trí khác.",
+          "paramLabel": "Vị trí $x$ trên đồ thị",
           "unit": "",
           "min": -1,
           "max": 5,
           "step": 0.06,
           "defaultValue": 2,
-          "formulaNote": "Nhìn thấy điểm c mà tại đó đạo hàm bằng độ dốc trung bình của dây cung."
+          "formulaNote": "Nhìn thấy điểm $c$ mà tại đó đạo hàm bằng độ dốc trung bình của dây cung."
         },
         "conceptOrigin": {
           "crisis": {
             "title": "Camera tốc độ trên cung đường núi",
-            "story": "Một xe đi từ trạm A đến trạm B dài 60 km mất đúng 1 giờ, nên tốc độ trung bình là 60 km/h. Dù lúc lên dốc xe chạy chậm và lúc xuống dốc chạy nhanh, định lý Lagrange khẳng định chắc chắn có ít nhất một thời điểm đồng hồ tốc độ chỉ đúng 60 km/h. Còn khi lộ trình quay lại đúng điểm xuất phát, định lý Rolle đảm bảo có lúc xe dừng lại hoặc đổi hướng tức thời — đạo hàm bằng 0. Các định lý này là bộ khung để chứng minh những công cụ tính toán như L'Hôpital và Taylor.",
-            "failedAttempt": "Cách hiểu sai thường gặp: “Dùng L’Hôpital cho mọi giới hạn tỉ số.” Với $\\lim_{x \\to 0}\\frac{x+1}{x+2}=\\frac12$, nếu lấy đạo hàm tử và mẫu được $\\frac11=1$ là sai vì biểu thức không có dạng vô định. Vì sao chắc chắn có một thời điểm tốc độ tức thời đúng bằng tốc độ trung bình?"
+            "story": "Một xe đi từ trạm A đến trạm B dài $60$ km mất đúng $1$ giờ, nên tốc độ trung bình là $60$ km/h. Dù lúc lên dốc xe chạy chậm và lúc xuống dốc chạy nhanh, định lý Lagrange khẳng định chắc chắn có ít nhất một thời điểm đồng hồ tốc độ chỉ đúng $60$ km/h. Còn khi lộ trình quay lại đúng điểm xuất phát, định lý Rolle đảm bảo có lúc xe dừng lại hoặc đổi hướng tức thời — đạo hàm bằng $0$. Các định lý này là bộ khung để chứng minh những công cụ tính toán như L'Hôpital và Taylor.",
+            "failedAttempt": "Cách hiểu sai thường gặp: \"Dùng L'Hôpital cho mọi giới hạn tỉ số.\" Với $\\lim_{x \\to 0} \\frac{x + 1}{x + 2} = \\frac{1}{2}$, nếu lấy đạo hàm tử và mẫu được $\\frac{1}{1} = 1$ là sai vì biểu thức không có dạng vô định. Vì sao chắc chắn có một thời điểm tốc độ tức thời đúng bằng tốc độ trung bình?"
           },
           "invention": {
             "title": "Rolle",
-            "ahaMoment": "Hãy tưởng tượng bạn đi bộ từ chân núi lên đỉnh rồi quay về đúng chỗ cũ. Định lý Rolle nói rằng trên đường đi phải có lúc bạn đứng yên theo phương ngang — tức là độ dốc bằng 0. Định lý Lagrange nói rằng độ dốc trung bình của cả chặng được thể hiện ở ít nhất một điểm nào đó: nếu trung bình mỗi giờ bạn lên 100 m thì có lúc bạn leo đúng 100 m/giờ. Quy tắc L'Hôpital là ứng dụng trực tiếp: khi tử và mẫu cùng về 0 hoặc cùng ra vô cực, ta có thể thay tỉ số hàm bằng tỉ số đạo hàm rồi thử lại. Taylor là cách nối tiếp: thay một hàm phức tạp bằng một đa thức khớp nó tại điểm $x_{0}$ về giá trị, độ dốc, độ cong, …",
+            "ahaMoment": "Hãy tưởng tượng bạn đi bộ từ chân núi lên đỉnh rồi quay về đúng chỗ cũ. Định lý Rolle nói rằng trên đường đi phải có lúc bạn đứng yên theo phương ngang — tức là độ dốc bằng $0$. Định lý Lagrange nói rằng độ dốc trung bình của cả chặng được thể hiện ở ít nhất một điểm nào đó: nếu trung bình mỗi giờ bạn lên $100$ m thì có lúc bạn leo đúng $100$ m/giờ. Quy tắc L'Hôpital là ứng dụng trực tiếp: khi tử và mẫu cùng về $0$ hoặc cùng ra vô cực, ta có thể thay tỉ số hàm bằng tỉ số đạo hàm rồi thử lại. Taylor là cách nối tiếp: thay một hàm phức tạp bằng một đa thức khớp nó tại điểm $x_0$ về giá trị, độ dốc, độ cong, ...",
             "era": "Toán học cổ điển → Giải tích hiện đại",
             "formulaAnatomy": [
               {
                 "symbol": "Định lý Lagrange",
-                "meaning": "Nếu f liên tục trên [a; b] và khả vi trên (a; b) thì tồn tại c ∈ (a; b) sao cho f′(c) = [f(b) − f(a)]/(b − a).",
+                "meaning": "Nếu $f$ liên tục trên $[a; b]$ và khả vi trên $(a; b)$ thì tồn tại $c \\in (a; b)$ sao cho $f'(c) = \\frac{f(b) - f(a)}{b - a}$.",
                 "ifMissing": "Tốc độ trung bình trên đoạn luôn được tái hiện tại một thời điểm nào đó."
               },
               {
                 "symbol": "Quy tắc L'Hôpital",
-                "meaning": "Nếu $\\lim\\frac{f(x)}{g(x)}$ có dạng $\\frac00$ hoặc $\\frac{\\infty}{\\infty}$ thì $\\lim\\frac{f(x)}{g(x)}=\\lim\\frac{f\\prime(x)}{g\\prime(x)}$, miễn là giới hạn bên phải tồn tại (hoặc bằng $\\pm\\infty$).",
+                "meaning": "Nếu $\\lim \\frac{f(x)}{g(x)}$ có dạng $\\frac{0}{0}$ hoặc $\\frac{\\infty}{\\infty}$ thì $\\lim \\frac{f(x)}{g(x)} = \\lim \\frac{f'(x)}{g'(x)}$, miễn là giới hạn bên phải tồn tại (hoặc bằng $\\pm\\infty$).",
                 "ifMissing": "Thay tỉ số hàm bằng tỉ số đạo hàm để khử dạng vô định."
               },
               {
                 "symbol": "Đa thức Taylor",
-                "meaning": "$P_{n}$(x) = Σ (k=0..n) f⁽ᵏ⁾($x_{0}$)(x − $x_{0}$)ᵏ/k! là đa thức Taylor bậc n của f quanh $x_{0}$; khi $x_{0}$ = 0 gọi là Maclaurin.",
-                "ifMissing": "Đa thức khớp f tại $x_{0}$ về giá trị và n đạo hàm đầu tiên."
+                "meaning": "$P_n(x) = \\sum_{k=0}^{n} \\frac{f^{(k)}(x_0)}{k!}(x - x_0)^k$ là đa thức Taylor bậc $n$ của $f$ quanh $x_0$; khi $x_0 = 0$ gọi là Maclaurin.",
+                "ifMissing": "Đa thức khớp $f$ tại $x_0$ về giá trị và $n$ đạo hàm đầu tiên."
               },
               {
                 "symbol": "Rolle",
-                "meaning": "f(a) = f(b) ⇒ ∃c ∈ (a; b): f′(c) = 0",
-                "ifMissing": "Cần liên tục trên [a; b] và khả vi trên (a; b)."
+                "meaning": "$f(a) = f(b) \\Rightarrow \\exists c \\in (a; b): f'(c) = 0$",
+                "ifMissing": "Cần liên tục trên $[a; b]$ và khả vi trên $(a; b)$."
               }
             ]
           },
@@ -1107,16 +1107,16 @@
             {
               "field": "Vật lý & Kỹ thuật",
               "icon": "activity",
-              "useCase": "Khử dạng $\\infty$/$\\infty$ bằng L'Hôpital",
-              "howItWorks": "Tính $\\lim_{x \\to +\\infty}\\frac{\\ln x}{x}$.",
-              "example": "0"
+              "useCase": "Khử dạng $\\frac{\\infty}{\\infty}$ bằng L'Hôpital",
+              "howItWorks": "Tính $\\lim_{x \\to +\\infty} \\frac{\\ln x}{x}$.",
+              "example": "$0$"
             },
             {
               "field": "Kinh tế & Tài chính",
               "icon": "trending-up",
               "useCase": "Khai triển Maclaurin của $e^x$",
-              "howItWorks": "Viết khai triển Maclaurin của $e^x$ đến bậc 4 và xấp xỉ e^0,1.",
-              "example": "$e^x$ ≈ 1 + x + $x^{2}$/2 + $x^{3}$/6 + $x^{4}$/24; e^0,1 ≈ 1,10517"
+              "howItWorks": "Viết khai triển Maclaurin của $e^x$ đến bậc $4$ và xấp xỉ $e^{0{,}1}$.",
+              "example": "$e^x \\approx 1 + x + \\frac{x^2}{2} + \\frac{x^3}{6} + \\frac{x^4}{24}$; $e^{0{,}1} \\approx 1{,}10517$"
             },
             {
               "field": "AI & Data Science",
@@ -1129,13 +1129,13 @@
           "interactiveThought": {
             "prompt": "Điều kiện nào là đủ để áp dụng định lý Rolle cho $f$ trên $[a,b]$?",
             "options": [
-              "f liên tục trên [a; b], khả vi trên (a; b) và f(a) = f(b)",
-              "Chỉ cần f(a) = f(b)",
-              "Chỉ cần f liên tục trên [a; b]",
-              "Chỉ cần f′(a) = f′(b)"
+              "$f$ liên tục trên $[a; b]$, khả vi trên $(a; b)$ và $f(a) = f(b)$",
+              "Chỉ cần $f(a) = f(b)$",
+              "Chỉ cần $f$ liên tục trên $[a; b]$",
+              "Chỉ cần $f'(a) = f'(b)$"
             ],
             "correctIndex": 0,
-            "explanation": "Rolle cần cả ba: liên tục trên [a; b], khả vi trên (a; b) và f(a) = f(b). Thiếu khả vi, ví dụ f(x) = |x − 0,5| trên [0; 1], không có điểm nào đạo hàm bằng 0."
+            "explanation": "Rolle cần cả ba: liên tục trên $[a; b]$, khả vi trên $(a; b)$ và $f(a) = f(b)$. Thiếu khả vi, ví dụ $f(x) = |x - 0{,}5|$ trên $[0; 1]$, không có điểm nào đạo hàm bằng $0$."
           }
         }
       },
@@ -1151,12 +1151,12 @@
       "title": "Khảo sát hàm số và đường cong",
       "description": "Chiều biến thiên, cực trị, tiệm cận, vẽ đồ thị hàm số, đường cong tham số và tọa độ cực.",
       "accent": "violet",
-      "formulaShort": "y′ đổi dấu ⇒ cực trị",
+      "formulaShort": "$y'$ đổi dấu $\\Rightarrow$ cực trị",
       "content": {
         "overview": "Trước mỗi chặng đua, kỹ sư vẽ hồ sơ độ cao của đường đua: đoạn nào lên dốc, đoạn nào xuống dốc, đâu là đỉnh cao nhất để xe đạp đổ đèo, đâu là chỗ trũng, và hai đầu đường tiến tới độ cao nào. Tất cả thông tin đó nằm gọn trong dấu của đạo hàm và các đường tiệm cận. Chỉ cần vài phép tính đạo hàm, bảng biến thiên và một chút giới hạn, ta dựng được chân dung hoàn chỉnh của hàm số mà không cần vẽ hàng trăm điểm. Chiều biến thiên, cực trị, tiệm cận, vẽ đồ thị hàm số, đường cong tham số và tọa độ cực.",
-        "definition": "f đạt cực đại tại $x_{0}$ nếu f(x) ≤ f($x_{0}$) với mọi x gần $x_{0}$; cực tiểu nếu f(x) ≥ f($x_{0}$) với mọi x gần $x_{0}$.",
-        "formula": "y′ đổi dấu ⇒ cực trị",
-        "example": "Tìm khoảng đơn điệu, cực trị và vẽ phác đồ thị y = $x^{3}$ − 3x. → ĐB trên (−$\\infty$; −1) và (1; +$\\infty$); NB trên (−1; 1); CĐ (−1; 2), CT (1; −2)",
+        "definition": "$f$ đạt cực đại tại $x_0$ nếu $f(x) \\le f(x_0)$ với mọi $x$ gần $x_0$; cực tiểu nếu $f(x) \\ge f(x_0)$ với mọi $x$ gần $x_0$.",
+        "formula": "$y'$ đổi dấu $\\Rightarrow$ cực trị",
+        "example": "Tìm khoảng đơn điệu, cực trị và vẽ phác đồ thị $y = x^3 - 3x$. Kết quả: ĐB trên $(-\\infty; -1)$ và $(1; +\\infty)$; NB trên $(-1; 1)$; CĐ $(-1; 2)$, CT $(1; -2)$.",
         "graph": {
           "expression": "(x^2)/(x - 1)",
           "xMin": -6,
@@ -1168,11 +1168,11 @@
           "story": "Trước mỗi chặng đua, kỹ sư vẽ hồ sơ độ cao của đường đua: đoạn nào lên dốc, đoạn nào xuống dốc, đâu là đỉnh cao nhất để xe đạp đổ đèo, đâu là chỗ trũng, và hai đầu đường tiến tới độ cao nào. Tất cả thông tin đó nằm gọn trong dấu của đạo hàm và các đường tiệm cận. Chỉ cần vài phép tính đạo hàm, bảng biến thiên và một chút giới hạn, ta dựng được chân dung hoàn chỉnh của hàm số mà không cần vẽ hàng trăm điểm.",
           "mapping": [
             [
-              "f′(x) > 0",
+              "$f'(x) > 0$",
               "Đoạn đường dốc lên, độ cao tăng theo quãng đường"
             ],
             [
-              "f′(x) = 0 và đổi dấu",
+              "$f'(x) = 0$ và đổi dấu",
               "Đỉnh dốc hoặc chỗ trũng của đường đua"
             ],
             [
@@ -1191,92 +1191,92 @@
           {
             "symbol": "Cực trị của hàm số",
             "pronunciation": "Cực trị của hàm số",
-            "plainMeaning": "Điểm cao nhất hoặc thấp nhất trong một lân cận nhỏ quanh $x_{0}$.",
-            "example": "f đạt cực đại tại $x_{0}$ nếu f(x) ≤ f($x_{0}$) với mọi x gần $x_{0}$; cực tiểu nếu f(x) ≥ f($x_{0}$) với mọi x gần $x_{0}$."
+            "plainMeaning": "Điểm cao nhất hoặc thấp nhất trong một lân cận nhỏ quanh $x_0$.",
+            "example": "$f$ đạt cực đại tại $x_0$ nếu $f(x) \\le f(x_0)$ với mọi $x$ gần $x_0$; cực tiểu nếu $f(x) \\ge f(x_0)$ với mọi $x$ gần $x_0$."
           },
           {
             "symbol": "Tiệm cận",
             "pronunciation": "Tiệm cận",
             "plainMeaning": "Đường mà đồ thị tiến sát tới nhưng không nhất thiết chạm vào.",
-            "example": "Đường thẳng d là tiệm cận của đồ thị (C) nếu khoảng cách từ điểm trên (C) tới d tiến về 0 khi điểm đó ra xa vô hạn hoặc tiến tới một điểm đặc biệt."
+            "example": "Đường thẳng $d$ là tiệm cận của đồ thị $(C)$ nếu khoảng cách từ điểm trên $(C)$ tới $d$ tiến về $0$ khi điểm đó ra xa vô hạn hoặc tiến tới một điểm đặc biệt."
           },
           {
             "symbol": "Đường cong tham số",
             "pronunciation": "Đường cong tham số",
-            "plainMeaning": "Vẽ đường đi của một điểm theo thời gian t thay vì theo tung độ y(x).",
-            "example": "Tập hợp điểm (x(t); y(t)) khi t biến thiên trong một miền; hệ số góc tiếp tuyến là y′(t)/x′(t) khi x′(t) ≠ 0."
+            "plainMeaning": "Vẽ đường đi của một điểm theo thời gian $t$ thay vì theo tung độ $y(x)$.",
+            "example": "Tập hợp điểm $(x(t); y(t))$ khi $t$ biến thiên trong một miền; hệ số góc tiếp tuyến là $\\frac{y'(t)}{x'(t)}$ khi $x'(t) \\ne 0$."
           }
         ],
         "prerequisiteCheck": [
           {
-            "question": "Hàm số $y=x^3-3x$ đạt cực đại tại điểm nào?",
+            "question": "Hàm số $y = x^3 - 3x$ đạt cực đại tại điểm nào?",
             "options": [
-              "x = 1",
-              "x = 0",
-              "x = 3",
-              "x = −1"
+              "$x = 1$",
+              "$x = 0$",
+              "$x = 3$",
+              "$x = -1$"
             ],
             "correctIndex": 3,
-            "rescueTip": "Tính y′ = 3$x^{2}$ − 3, giải y′ = 0 được x = ±1; xét dấu y′ để biết đâu là cực đại."
+            "rescueTip": "Tính $y' = 3x^2 - 3$, giải $y' = 0$ được $x = \\pm 1$; xét dấu $y'$ để biết đâu là cực đại."
           },
           {
-            "question": "Đồ thị hàm số $y=\\frac{2x+1}{x-3}$ có tiệm cận đứng là đường thẳng nào?",
+            "question": "Đồ thị hàm số $y = \\frac{2x + 1}{x - 3}$ có tiệm cận đứng là đường thẳng nào?",
             "options": [
-              "y = 2",
-              "x = 3",
-              "x = −3",
-              "y = 3"
+              "$y = 2$",
+              "$x = 3$",
+              "$x = -3$",
+              "$y = 3$"
             ],
             "correctIndex": 1,
-            "rescueTip": "Tiệm cận đứng ứng với giá trị làm mẫu bằng 0 nhưng tử khác 0."
+            "rescueTip": "Tiệm cận đứng ứng với giá trị làm mẫu bằng $0$ nhưng tử khác $0$."
           },
           {
-            "question": "Hàm số $y=x^4-2x^2$ có bao nhiêu điểm cực trị?",
+            "question": "Hàm số $y = x^4 - 2x^2$ có bao nhiêu điểm cực trị?",
             "options": [
-              "3",
-              "4",
-              "1",
-              "2"
+              "$3$",
+              "$4$",
+              "$1$",
+              "$2$"
             ],
             "correctIndex": 0,
-            "rescueTip": "y′ = 4$x^{3}$ − 4x = 4x(x − 1)(x + 1), có ba nghiệm và đạo hàm đổi dấu tại cả ba."
+            "rescueTip": "$y' = 4x^3 - 4x = 4x(x - 1)(x + 1)$, có ba nghiệm và đạo hàm đổi dấu tại cả ba."
           }
         ],
         "commonTraps": [
           {
-            "myth": "Điểm có f′($x_{0}$) = 0 luôn là điểm cực trị.",
-            "whyWrong": "Với y = $x^{3}$, y′ = 3$x^{2}$ triệt tiêu tại x = 0 nhưng y′ không đổi dấu (luôn dương), nên x = 0 chỉ là điểm uốn, không phải cực trị.",
-            "counterExample": "Với y = $x^{3}$, y′ = 3$x^{2}$ triệt tiêu tại x = 0 nhưng y′ không đổi dấu (luôn dương), nên x = 0 chỉ là điểm uốn, không phải cực trị.",
-            "correctWay": "Phải kiểm tra đạo hàm đổi dấu khi đi qua $x_{0}$, hoặc dùng tiêu chuẩn đạo hàm bậc hai khi y′($x_{0}$) = 0 và y″($x_{0}$) ≠ 0."
+            "myth": "Điểm có $f'(x_0) = 0$ luôn là điểm cực trị.",
+            "whyWrong": "Với $y = x^3$, $y' = 3x^2$ triệt tiêu tại $x = 0$ nhưng $y'$ không đổi dấu (luôn dương), nên $x = 0$ chỉ là điểm uốn, không phải cực trị.",
+            "counterExample": "Với $y = x^3$, $y' = 3x^2$ triệt tiêu tại $x = 0$ nhưng $y'$ không đổi dấu (luôn dương), nên $x = 0$ chỉ là điểm uốn, không phải cực trị.",
+            "correctWay": "Phải kiểm tra đạo hàm đổi dấu khi đi qua $x_0$, hoặc dùng tiêu chuẩn đạo hàm bậc hai khi $y'(x_0) = 0$ và $y''(x_0) \\ne 0$."
           },
           {
-            "myth": "Tiệm cận đứng chỉ cần mẫu bằng 0.",
-            "whyWrong": "Với $y=\\frac{x^2-1}{x-1}$, mẫu bằng $0$ tại $x=1$ nhưng rút gọn được $y=x+1$, nên $x=1$ chỉ là lỗ hổng, không phải tiệm cận đứng.",
-            "counterExample": "Với $y=\\frac{x^2-1}{x-1}$, mẫu bằng $0$ tại $x=1$ nhưng rút gọn được $y=x+1$, nên $x=1$ chỉ là lỗ hổng, không phải tiệm cận đứng.",
+            "myth": "Tiệm cận đứng chỉ cần mẫu bằng $0$.",
+            "whyWrong": "Với $y = \\frac{x^2 - 1}{x - 1}$, mẫu bằng $0$ tại $x = 1$ nhưng rút gọn được $y = x + 1$, nên $x = 1$ chỉ là lỗ hổng, không phải tiệm cận đứng.",
+            "counterExample": "Với $y = \\frac{x^2 - 1}{x - 1}$, mẫu bằng $0$ tại $x = 1$ nhưng rút gọn được $y = x + 1$, nên $x = 1$ chỉ là lỗ hổng, không phải tiệm cận đứng.",
             "correctWay": "Rút gọn phân thức trước; chỉ nơi mẫu triệt tiêu mà tử không triệt tiêu (hoặc triệt tiêu bậc thấp hơn) mới là tiệm cận đứng."
           },
           {
             "myth": "Cực đại luôn là giá trị lớn nhất trên toàn miền.",
-            "whyWrong": "Cực đại chỉ mang tính địa phương: y = $x^{3}$ − 3x có cực đại y(−1) = 2 nhưng khi x → +$\\infty$ thì y lớn vô hạn.",
-            "counterExample": "Cực đại chỉ mang tính địa phương: y = $x^{3}$ − 3x có cực đại y(−1) = 2 nhưng khi x → +$\\infty$ thì y lớn vô hạn.",
+            "whyWrong": "Cực đại chỉ mang tính địa phương: $y = x^3 - 3x$ có cực đại $y(-1) = 2$ nhưng khi $x \\to +\\infty$ thì $y$ lớn vô hạn.",
+            "counterExample": "Cực đại chỉ mang tính địa phương: $y = x^3 - 3x$ có cực đại $y(-1) = 2$ nhưng khi $x \\to +\\infty$ thì $y$ lớn vô hạn.",
             "correctWay": "Phân biệt cực trị địa phương với giá trị lớn nhất, nhỏ nhất trên một đoạn (cần so thêm giá trị ở hai đầu đoạn)."
           }
         ],
         "interactiveScenario": {
-          "prompt": "Bấm Phát để đầu mút $t$ chạy dọc đường cong $x=2\\cos t-\\cos 2t$, $y=2\\sin t-\\sin 2t$. Đường cong khép kín và có một mũi nhọn tại $t=0$.",
-          "paramLabel": "Tham số t",
+          "prompt": "Bấm Phát để đầu mút $t$ chạy dọc đường cong $x = 2\\cos t - \\cos 2t$, $y = 2\\sin t - \\sin 2t$. Đường cong khép kín và có một mũi nhọn tại $t = 0$.",
+          "paramLabel": "Tham số $t$",
           "unit": "",
           "min": 0,
           "max": 6.2832,
           "step": 0.02,
           "defaultValue": 0.6,
-          "formulaNote": "Thấy rằng đường cong tham số có thể không phải là đồ thị của một hàm y = f(x)."
+          "formulaNote": "Thấy rằng đường cong tham số có thể không phải là đồ thị của một hàm $y = f(x)$."
         },
         "conceptOrigin": {
           "crisis": {
             "title": "Bản đồ độ cao của một cung đường đua",
             "story": "Trước mỗi chặng đua, kỹ sư vẽ hồ sơ độ cao của đường đua: đoạn nào lên dốc, đoạn nào xuống dốc, đâu là đỉnh cao nhất để xe đạp đổ đèo, đâu là chỗ trũng, và hai đầu đường tiến tới độ cao nào. Tất cả thông tin đó nằm gọn trong dấu của đạo hàm và các đường tiệm cận. Chỉ cần vài phép tính đạo hàm, bảng biến thiên và một chút giới hạn, ta dựng được chân dung hoàn chỉnh của hàm số mà không cần vẽ hàng trăm điểm.",
-            "failedAttempt": "Cách hiểu sai thường gặp: “Điểm có $f\\prime(x_0)=0$ luôn là điểm cực trị.” Với $y=x^3$, $y\\prime=3x^2$ triệt tiêu tại $x=0$ nhưng $y\\prime$ không đổi dấu (luôn dương), nên $x=0$ chỉ là điểm uốn, không phải cực trị. Làm sao biết chính xác đỉnh dốc và chỗ trũng chỉ từ công thức đạo hàm?"
+            "failedAttempt": "Cách hiểu sai thường gặp: \"Điểm có $f'(x_0) = 0$ luôn là điểm cực trị.\" Với $y = x^3$, $y' = 3x^2$ triệt tiêu tại $x = 0$ nhưng $y'$ không đổi dấu (luôn dương), nên $x = 0$ chỉ là điểm uốn, không phải cực trị. Làm sao biết chính xác đỉnh dốc và chỗ trũng chỉ từ công thức đạo hàm?"
           },
           "invention": {
             "title": "Dấu đạo hàm và chiều biến thiên",
@@ -1285,22 +1285,22 @@
             "formulaAnatomy": [
               {
                 "symbol": "Cực trị của hàm số",
-                "meaning": "f đạt cực đại tại $x_{0}$ nếu f(x) ≤ f($x_{0}$) với mọi x gần $x_{0}$; cực tiểu nếu f(x) ≥ f($x_{0}$) với mọi x gần $x_{0}$.",
-                "ifMissing": "Điểm cao nhất hoặc thấp nhất trong một lân cận nhỏ quanh $x_{0}$."
+                "meaning": "$f$ đạt cực đại tại $x_0$ nếu $f(x) \\le f(x_0)$ với mọi $x$ gần $x_0$; cực tiểu nếu $f(x) \\ge f(x_0)$ với mọi $x$ gần $x_0$.",
+                "ifMissing": "Điểm cao nhất hoặc thấp nhất trong một lân cận nhỏ quanh $x_0$."
               },
               {
                 "symbol": "Tiệm cận",
-                "meaning": "Đường thẳng d là tiệm cận của đồ thị (C) nếu khoảng cách từ điểm trên (C) tới d tiến về 0 khi điểm đó ra xa vô hạn hoặc tiến tới một điểm đặc biệt.",
+                "meaning": "Đường thẳng $d$ là tiệm cận của đồ thị $(C)$ nếu khoảng cách từ điểm trên $(C)$ tới $d$ tiến về $0$ khi điểm đó ra xa vô hạn hoặc tiến tới một điểm đặc biệt.",
                 "ifMissing": "Đường mà đồ thị tiến sát tới nhưng không nhất thiết chạm vào."
               },
               {
                 "symbol": "Đường cong tham số",
-                "meaning": "Tập hợp điểm (x(t); y(t)) khi t biến thiên trong một miền; hệ số góc tiếp tuyến là y′(t)/x′(t) khi x′(t) ≠ 0.",
-                "ifMissing": "Vẽ đường đi của một điểm theo thời gian t thay vì theo tung độ y(x)."
+                "meaning": "Tập hợp điểm $(x(t); y(t))$ khi $t$ biến thiên trong một miền; hệ số góc tiếp tuyến là $\\frac{y'(t)}{x'(t)}$ khi $x'(t) \\ne 0$.",
+                "ifMissing": "Vẽ đường đi của một điểm theo thời gian $t$ thay vì theo tung độ $y(x)$."
               },
               {
                 "symbol": "Chiều biến thiên",
-                "meaning": "f′(x) > 0 ⇒ f tăng; f′(x) < 0 ⇒ f giảm",
+                "meaning": "$f'(x) > 0 \\Rightarrow f$ tăng; $f'(x) < 0 \\Rightarrow f$ giảm",
                 "ifMissing": "Lập bảng xét dấu đạo hàm."
               }
             ]
@@ -1309,16 +1309,16 @@
             {
               "field": "Vật lý & Kỹ thuật",
               "icon": "activity",
-              "useCase": "Khảo sát và vẽ y = $x^{3}$ − 3x",
-              "howItWorks": "Tìm khoảng đơn điệu, cực trị và vẽ phác đồ thị y = $x^{3}$ − 3x.",
-              "example": "ĐB trên (−$\\infty$; −1) và (1; +$\\infty$); NB trên (−1; 1); CĐ (−1; 2), CT (1; −2)"
+              "useCase": "Khảo sát và vẽ $y = x^3 - 3x$",
+              "howItWorks": "Tìm khoảng đơn điệu, cực trị và vẽ phác đồ thị $y = x^3 - 3x$.",
+              "example": "ĐB trên $(-\\infty; -1)$ và $(1; +\\infty)$; NB trên $(-1; 1)$; CĐ $(-1; 2)$, CT $(1; -2)$"
             },
             {
               "field": "Kinh tế & Tài chính",
               "icon": "trending-up",
-              "useCase": "Đường cong cực r = 2cos(3$\\theta$)",
-              "howItWorks": "Phân tích hình dạng đường cong r = 2cos(3$\\theta$) và tìm phạm vi góc để vẽ đủ ba cánh.",
-              "example": "Ba cánh hoa đối xứng, mỗi cánh dài 2 đơn vị, vẽ đủ khi $\\theta$ ∈ [0; $\\pi$]"
+              "useCase": "Đường cong cực $r = 2\\cos(3\\theta)$",
+              "howItWorks": "Phân tích hình dạng đường cong $r = 2\\cos(3\\theta)$ và tìm phạm vi góc để vẽ đủ ba cánh.",
+              "example": "Ba cánh hoa đối xứng, mỗi cánh dài $2$ đơn vị, vẽ đủ khi $\\theta \\in [0; \\pi]$"
             },
             {
               "field": "AI & Data Science",
@@ -1329,15 +1329,15 @@
             }
           ],
           "interactiveThought": {
-            "prompt": "Hàm số $y=x^3-3x$ đạt cực đại tại điểm nào?",
+            "prompt": "Hàm số $y = x^3 - 3x$ đạt cực đại tại điểm nào?",
             "options": [
-              "x = −1",
-              "x = 1",
-              "x = 0",
-              "x = 3"
+              "$x = -1$",
+              "$x = 1$",
+              "$x = 0$",
+              "$x = 3$"
             ],
             "correctIndex": 0,
-            "explanation": "y′ = 3(x − 1)(x + 1). Trên (−$\\infty$; −1) đạo hàm dương, trên (−1; 1) âm nên y′ đổi dấu từ + sang − tại x = −1: đó là cực đại, với y(−1) = 2."
+            "explanation": "$y' = 3(x - 1)(x + 1)$. Trên $(-\\infty; -1)$ đạo hàm dương, trên $(-1; 1)$ âm nên $y'$ đổi dấu từ $+$ sang $-$ tại $x = -1$: đó là cực đại, với $y(-1) = 2$."
           }
         }
       },
@@ -1353,12 +1353,12 @@
       "title": "Nguyên hàm",
       "description": "Đi ngược từ đạo hàm: họ nguyên hàm, bảng cơ bản, đổi biến và từng phần.",
       "accent": "violet",
-      "formulaShort": "$\\int f(x)dx = F(x) + C$",
+      "formulaShort": "$\\int f(x)\\,dx = F(x) + C$",
       "content": {
-        "overview": "Bạn cầm cuốn nhật ký ghi tốc độ tức thời của một chiếc xe tải trong suốt hành trình, nhưng trang ghi quãng đường đã bị xé mất. Muốn dựng lại quãng đường, bạn phải tìm một hàm số có đạo hàm đúng bằng hàm tốc độ ghi trong nhật ký. Bài toán đó gọi là tìm nguyên hàm. Có điều, biết tốc độ tại mọi thời điểm vẫn chưa cho biết xe xuất phát từ đâu: hai hành trình cùng tốc độ nhưng lệch nhau một quãng cố định đều hợp lệ. Vì thế nguyên hàm luôn là cả một họ, sai khác nhau một hằng số C. Đi ngược từ đạo hàm: họ nguyên hàm, bảng cơ bản, đổi biến và từng phần.",
-        "definition": "F là nguyên hàm của f trên I nếu F′(x) = f(x) với mọi x ∈ I.",
-        "formula": "$\\int f(x)dx = F(x) + C$",
-        "example": "Tính ∫2x·e^($x^{2}$) dx. → e^($x^{2}$) + C",
+        "overview": "Bạn cầm cuốn nhật ký ghi tốc độ tức thời của một chiếc xe tải trong suốt hành trình, nhưng trang ghi quãng đường đã bị xé mất. Muốn dựng lại quãng đường, bạn phải tìm một hàm số có đạo hàm đúng bằng hàm tốc độ ghi trong nhật ký. Bài toán đó gọi là tìm nguyên hàm. Có điều, biết tốc độ tại mọi thời điểm vẫn chưa cho biết xe xuất phát từ đâu: hai hành trình cùng tốc độ nhưng lệch nhau một quãng cố định đều hợp lệ. Vì thế nguyên hàm luôn là cả một họ, sai khác nhau một hằng số $C$. Đi ngược từ đạo hàm: họ nguyên hàm, bảng cơ bản, đổi biến và từng phần.",
+        "definition": "$F$ là nguyên hàm của $f$ trên $I$ nếu $F'(x) = f(x)$ với mọi $x \\in I$.",
+        "formula": "$\\int f(x)\\,dx = F(x) + C$",
+        "example": "Tính $\\int 2x \\cdot e^{x^2}\\,dx$. Kết quả: $e^{x^2} + C$.",
         "graph": {
           "expression": "x^2 + 0",
           "xMin": -3.2,
@@ -1367,143 +1367,143 @@
         },
         "realWorldAnalogy": {
           "title": "Tìm lại quãng đường từ nhật ký tốc độ",
-          "story": "Bạn cầm cuốn nhật ký ghi tốc độ tức thời của một chiếc xe tải trong suốt hành trình, nhưng trang ghi quãng đường đã bị xé mất. Muốn dựng lại quãng đường, bạn phải tìm một hàm số có đạo hàm đúng bằng hàm tốc độ ghi trong nhật ký. Bài toán đó gọi là tìm nguyên hàm. Có điều, biết tốc độ tại mọi thời điểm vẫn chưa cho biết xe xuất phát từ đâu: hai hành trình cùng tốc độ nhưng lệch nhau một quãng cố định đều hợp lệ. Vì thế nguyên hàm luôn là cả một họ, sai khác nhau một hằng số C.",
+          "story": "Bạn cầm cuốn nhật ký ghi tốc độ tức thời của một chiếc xe tải trong suốt hành trình, nhưng trang ghi quãng đường đã bị xé mất. Muốn dựng lại quãng đường, bạn phải tìm một hàm số có đạo hàm đúng bằng hàm tốc độ ghi trong nhật ký. Bài toán đó gọi là tìm nguyên hàm. Có điều, biết tốc độ tại mọi thời điểm vẫn chưa cho biết xe xuất phát từ đâu: hai hành trình cùng tốc độ nhưng lệch nhau một quãng cố định đều hợp lệ. Vì thế nguyên hàm luôn là cả một họ, sai khác nhau một hằng số $C$.",
           "mapping": [
             [
-              "f(x) trong $\\int f(x)dx$",
+              "$f(x)$ trong $\\int f(x)\\,dx$",
               "Bảng tốc độ tức thời ghi trong nhật ký"
             ],
             [
-              "Nguyên hàm F(x)",
+              "Nguyên hàm $F(x)$",
               "Hàm quãng đường dựng lại được"
             ],
             [
-              "Hằng số C",
+              "Hằng số $C$",
               "Điểm xuất phát chưa biết của xe"
             ],
             [
-              "Đổi biến u = $\\varphi$(x)",
+              "Đổi biến $u = \\varphi(x)$",
               "Đổi đơn vị đo cho khớp với bảng số liệu"
             ]
           ],
           "whyItMatters": "Nguyên hàm là bước đệm bắt buộc để tính tích phân xác định, diện tích, thể tích, công cơ học. Kỹ năng đổi biến và từng phần còn quay lại trong tích phân bội, tích phân đường ở Giải tích 2."
         },
-        "plainExplanation": "Đạo hàm là biến một hàm thành hàm khác; nguyên hàm là làm ngược lại. Ví dụ đạo hàm của $x^{2}$ là 2x, nên một nguyên hàm của 2x là $x^{2}$. Nhưng ($x^{2}$ + 5)′ cũng bằng 2x, ($x^{2}$ − 7)′ cũng vậy: mọi nguyên hàm của 2x đều có dạng $x^{2}$ + C. Vì thế kết quả luôn kèm chữ + C. Khi hàm cần tìm nguyên hàm trông phức tạp, ta thử hai cách: một là đặt một biểu thức con làm biến mới để hàm gọn lại (đổi biến); hai là tách thành tích của hai phần, một phần dễ lấy đạo hàm, phần kia dễ lấy nguyên hàm (từng phần). Muốn kiểm tra kết quả, chỉ cần lấy đạo hàm của nó xem có ra lại hàm ban đầu không.",
+        "plainExplanation": "Đạo hàm là biến một hàm thành hàm khác; nguyên hàm là làm ngược lại. Ví dụ đạo hàm của $x^2$ là $2x$, nên một nguyên hàm của $2x$ là $x^2$. Nhưng $(x^2 + 5)'$ cũng bằng $2x$, $(x^2 - 7)'$ cũng vậy: mọi nguyên hàm của $2x$ đều có dạng $x^2 + C$. Vì thế kết quả luôn kèm chữ $+ C$. Khi hàm cần tìm nguyên hàm trông phức tạp, ta thử hai cách: một là đặt một biểu thức con làm biến mới để hàm gọn lại (đổi biến); hai là tách thành tích của hai phần, một phần dễ lấy đạo hàm, phần kia dễ lấy nguyên hàm (từng phần). Muốn kiểm tra kết quả, chỉ cần lấy đạo hàm của nó xem có ra lại hàm ban đầu không.",
         "symbolGlossary": [
           {
             "symbol": "Nguyên hàm",
             "pronunciation": "Nguyên hàm",
-            "plainMeaning": "Hàm mà khi lấy đạo hàm sẽ cho lại f.",
-            "example": "F là nguyên hàm của f trên I nếu F′(x) = f(x) với mọi x ∈ I."
+            "plainMeaning": "Hàm mà khi lấy đạo hàm sẽ cho lại $f$.",
+            "example": "$F$ là nguyên hàm của $f$ trên $I$ nếu $F'(x) = f(x)$ với mọi $x \\in I$."
           },
           {
             "symbol": "Họ nguyên hàm",
             "pronunciation": "Họ nguyên hàm",
-            "plainMeaning": "Tất cả các nguyên hàm của f, đại diện bởi một hàm cộng thêm hằng số.",
-            "example": "$\\int f(x)dx$ = F(x) + C, trong đó C là hằng số tùy ý."
+            "plainMeaning": "Tất cả các nguyên hàm của $f$, đại diện bởi một hàm cộng thêm hằng số.",
+            "example": "$\\int f(x)\\,dx = F(x) + C$, trong đó $C$ là hằng số tùy ý."
           },
           {
             "symbol": "Phương pháp đổi biến",
             "pronunciation": "Phương pháp đổi biến",
             "plainMeaning": "Đặt biến mới cho phần bên trong hàm hợp để đưa về dạng trong bảng.",
-            "example": "∫f($\\varphi$(x))·$\\varphi$′(x)dx = ∫f(u)du với u = $\\varphi$(x), du = $\\varphi$′(x)dx."
+            "example": "$\\int f(\\varphi(x)) \\cdot \\varphi'(x)\\,dx = \\int f(u)\\,du$ với $u = \\varphi(x)$, $du = \\varphi'(x)\\,dx$."
           }
         ],
         "prerequisiteCheck": [
           {
-            "question": "Tìm họ nguyên hàm ∫$x^{4}$ dx.",
+            "question": "Tìm họ nguyên hàm $\\int x^4\\,dx$.",
             "options": [
-              "$x^{5}$ + C",
-              "5$x^{5}$ + C",
-              "$x^{5}$/5 + C",
-              "4$x^{3}$ + C"
+              "$x^5 + C$",
+              "$5x^5 + C$",
+              "$\\frac{x^5}{5} + C$",
+              "$4x^3 + C$"
             ],
             "correctIndex": 2,
-            "rescueTip": "Dùng công thức $\\int xⁿ dx$ = $x^n$⁺¹/(n + 1) + C với n = 4."
+            "rescueTip": "Dùng công thức $\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C$ với $n = 4$."
           },
           {
             "question": "Tìm họ nguyên hàm $\\int \\cos x\\,dx$.",
             "options": [
-              "$-\\cos x+C$",
-              "$\\sin x+C$",
-              "$-\\sin x+C$",
-              "$\\cos x+C$"
+              "$-\\cos x + C$",
+              "$\\sin x + C$",
+              "$-\\sin x + C$",
+              "$\\cos x + C$"
             ],
             "correctIndex": 1,
             "rescueTip": "Hàm nào có đạo hàm bằng $\\cos x$?"
           },
           {
-            "question": "Hàm số nào là một nguyên hàm của $f(x)=\\frac{1}{1+x^2}$?",
+            "question": "Hàm số nào là một nguyên hàm của $f(x) = \\frac{1}{1 + x^2}$?",
             "options": [
-              "arctan x",
-              "$\\ln(1+x^2)$",
-              "arcsin x",
-              "1/(2x)"
+              "$\\arctan x$",
+              "$\\ln(1 + x^2)$",
+              "$\\arcsin x$",
+              "$\\frac{1}{2x}$"
             ],
             "correctIndex": 0,
-            "rescueTip": "Nhớ bảng nguyên hàm: đạo hàm của arctan x là 1/(1 + $x^{2}$)."
+            "rescueTip": "Nhớ bảng nguyên hàm: đạo hàm của $\\arctan x$ là $\\frac{1}{1 + x^2}$."
           }
         ],
         "commonTraps": [
           {
-            "myth": "Quên hằng số C khi tính nguyên hàm.",
-            "whyWrong": "$\\int 2x dx$ = $x^{2}$ là thiếu: $x^{2}$ + 5 cũng có đạo hàm 2x. Họ nguyên hàm phải viết $x^{2}$ + C.",
-            "counterExample": "$\\int 2x dx$ = $x^{2}$ là thiếu: $x^{2}$ + 5 cũng có đạo hàm 2x. Họ nguyên hàm phải viết $x^{2}$ + C.",
-            "correctWay": "Luôn thêm + C cho mọi nguyên hàm không xác định (tích phân bất định)."
+            "myth": "Quên hằng số $C$ khi tính nguyên hàm.",
+            "whyWrong": "$\\int 2x\\,dx = x^2$ là thiếu: $x^2 + 5$ cũng có đạo hàm $2x$. Họ nguyên hàm phải viết $x^2 + C$.",
+            "counterExample": "$\\int 2x\\,dx = x^2$ là thiếu: $x^2 + 5$ cũng có đạo hàm $2x$. Họ nguyên hàm phải viết $x^2 + C$.",
+            "correctWay": "Luôn thêm $+ C$ cho mọi nguyên hàm không xác định (tích phân bất định)."
           },
           {
-            "myth": "Đổi biến mà không đổi vi phân dx.",
-            "whyWrong": "Tính ∫$(2x + 1)^{2}$ dx bằng cách viết u = 2x + 1 rồi ra $u^{3}$/3 là sai, vì du = 2dx chứ không phải dx.",
-            "counterExample": "Tính ∫$(2x + 1)^{2}$ dx bằng cách viết u = 2x + 1 rồi ra $u^{3}$/3 là sai, vì du = 2dx chứ không phải dx.",
-            "correctWay": "Sau khi đặt u = $\\varphi$(x), luôn tính du = $\\varphi$′(x)dx rồi thay cả dx lẫn phần hệ số cho khớp."
+            "myth": "Đổi biến mà không đổi vi phân $dx$.",
+            "whyWrong": "Tính $\\int (2x + 1)^2\\,dx$ bằng cách viết $u = 2x + 1$ rồi ra $\\frac{u^3}{3}$ là sai, vì $du = 2\\,dx$ chứ không phải $dx$.",
+            "counterExample": "Tính $\\int (2x + 1)^2\\,dx$ bằng cách viết $u = 2x + 1$ rồi ra $\\frac{u^3}{3}$ là sai, vì $du = 2\\,dx$ chứ không phải $dx$.",
+            "correctWay": "Sau khi đặt $u = \\varphi(x)$, luôn tính $du = \\varphi'(x)\\,dx$ rồi thay cả $dx$ lẫn phần hệ số cho khớp."
           },
           {
-            "myth": "Dùng công thức $\\int f(x)g(x)dx$ = $\\int f dx$ · $\\int g dx$.",
-            "whyWrong": "$\\int x\\cdot eˣ dx$ không bằng ($x^{2}$/2)·$e^x$. Hàm của tích không có quy tắc đơn giản, phải dùng từng phần hoặc đổi biến.",
-            "counterExample": "$\\int x\\cdot eˣ dx$ không bằng ($x^{2}$/2)·$e^x$. Hàm của tích không có quy tắc đơn giản, phải dùng từng phần hoặc đổi biến.",
+            "myth": "Dùng công thức $\\int f(x)g(x)\\,dx = \\int f\\,dx \\cdot \\int g\\,dx$.",
+            "whyWrong": "$\\int x \\cdot e^x\\,dx$ không bằng $\\frac{x^2}{2} \\cdot e^x$. Hàm của tích không có quy tắc đơn giản, phải dùng từng phần hoặc đổi biến.",
+            "counterExample": "$\\int x \\cdot e^x\\,dx$ không bằng $\\frac{x^2}{2} \\cdot e^x$. Hàm của tích không có quy tắc đơn giản, phải dùng từng phần hoặc đổi biến.",
             "correctWay": "Không có quy tắc nguyên hàm của tích; dùng từng phần, đổi biến hoặc biến đổi đại số trước."
           }
         ],
         "interactiveScenario": {
-          "prompt": "Kéo thanh trượt C để tịnh tiến đồ thị y = $x^{2}$ + C. Dù C bằng bao nhiêu, tiếp tuyến tại mỗi hoành độ x vẫn có hệ số góc 2x, tức đạo hàm không đổi.",
-          "paramLabel": "Hằng số C",
+          "prompt": "Kéo thanh trượt $C$ để tịnh tiến đồ thị $y = x^2 + C$. Dù $C$ bằng bao nhiêu, tiếp tuyến tại mỗi hoành độ $x$ vẫn có hệ số góc $2x$, tức đạo hàm không đổi.",
+          "paramLabel": "Hằng số $C$",
           "unit": "",
           "min": -5,
           "max": 5,
           "step": 0.5,
           "defaultValue": 0,
-          "formulaNote": "Hiểu vì sao nguyên hàm sai khác nhau một hằng số C và C không ảnh hưởng đạo hàm."
+          "formulaNote": "Hiểu vì sao nguyên hàm sai khác nhau một hằng số $C$ và $C$ không ảnh hưởng đạo hàm."
         },
         "conceptOrigin": {
           "crisis": {
             "title": "Tìm lại quãng đường từ nhật ký tốc độ",
-            "story": "Bạn cầm cuốn nhật ký ghi tốc độ tức thời của một chiếc xe tải trong suốt hành trình, nhưng trang ghi quãng đường đã bị xé mất. Muốn dựng lại quãng đường, bạn phải tìm một hàm số có đạo hàm đúng bằng hàm tốc độ ghi trong nhật ký. Bài toán đó gọi là tìm nguyên hàm. Có điều, biết tốc độ tại mọi thời điểm vẫn chưa cho biết xe xuất phát từ đâu: hai hành trình cùng tốc độ nhưng lệch nhau một quãng cố định đều hợp lệ. Vì thế nguyên hàm luôn là cả một họ, sai khác nhau một hằng số C.",
-            "failedAttempt": "Cách hiểu sai thường gặp: “Quên hằng số $C$ khi tính nguyên hàm.” $\\int 2x\\,dx=x^2$ là thiếu: $x^2+5$ cũng có đạo hàm $2x$. Họ nguyên hàm phải viết $x^2+C$. Vì sao một hàm số lại có vô số nguyên hàm, và hằng số $C$ có ý nghĩa gì trong thực tế?"
+            "story": "Bạn cầm cuốn nhật ký ghi tốc độ tức thời của một chiếc xe tải trong suốt hành trình, nhưng trang ghi quãng đường đã bị xé mất. Muốn dựng lại quãng đường, bạn phải tìm một hàm số có đạo hàm đúng bằng hàm tốc độ ghi trong nhật ký. Bài toán đó gọi là tìm nguyên hàm. Có điều, biết tốc độ tại mọi thời điểm vẫn chưa cho biết xe xuất phát từ đâu: hai hành trình cùng tốc độ nhưng lệch nhau một quãng cố định đều hợp lệ. Vì thế nguyên hàm luôn là cả một họ, sai khác nhau một hằng số $C$.",
+            "failedAttempt": "Cách hiểu sai thường gặp: \"Quên hằng số $C$ khi tính nguyên hàm.\" $\\int 2x\\,dx = x^2$ là thiếu: $x^2 + 5$ cũng có đạo hàm $2x$. Họ nguyên hàm phải viết $x^2 + C$. Vì sao một hàm số lại có vô số nguyên hàm, và hằng số $C$ có ý nghĩa gì trong thực tế?"
           },
           "invention": {
             "title": "Cấu trúc họ nguyên hàm",
-            "ahaMoment": "Đạo hàm là biến một hàm thành hàm khác; nguyên hàm là làm ngược lại. Ví dụ đạo hàm của $x^{2}$ là 2x, nên một nguyên hàm của 2x là $x^{2}$. Nhưng ($x^{2}$ + 5)′ cũng bằng 2x, ($x^{2}$ − 7)′ cũng vậy: mọi nguyên hàm của 2x đều có dạng $x^{2}$ + C. Vì thế kết quả luôn kèm chữ + C. Khi hàm cần tìm nguyên hàm trông phức tạp, ta thử hai cách: một là đặt một biểu thức con làm biến mới để hàm gọn lại (đổi biến); hai là tách thành tích của hai phần, một phần dễ lấy đạo hàm, phần kia dễ lấy nguyên hàm (từng phần). Muốn kiểm tra kết quả, chỉ cần lấy đạo hàm của nó xem có ra lại hàm ban đầu không.",
+            "ahaMoment": "Đạo hàm là biến một hàm thành hàm khác; nguyên hàm là làm ngược lại. Ví dụ đạo hàm của $x^2$ là $2x$, nên một nguyên hàm của $2x$ là $x^2$. Nhưng $(x^2 + 5)'$ cũng bằng $2x$, $(x^2 - 7)'$ cũng vậy: mọi nguyên hàm của $2x$ đều có dạng $x^2 + C$. Vì thế kết quả luôn kèm chữ $+ C$. Khi hàm cần tìm nguyên hàm trông phức tạp, ta thử hai cách: một là đặt một biểu thức con làm biến mới để hàm gọn lại (đổi biến); hai là tách thành tích của hai phần, một phần dễ lấy đạo hàm, phần kia dễ lấy nguyên hàm (từng phần). Muốn kiểm tra kết quả, chỉ cần lấy đạo hàm của nó xem có ra lại hàm ban đầu không.",
             "era": "Toán học cổ điển → Giải tích hiện đại",
             "formulaAnatomy": [
               {
                 "symbol": "Nguyên hàm",
-                "meaning": "F là nguyên hàm của f trên I nếu F′(x) = f(x) với mọi x ∈ I.",
-                "ifMissing": "Hàm mà khi lấy đạo hàm sẽ cho lại f."
+                "meaning": "$F$ là nguyên hàm của $f$ trên $I$ nếu $F'(x) = f(x)$ với mọi $x \\in I$.",
+                "ifMissing": "Hàm mà khi lấy đạo hàm sẽ cho lại $f$."
               },
               {
                 "symbol": "Họ nguyên hàm",
-                "meaning": "$\\int f(x)dx$ = F(x) + C, trong đó C là hằng số tùy ý.",
-                "ifMissing": "Tất cả các nguyên hàm của f, đại diện bởi một hàm cộng thêm hằng số."
+                "meaning": "$\\int f(x)\\,dx = F(x) + C$, trong đó $C$ là hằng số tùy ý.",
+                "ifMissing": "Tất cả các nguyên hàm của $f$, đại diện bởi một hàm cộng thêm hằng số."
               },
               {
                 "symbol": "Phương pháp đổi biến",
-                "meaning": "∫f($\\varphi$(x))·$\\varphi$′(x)dx = ∫f(u)du với u = $\\varphi$(x), du = $\\varphi$′(x)dx.",
+                "meaning": "$\\int f(\\varphi(x)) \\cdot \\varphi'(x)\\,dx = \\int f(u)\\,du$ với $u = \\varphi(x)$, $du = \\varphi'(x)\\,dx$.",
                 "ifMissing": "Đặt biến mới cho phần bên trong hàm hợp để đưa về dạng trong bảng."
               },
               {
                 "symbol": "Lũy thừa",
-                "meaning": "$\\int x^n\\,dx=\\frac{x^{n+1}}{n+1}+C$ ($n\\ne-1$); $\\int\\frac{dx}{x}=\\ln|x|+C$.",
-                "ifMissing": "Trường hợp n = −1 cho logarit."
+                "meaning": "$\\int x^n\\,dx = \\frac{x^{n+1}}{n+1} + C$ ($n \\ne -1$); $\\int \\frac{dx}{x} = \\ln|x| + C$.",
+                "ifMissing": "Trường hợp $n = -1$ cho logarit."
               }
             ]
           },
@@ -1512,34 +1512,34 @@
               "field": "Vật lý & Kỹ thuật",
               "icon": "activity",
               "useCase": "Đổi biến với hàm mũ",
-              "howItWorks": "Tính ∫2x·e^($x^{2}$) dx.",
-              "example": "e^($x^{2}$) + C"
+              "howItWorks": "Tính $\\int 2x \\cdot e^{x^2}\\,dx$.",
+              "example": "$e^{x^2} + C$"
             },
             {
               "field": "Kinh tế & Tài chính",
               "icon": "trending-up",
               "useCase": "Từng phần với logarit",
-              "howItWorks": "Tính $\\int \\ln x\\,dx$ ($x>0$).",
-              "example": "$x\\ln x-x+C$."
+              "howItWorks": "Tính $\\int \\ln x\\,dx$ ($x > 0$).",
+              "example": "$x\\ln x - x + C$."
             },
             {
               "field": "AI & Data Science",
               "icon": "cpu",
               "useCase": "Nguyên hàm",
               "howItWorks": "Nguyên hàm là bước đệm bắt buộc để tính tích phân xác định, diện tích, thể tích, công cơ học. Kỹ năng đổi biến và từng phần còn quay lại trong tích phân bội, tích phân đường ở Giải tích 2.",
-              "example": "Hiểu nguyên hàm là họ hàm có đạo hàm bằng f, thuộc bảng nguyên hàm cơ bản và thành thạo hai phương pháp đổi biến, từng phần."
+              "example": "Hiểu nguyên hàm là họ hàm có đạo hàm bằng $f$, thuộc bảng nguyên hàm cơ bản và thành thạo hai phương pháp đổi biến, từng phần."
             }
           ],
           "interactiveThought": {
-            "prompt": "Tìm họ nguyên hàm ∫$x^{4}$ dx.",
+            "prompt": "Tìm họ nguyên hàm $\\int x^4\\,dx$.",
             "options": [
-              "4$x^{3}$ + C",
-              "$x^{5}$ + C",
-              "5$x^{5}$ + C",
-              "$x^{5}$/5 + C"
+              "$4x^3 + C$",
+              "$x^5 + C$",
+              "$5x^5 + C$",
+              "$\\frac{x^5}{5} + C$"
             ],
             "correctIndex": 3,
-            "explanation": "Với n = 4: ∫$x^{4}$ dx = $x^{5}$/5 + C. Kiểm tra: ($x^{5}$/5)′ = 5$x^{4}$/5 = $x^{4}$."
+            "explanation": "Với $n = 4$: $\\int x^4\\,dx = \\frac{x^5}{5} + C$. Kiểm tra: $\\left(\\frac{x^5}{5}\\right)' = \\frac{5x^4}{5} = x^4$."
           }
         }
       },
@@ -1555,12 +1555,12 @@
       "title": "Tích phân xác định và ứng dụng",
       "description": "Tổng Riemann, định lý Newton – Leibniz, diện tích, thể tích và quãng đường.",
       "accent": "violet",
-      "formulaShort": "$\\int_a^b f(x)dx = F(b) - F(a)$",
+      "formulaShort": "$\\int_a^b f(x)\\,dx = F(b) - F(a)$",
       "content": {
-        "overview": "Một mảnh vườn có một cạnh lượn theo đường cong y = f(x) nên không thể áp công thức hình chữ nhật hay hình thang. Người ta chia mảnh đất thành nhiều dải đứng nhỏ, mỗi dải xấp xỉ một hình chữ nhật có chiều cao f(xᵢ) và bề rộng Δx. Cộng diện tích các hình chữ nhật lại được một giá trị gần đúng; càng chia mảnh nhỏ, tổng càng tiến sát diện tích thật. Giới hạn của tổng đó là tích phân xác định $\\int_a^b f(x)dx$. Và điều kỳ diệu là định lý Newton – Leibniz cho phép tính nó chỉ bằng cách lấy nguyên hàm rồi trừ hai đầu. Tổng Riemann, định lý Newton – Leibniz, diện tích, thể tích và quãng đường.",
-        "definition": "Tích phân xác định được định nghĩa bằng tổng Riemann: $$\\int_a^b f(x)\\,dx=\\lim_{n\\to\\infty}\\sum_{i=1}^{n}f(\\xi_i)\\frac{b-a}{n},$$ nếu giới hạn này tồn tại và không phụ thuộc cách chọn $\\xi_i$.",
-        "formula": "$\\int_a^b f(x)dx = F(b) - F(a)$",
-        "example": "Tính $\\int_0^1x^2\\,dx$ và $\\int_0^\\pi\\sin x\\,dx$. Kết quả: $\\int_0^1x^2\\,dx=\\frac13$; $\\int_0^\\pi\\sin x\\,dx=2$.",
+        "overview": "Một mảnh vườn có một cạnh lượn theo đường cong $y = f(x)$ nên không thể áp công thức hình chữ nhật hay hình thang. Người ta chia mảnh đất thành nhiều dải đứng nhỏ, mỗi dải xấp xỉ một hình chữ nhật có chiều cao $f(x_i)$ và bề rộng $\\Delta x$. Cộng diện tích các hình chữ nhật lại được một giá trị gần đúng; càng chia mảnh nhỏ, tổng càng tiến sát diện tích thật. Giới hạn của tổng đó là tích phân xác định $\\int_a^b f(x)\\,dx$. Và điều kỳ diệu là định lý Newton – Leibniz cho phép tính nó chỉ bằng cách lấy nguyên hàm rồi trừ hai đầu. Tổng Riemann, định lý Newton – Leibniz, diện tích, thể tích và quãng đường.",
+        "definition": "Tích phân xác định được định nghĩa bằng tổng Riemann: $\\int_a^b f(x)\\,dx = \\lim_{n \\to \\infty} \\sum_{i=1}^{n} f(\\xi_i)\\frac{b - a}{n}$, nếu giới hạn này tồn tại và không phụ thuộc cách chọn $\\xi_i$.",
+        "formula": "$\\int_a^b f(x)\\,dx = F(b) - F(a)$",
+        "example": "Tính $\\int_0^1 x^2\\,dx$ và $\\int_0^\\pi \\sin x\\,dx$. Kết quả: $\\int_0^1 x^2\\,dx = \\frac{1}{3}$; $\\int_0^\\pi \\sin x\\,dx = 2$.",
         "graph": {
           "expression": "x^2",
           "xMin": -3,
@@ -1569,143 +1569,143 @@
         },
         "realWorldAnalogy": {
           "title": "Cắt mảnh đất cong thành những dải đứng",
-          "story": "Một mảnh vườn có một cạnh lượn theo đường cong y = f(x) nên không thể áp công thức hình chữ nhật hay hình thang. Người ta chia mảnh đất thành nhiều dải đứng nhỏ, mỗi dải xấp xỉ một hình chữ nhật có chiều cao f(xᵢ) và bề rộng Δx. Cộng diện tích các hình chữ nhật lại được một giá trị gần đúng; càng chia mảnh nhỏ, tổng càng tiến sát diện tích thật. Giới hạn của tổng đó là tích phân xác định $\\int_a^b f(x)dx$. Và điều kỳ diệu là định lý Newton – Leibniz cho phép tính nó chỉ bằng cách lấy nguyên hàm rồi trừ hai đầu.",
+          "story": "Một mảnh vườn có một cạnh lượn theo đường cong $y = f(x)$ nên không thể áp công thức hình chữ nhật hay hình thang. Người ta chia mảnh đất thành nhiều dải đứng nhỏ, mỗi dải xấp xỉ một hình chữ nhật có chiều cao $f(x_i)$ và bề rộng $\\Delta x$. Cộng diện tích các hình chữ nhật lại được một giá trị gần đúng; càng chia mảnh nhỏ, tổng càng tiến sát diện tích thật. Giới hạn của tổng đó là tích phân xác định $\\int_a^b f(x)\\,dx$. Và điều kỳ diệu là định lý Newton – Leibniz cho phép tính nó chỉ bằng cách lấy nguyên hàm rồi trừ hai đầu.",
           "mapping": [
             [
-              "Δx",
+              "$\\Delta x$",
               "Bề rộng của một dải đất nhỏ"
             ],
             [
-              "f(xᵢ)·Δx",
-              "Diện tích xấp xỉ của dải thứ i (coi như hình chữ nhật)"
+              "$f(x_i) \\cdot \\Delta x$",
+              "Diện tích xấp xỉ của dải thứ $i$ (coi như hình chữ nhật)"
             ],
             [
-              "Σ f(xᵢ)Δx",
+              "$\\sum f(x_i)\\Delta x$",
               "Tổng diện tích các dải"
             ],
             [
-              "$\\int_a^b f(x)dx$",
+              "$\\int_a^b f(x)\\,dx$",
               "Diện tích chính xác khi số dải tăng vô hạn"
             ]
           ],
           "whyItMatters": "Tích phân xác định đo tổng lượng cộng dồn: diện tích, thể tích, quãng đường từ vận tốc, công từ lực, khối lượng từ mật độ. Đây cũng là bản lề nối Giải tích 1 với tích phân bội và tích phân đường ở Giải tích 2."
         },
-        "plainExplanation": "Hãy tưởng tượng bạn lát sàn một căn phòng có một bức tường cong. Bạn cắt sàn thành nhiều dải chữ nhật song song, mỗi dải cao bằng chiều cao bức tường tại vị trí đó, rộng thật nhỏ. Diện tích từng dải là cao nhân rộng; cộng tất cả lại được diện tích gần đúng. Cắt càng mảnh, chỗ phình ra chỗ hụt vào càng ít, tổng càng sát diện tích thật. Thay vì cộng hàng triệu dải, Newton và Leibniz chỉ ra mẹo: tìm một hàm có đạo hàm bằng chiều cao bức tường, rồi lấy giá trị ở đầu phải trừ đầu trái. Với quãng đường, tích phân của vận tốc theo thời gian cho quãng đường đi được; với vật thể tròn xoay, mỗi lát cắt là một đĩa tròn bán kính f(x) nên thể tích lát mỏng là $\\pi$f$(x)^{2}$dx.",
+        "plainExplanation": "Hãy tưởng tượng bạn lát sàn một căn phòng có một bức tường cong. Bạn cắt sàn thành nhiều dải chữ nhật song song, mỗi dải cao bằng chiều cao bức tường tại vị trí đó, rộng thật nhỏ. Diện tích từng dải là cao nhân rộng; cộng tất cả lại được diện tích gần đúng. Cắt càng mảnh, chỗ phình ra chỗ hụt vào càng ít, tổng càng sát diện tích thật. Thay vì cộng hàng triệu dải, Newton và Leibniz chỉ ra mẹo: tìm một hàm có đạo hàm bằng chiều cao bức tường, rồi lấy giá trị ở đầu phải trừ đầu trái. Với quãng đường, tích phân của vận tốc theo thời gian cho quãng đường đi được; với vật thể tròn xoay, mỗi lát cắt là một đĩa tròn bán kính $f(x)$ nên thể tích lát mỏng là $\\pi f(x)^2\\,dx$.",
         "symbolGlossary": [
           {
             "symbol": "Tích phân xác định",
             "pronunciation": "Tích phân xác định",
-            "plainMeaning": "Tổng diện tích đại số của vô số dải mỏng nằm giữa a và b.",
-            "example": "Tích phân xác định được định nghĩa bằng tổng Riemann: $$\\int_a^b f(x)\\,dx=\\lim_{n\\to\\infty}\\sum_{i=1}^{n}f(\\xi_i)\\frac{b-a}{n},$$ nếu giới hạn này tồn tại và không phụ thuộc cách chọn $\\xi_i$."
+            "plainMeaning": "Tổng diện tích đại số của vô số dải mỏng nằm giữa $a$ và $b$.",
+            "example": "Tích phân xác định được định nghĩa bằng tổng Riemann: $\\int_a^b f(x)\\,dx = \\lim_{n \\to \\infty} \\sum_{i=1}^{n} f(\\xi_i)\\frac{b - a}{n}$, nếu giới hạn này tồn tại và không phụ thuộc cách chọn $\\xi_i$."
           },
           {
             "symbol": "Diện tích hình phẳng",
             "pronunciation": "Diện tích hình phẳng",
             "plainMeaning": "Lấy hàm trên trừ hàm dưới rồi tích phân trên đoạn giao nhau.",
-            "example": "S = $\\int_a^b |f(x) - g(x)|dx$; nếu f ≥ g trên [a; b] thì S = $\\int_a^b [f(x) - g(x)]dx$."
+            "example": "$S = \\int_a^b |f(x) - g(x)|\\,dx$; nếu $f \\ge g$ trên $[a; b]$ thì $S = \\int_a^b [f(x) - g(x)]\\,dx$."
           },
           {
             "symbol": "Thể tích tròn xoay",
             "pronunciation": "Thể tích tròn xoay",
-            "plainMeaning": "Mỗi lát cắt vuông góc trục Ox là một đĩa tròn bán kính f(x).",
-            "example": "V = $\\pi$∫ₐᵇ f$(x)^{2}$dx khi quay hình phẳng 0 ≤ y ≤ f(x), a ≤ x ≤ b quanh trục Ox."
+            "plainMeaning": "Mỗi lát cắt vuông góc trục $Ox$ là một đĩa tròn bán kính $f(x)$.",
+            "example": "$V = \\pi \\int_a^b f(x)^2\\,dx$ khi quay hình phẳng $0 \\le y \\le f(x)$, $a \\le x \\le b$ quanh trục $Ox$."
           }
         ],
         "prerequisiteCheck": [
           {
-            "question": "Tính ∫₀¹ $x^{2}$ dx.",
+            "question": "Tính $\\int_0^1 x^2\\,dx$.",
             "options": [
-              "1/2",
-              "1",
-              "0",
-              "1/3"
+              "$\\frac{1}{2}$",
+              "$1$",
+              "$0$",
+              "$\\frac{1}{3}$"
             ],
             "correctIndex": 3,
-            "rescueTip": "Nguyên hàm $x^{3}$/3, thay cận 1 và 0."
+            "rescueTip": "Nguyên hàm là $\\frac{x^3}{3}$, thay cận $1$ và $0$."
           },
           {
-            "question": "Tính $\\int_0^\\pi\\sin x\\,dx$.",
+            "question": "Tính $\\int_0^\\pi \\sin x\\,dx$.",
             "options": [
-              "1",
-              "−2",
-              "2",
-              "0"
+              "$1$",
+              "$-2$",
+              "$2$",
+              "$0$"
             ],
             "correctIndex": 2,
-            "rescueTip": "Nguyên hàm của $\\sin x$ là $-\\cos x$; $\\cos\\pi=-1$, $\\cos0=1$."
+            "rescueTip": "Nguyên hàm của $\\sin x$ là $-\\cos x$; $\\cos \\pi = -1$, $\\cos 0 = 1$."
           },
           {
-            "question": "Diện tích hình phẳng giới hạn bởi $y=x$ và $y=x^2$ trên đoạn $[0,1]$ bằng bao nhiêu?",
+            "question": "Diện tích hình phẳng giới hạn bởi $y = x$ và $y = x^2$ trên đoạn $[0, 1]$ bằng bao nhiêu?",
             "options": [
-              "1/3",
-              "1/2",
-              "5/6",
-              "1/6"
+              "$\\frac{1}{3}$",
+              "$\\frac{1}{2}$",
+              "$\\frac{5}{6}$",
+              "$\\frac{1}{6}$"
             ],
             "correctIndex": 3,
-            "rescueTip": "Trên [0; 1], x ≥ $x^{2}$ nên lấy x trừ $x^{2}$ rồi tích phân."
+            "rescueTip": "Trên $[0; 1]$, $x \\ge x^2$ nên lấy $x$ trừ $x^2$ rồi tích phân."
           }
         ],
         "commonTraps": [
           {
             "myth": "Tích phân xác định luôn cho diện tích dương.",
-            "whyWrong": "$\\int_0^\\pi\\sin x\\,dx=2$ nhưng $\\int_{-\\pi}^0\\sin x\\,dx=-2$: phần đồ thị nằm dưới trục hoành được tính là diện tích đại số âm.",
-            "counterExample": "$\\int_0^\\pi\\sin x\\,dx=2$ nhưng $\\int_{-\\pi}^0\\sin x\\,dx=-2$: phần đồ thị nằm dưới trục hoành được tính là diện tích đại số âm.",
-            "correctWay": "Muốn tính diện tích hình học, lấy $\\int |f(x)|dx$ hoặc tách khoảng theo dấu của f."
+            "whyWrong": "$\\int_0^\\pi \\sin x\\,dx = 2$ nhưng $\\int_{-\\pi}^0 \\sin x\\,dx = -2$: phần đồ thị nằm dưới trục hoành được tính là diện tích đại số âm.",
+            "counterExample": "$\\int_0^\\pi \\sin x\\,dx = 2$ nhưng $\\int_{-\\pi}^0 \\sin x\\,dx = -2$: phần đồ thị nằm dưới trục hoành được tính là diện tích đại số âm.",
+            "correctWay": "Muốn tính diện tích hình học, lấy $\\int |f(x)|\\,dx$ hoặc tách khoảng theo dấu của $f$."
           },
           {
-            "myth": "Diện tích giữa hai đường cong là ∫(f + g) hoặc quên xét hàm nào nằm trên.",
-            "whyWrong": "Với y = x và y = $x^{2}$ trên [0; 1], nếu lấy ∫($x^{2}$ − x)dx sẽ ra −1/6, còn ∫(x + $x^{2}$)dx ra 5/6. Đúng phải là ∫(x − $x^{2}$)dx = 1/6.",
-            "counterExample": "Với y = x và y = $x^{2}$ trên [0; 1], nếu lấy ∫($x^{2}$ − x)dx sẽ ra −1/6, còn ∫(x + $x^{2}$)dx ra 5/6. Đúng phải là ∫(x − $x^{2}$)dx = 1/6.",
+            "myth": "Diện tích giữa hai đường cong là $\\int (f + g)$ hoặc quên xét hàm nào nằm trên.",
+            "whyWrong": "Với $y = x$ và $y = x^2$ trên $[0; 1]$, nếu lấy $\\int (x^2 - x)\\,dx$ sẽ ra $-\\frac{1}{6}$, còn $\\int (x + x^2)\\,dx$ ra $\\frac{5}{6}$. Đúng phải là $\\int (x - x^2)\\,dx = \\frac{1}{6}$.",
+            "counterExample": "Với $y = x$ và $y = x^2$ trên $[0; 1]$, nếu lấy $\\int (x^2 - x)\\,dx$ sẽ ra $-\\frac{1}{6}$, còn $\\int (x + x^2)\\,dx$ ra $\\frac{5}{6}$. Đúng phải là $\\int (x - x^2)\\,dx = \\frac{1}{6}$.",
             "correctWay": "Vẽ phác nhanh hai đường, xác định hàm trên trừ hàm dưới, tìm giao điểm làm cận."
           },
           {
             "myth": "Khi đổi biến trong tích phân xác định lại trả về biến cũ rồi giữ cận cũ.",
-            "whyWrong": "Đặt u = 2x cho ∫₀¹ x·e^($x^{2}$)dx: nếu viết kết quả theo x mà vẫn thay 0 và 1 sẽ sai. Phải đổi cận: x = 0 ⇒ u = 0; x = 1 ⇒ u = 1 (với u = $x^{2}$).",
-            "counterExample": "Đặt u = 2x cho ∫₀¹ x·e^($x^{2}$)dx: nếu viết kết quả theo x mà vẫn thay 0 và 1 sẽ sai. Phải đổi cận: x = 0 ⇒ u = 0; x = 1 ⇒ u = 1 (với u = $x^{2}$).",
+            "whyWrong": "Đặt $u = x^2$ cho $\\int_0^1 x \\cdot e^{x^2}\\,dx$: nếu viết kết quả theo $x$ mà vẫn thay cận $u$ sẽ sai. Phải đổi cận: $x = 0 \\Rightarrow u = 0$; $x = 1 \\Rightarrow u = 1$.",
+            "counterExample": "Đặt $u = x^2$ cho $\\int_0^1 x \\cdot e^{x^2}\\,dx$: nếu viết kết quả theo $x$ mà vẫn thay cận $u$ sẽ sai. Phải đổi cận: $x = 0 \\Rightarrow u = 0$; $x = 1 \\Rightarrow u = 1$.",
             "correctWay": "Đổi biến thì đổi luôn cận, hoặc trả về biến cũ rồi mới thay cận ban đầu."
           }
         ],
         "interactiveScenario": {
-          "prompt": "Bấm Phát (hoặc kéo số dải nếu có) để tăng số hình chữ nhật: các dải mỏng dần và tổng Riemann $S_{n}$ tiến sát tích phân của f(x) = 0,5$x^{2}$ + 1 trên [0; 3].",
-          "paramLabel": "Số khoảng chia n",
+          "prompt": "Bấm Phát (hoặc kéo số dải nếu có) để tăng số hình chữ nhật: các dải mỏng dần và tổng Riemann $S_n$ tiến sát tích phân của $f(x) = 0{,}5x^2 + 1$ trên $[0; 3]$.",
+          "paramLabel": "Số khoảng chia $n$",
           "unit": "",
           "min": 1,
           "max": 24,
           "step": 1,
           "defaultValue": 6,
-          "formulaNote": "Thấy tổng Riemann hội tụ về tích phân xác định khi n → $\\infty$."
+          "formulaNote": "Thấy tổng Riemann hội tụ về tích phân xác định khi $n \\to \\infty$."
         },
         "conceptOrigin": {
           "crisis": {
             "title": "Cắt mảnh đất cong thành những dải đứng",
-            "story": "Một mảnh vườn có một cạnh lượn theo đường cong y = f(x) nên không thể áp công thức hình chữ nhật hay hình thang. Người ta chia mảnh đất thành nhiều dải đứng nhỏ, mỗi dải xấp xỉ một hình chữ nhật có chiều cao f(xᵢ) và bề rộng Δx. Cộng diện tích các hình chữ nhật lại được một giá trị gần đúng; càng chia mảnh nhỏ, tổng càng tiến sát diện tích thật. Giới hạn của tổng đó là tích phân xác định $\\int_a^b f(x)dx$. Và điều kỳ diệu là định lý Newton – Leibniz cho phép tính nó chỉ bằng cách lấy nguyên hàm rồi trừ hai đầu.",
-            "failedAttempt": "Cách hiểu sai thường gặp: “Tích phân xác định luôn cho diện tích dương.” $\\int_0^\\pi\\sin x\\,dx=2$ nhưng $\\int_{-\\pi}^0\\sin x\\,dx=-2$: phần đồ thị nằm dưới trục hoành được tính là diện tích đại số âm. Vì sao một tổng của hàng nghìn hình chữ nhật lại cho diện tích chính xác của đường cong?"
+            "story": "Một mảnh vườn có một cạnh lượn theo đường cong $y = f(x)$ nên không thể áp công thức hình chữ nhật hay hình thang. Người ta chia mảnh đất thành nhiều dải đứng nhỏ, mỗi dải xấp xỉ một hình chữ nhật có chiều cao $f(x_i)$ và bề rộng $\\Delta x$. Cộng diện tích các hình chữ nhật lại được một giá trị gần đúng; càng chia mảnh nhỏ, tổng càng tiến sát diện tích thật. Giới hạn của tổng đó là tích phân xác định $\\int_a^b f(x)\\,dx$. Và điều kỳ diệu là định lý Newton – Leibniz cho phép tính nó chỉ bằng cách lấy nguyên hàm rồi trừ hai đầu.",
+            "failedAttempt": "Cách hiểu sai thường gặp: \"Tích phân xác định luôn cho diện tích dương.\" $\\int_0^\\pi \\sin x\\,dx = 2$ nhưng $\\int_{-\\pi}^0 \\sin x\\,dx = -2$: phần đồ thị nằm dưới trục hoành được tính là diện tích đại số âm. Vì sao một tổng của hàng nghìn hình chữ nhật lại cho diện tích chính xác của đường cong?"
           },
           "invention": {
             "title": "Newton – Leibniz",
-            "ahaMoment": "Hãy tưởng tượng bạn lát sàn một căn phòng có một bức tường cong. Bạn cắt sàn thành nhiều dải chữ nhật song song, mỗi dải cao bằng chiều cao bức tường tại vị trí đó, rộng thật nhỏ. Diện tích từng dải là cao nhân rộng; cộng tất cả lại được diện tích gần đúng. Cắt càng mảnh, chỗ phình ra chỗ hụt vào càng ít, tổng càng sát diện tích thật. Thay vì cộng hàng triệu dải, Newton và Leibniz chỉ ra mẹo: tìm một hàm có đạo hàm bằng chiều cao bức tường, rồi lấy giá trị ở đầu phải trừ đầu trái. Với quãng đường, tích phân của vận tốc theo thời gian cho quãng đường đi được; với vật thể tròn xoay, mỗi lát cắt là một đĩa tròn bán kính f(x) nên thể tích lát mỏng là $\\pi$f$(x)^{2}$dx.",
+            "ahaMoment": "Hãy tưởng tượng bạn lát sàn một căn phòng có một bức tường cong. Bạn cắt sàn thành nhiều dải chữ nhật song song, mỗi dải cao bằng chiều cao bức tường tại vị trí đó, rộng thật nhỏ. Diện tích từng dải là cao nhân rộng; cộng tất cả lại được diện tích gần đúng. Cắt càng mảnh, chỗ phình ra chỗ hụt vào càng ít, tổng càng sát diện tích thật. Thay vì cộng hàng triệu dải, Newton và Leibniz chỉ ra mẹo: tìm một hàm có đạo hàm bằng chiều cao bức tường, rồi lấy giá trị ở đầu phải trừ đầu trái. Với quãng đường, tích phân của vận tốc theo thời gian cho quãng đường đi được; với vật thể tròn xoay, mỗi lát cắt là một đĩa tròn bán kính $f(x)$ nên thể tích lát mỏng là $\\pi f(x)^2\\,dx$.",
             "era": "Toán học cổ điển → Giải tích hiện đại",
             "formulaAnatomy": [
               {
                 "symbol": "Tích phân xác định",
-                "meaning": "$$\\int_a^b f(x)\\,dx=\\lim_{n\\to\\infty}\\sum_{i=1}^{n}f(\\xi_i)\\frac{b-a}{n},$$ nếu giới hạn này tồn tại và không phụ thuộc cách chọn $\\xi_i$.",
-                "ifMissing": "Tổng diện tích đại số của vô số dải mỏng nằm giữa a và b."
+                "meaning": "$\\int_a^b f(x)\\,dx = \\lim_{n \\to \\infty} \\sum_{i=1}^{n} f(\\xi_i)\\frac{b - a}{n}$, nếu giới hạn này tồn tại và không phụ thuộc cách chọn $\\xi_i$.",
+                "ifMissing": "Tổng diện tích đại số của vô số dải mỏng nằm giữa $a$ và $b$."
               },
               {
                 "symbol": "Diện tích hình phẳng",
-                "meaning": "S = $\\int_a^b |f(x) - g(x)|dx$; nếu f ≥ g trên [a; b] thì S = $\\int_a^b [f(x) - g(x)]dx$.",
+                "meaning": "$S = \\int_a^b |f(x) - g(x)|\\,dx$; nếu $f \\ge g$ trên $[a; b]$ thì $S = \\int_a^b [f(x) - g(x)]\\,dx$.",
                 "ifMissing": "Lấy hàm trên trừ hàm dưới rồi tích phân trên đoạn giao nhau."
               },
               {
                 "symbol": "Thể tích tròn xoay",
-                "meaning": "V = $\\pi$∫ₐᵇ f$(x)^{2}$dx khi quay hình phẳng 0 ≤ y ≤ f(x), a ≤ x ≤ b quanh trục Ox.",
-                "ifMissing": "Mỗi lát cắt vuông góc trục Ox là một đĩa tròn bán kính f(x)."
+                "meaning": "$V = \\pi \\int_a^b f(x)^2\\,dx$ khi quay hình phẳng $0 \\le y \\le f(x)$, $a \\le x \\le b$ quanh trục $Ox$.",
+                "ifMissing": "Mỗi lát cắt vuông góc trục $Ox$ là một đĩa tròn bán kính $f(x)$."
               },
               {
                 "symbol": "Newton – Leibniz",
-                "meaning": "$\\int_a^b f(x)dx$ = F(b) − F(a)",
-                "ifMissing": "F là một nguyên hàm bất kỳ của f."
+                "meaning": "$\\int_a^b f(x)\\,dx = F(b) - F(a)$",
+                "ifMissing": "$F$ là một nguyên hàm bất kỳ của $f$."
               }
             ]
           },
@@ -1714,15 +1714,15 @@
               "field": "Vật lý & Kỹ thuật",
               "icon": "activity",
               "useCase": "Tính tích phân bằng Newton – Leibniz",
-              "howItWorks": "Tính $\\int_0^1x^2\\,dx$ và $\\int_0^\\pi\\sin x\\,dx$.",
-              "example": "$\\int_0^1x^2\\,dx=\\frac13$; $\\int_0^\\pi\\sin x\\,dx=2$."
+              "howItWorks": "Tính $\\int_0^1 x^2\\,dx$ và $\\int_0^\\pi \\sin x\\,dx$.",
+              "example": "$\\int_0^1 x^2\\,dx = \\frac{1}{3}$; $\\int_0^\\pi \\sin x\\,dx = 2$."
             },
             {
               "field": "Kinh tế & Tài chính",
               "icon": "trending-up",
               "useCase": "Thể tích vật thể tròn xoay",
-              "howItWorks": "Tính thể tích khối tạo bởi quay hình phẳng 0 ≤ y ≤ √x, 0 ≤ x ≤ 4 quanh trục Ox.",
-              "example": "V = 8$\\pi$ ≈ 25,13"
+              "howItWorks": "Tính thể tích khối tạo bởi quay hình phẳng $0 \\le y \\le \\sqrt{x}$, $0 \\le x \\le 4$ quanh trục $Ox$.",
+              "example": "$V = 8\\pi \\approx 25{,}13$"
             },
             {
               "field": "AI & Data Science",
@@ -1733,15 +1733,15 @@
             }
           ],
           "interactiveThought": {
-            "prompt": "Tính ∫₀¹ $x^{2}$ dx.",
+            "prompt": "Tính $\\int_0^1 x^2\\,dx$.",
             "options": [
-              "1",
-              "0",
-              "1/3",
-              "1/2"
+              "$1$",
+              "$0$",
+              "$\\frac{1}{3}$",
+              "$\\frac{1}{2}$"
             ],
             "correctIndex": 2,
-            "explanation": "∫₀¹ $x^{2}$dx = [$x^{3}$/3]₀¹ = 1/3 − 0 = 1/3."
+            "explanation": "$\\int_0^1 x^2\\,dx = \\left[\\frac{x^3}{3}\\right]_0^1 = \\frac{1}{3} - 0 = \\frac{1}{3}$."
           }
         }
       },
@@ -1757,12 +1757,12 @@
       "title": "Tích phân suy rộng",
       "description": "Miền vô hạn hoặc hàm không bị chặn: khi nào tổng vô hạn vẫn hữu hạn?",
       "accent": "violet",
-      "formulaShort": "∫₁^$\\infty$ dx/x^$\\alpha$ hội tụ ⇔ $\\alpha$ > 1",
+      "formulaShort": "$\\int_1^{+\\infty} \\frac{dx}{x^\\alpha}$ hội tụ $\\iff \\alpha > 1$",
       "content": {
-        "overview": "Hãy tô màu miền nằm dưới đường cong $y=\\frac1{x^2}$ từ $x=1$ kéo dài mãi sang phải. Mới nhìn ai cũng nghĩ diện tích phải vô hạn vì miền kéo dài không cùng. Thế nhưng diện tích từ $1$ đến $b$ là $1-\\frac1b$, và khi $b \\to +\\infty$ con số đó tiến sát $1$. Ngược lại, với $y=\\frac1x$, diện tích đến $b$ là $\\ln b$, lớn vô hạn khi $b \\to +\\infty$. Cùng là miền dài vô tận, một cái có diện tích hữu hạn, một cái thì không. Tích phân suy rộng là công cụ phân biệt hai tình huống đó một cách chính xác.",
-        "definition": "$$\\int_a^{\\infty}f(x)\\,dx=\\lim_{b\\to+\\infty}\\int_a^b f(x)\\,dx,$$ hội tụ nếu giới hạn tồn tại và hữu hạn.",
-        "formula": "∫₁^$\\infty$ dx/x^$\\alpha$ hội tụ ⇔ $\\alpha$ > 1",
-        "example": "Tính ∫₁^$\\infty$ dx/$x^{2}$ và kết luận. → Hội tụ, giá trị bằng 1",
+        "overview": "Hãy tô màu miền nằm dưới đường cong $y = \\frac{1}{x^2}$ từ $x = 1$ kéo dài mãi sang phải. Mới nhìn ai cũng nghĩ diện tích phải vô hạn vì miền kéo dài không cùng. Thế nhưng diện tích từ $1$ đến $b$ là $1 - \\frac{1}{b}$, và khi $b \\to +\\infty$ con số đó tiến sát $1$. Ngược lại, với $y = \\frac{1}{x}$, diện tích đến $b$ là $\\ln b$, lớn vô hạn khi $b \\to +\\infty$. Cùng là miền dài vô tận, một cái có diện tích hữu hạn, một cái thì không. Tích phân suy rộng là công cụ phân biệt hai tình huống đó một cách chính xác.",
+        "definition": "$\\int_a^{\\infty} f(x)\\,dx = \\lim_{b \\to +\\infty} \\int_a^b f(x)\\,dx$, hội tụ nếu giới hạn tồn tại và hữu hạn.",
+        "formula": "$\\int_1^{+\\infty} \\frac{dx}{x^\\alpha}$ hội tụ $\\iff \\alpha > 1$",
+        "example": "Tính $\\int_1^{+\\infty} \\frac{dx}{x^2}$ và kết luận. Kết quả: Hội tụ, giá trị bằng $1$.",
         "graph": {
           "expression": "x^2",
           "xMin": -3,
@@ -1771,15 +1771,15 @@
         },
         "realWorldAnalogy": {
           "title": "Mảnh vườn dài vô tận mà diện tích chỉ hơn 1 sào",
-          "story": "Hãy tô màu miền nằm dưới đường cong $y=\\frac1{x^2}$ từ $x=1$ kéo dài mãi sang phải. Mới nhìn ai cũng nghĩ diện tích phải vô hạn vì miền kéo dài không cùng. Thế nhưng diện tích từ $1$ đến $b$ là $1-\\frac1b$, và khi $b \\to +\\infty$ con số đó tiến sát $1$. Ngược lại, với $y=\\frac1x$, diện tích đến $b$ là $\\ln b$, lớn vô hạn khi $b \\to +\\infty$. Cùng là miền dài vô tận, một cái có diện tích hữu hạn, một cái thì không. Tích phân suy rộng là công cụ phân biệt hai tình huống đó một cách chính xác.",
+          "story": "Hãy tô màu miền nằm dưới đường cong $y = \\frac{1}{x^2}$ từ $x = 1$ kéo dài mãi sang phải. Mới nhìn ai cũng nghĩ diện tích phải vô hạn vì miền kéo dài không cùng. Thế nhưng diện tích từ $1$ đến $b$ là $1 - \\frac{1}{b}$, và khi $b \\to +\\infty$ con số đó tiến sát $1$. Ngược lại, với $y = \\frac{1}{x}$, diện tích đến $b$ là $\\ln b$, lớn vô hạn khi $b \\to +\\infty$. Cùng là miền dài vô tận, một cái có diện tích hữu hạn, một cái thì không. Tích phân suy rộng là công cụ phân biệt hai tình huống đó một cách chính xác.",
           "mapping": [
             [
-              "∫ₐ^$\\infty$ f(x)dx",
-              "Diện tích kéo dài mãi sang phải theo trục x"
+              "$\\int_a^{+\\infty} f(x)\\,dx$",
+              "Diện tích kéo dài mãi sang phải theo trục $x$"
             ],
             [
-              "$$\\lim_{b\\to+\\infty}\\int_a^b f(x)\\,dx$$",
-              "Diện tích đến vạch b rồi đẩy vạch b ra xa dần"
+              "$\\lim_{b \\to +\\infty} \\int_a^b f(x)\\,dx$",
+              "Diện tích đến vạch $b$ rồi đẩy vạch $b$ ra xa dần"
             ],
             [
               "Hội tụ",
@@ -1792,122 +1792,122 @@
           ],
           "whyItMatters": "Tích phân suy rộng xuất hiện khắp nơi: xác suất của phân phối chuẩn (tích phân Gauss), tuổi thọ trung bình, năng lượng trường hấp dẫn, biến đổi Laplace. Tiêu chuẩn hội tụ giúp kết luận mà không cần tính nguyên hàm phức tạp."
         },
-        "plainExplanation": "Với tích phân thường, miền lấy tích phân là hữu hạn và hàm bị chặn nên mọi thứ êm đẹp. Tích phân suy rộng xử lý hai tình huống khó: hoặc miền kéo dài tới vô cực, hoặc hàm số phình lên vô cực tại một đầu mút. Trong cả hai trường hợp, ta không tính thẳng mà cắt miền ở một mốc b (hoặc $\\varepsilon$), tính tích phân bình thường rồi cho mốc tiến ra vô cực (hoặc về 0). Nếu kết quả dồn về một số hữu hạn thì gọi là hội tụ; nếu phình vô hạn hoặc dao động không ổn định thì phân kỳ. Khi chỉ cần biết hội tụ hay không, hãy so sánh hàm với hai mốc 1/x^$\\alpha$: hàm nào tắt nhanh hơn 1/x thì tích phân hội tụ, tắt chậm hơn hoặc bằng thì phân kỳ.",
+        "plainExplanation": "Với tích phân thường, miền lấy tích phân là hữu hạn và hàm bị chặn nên mọi thứ êm đẹp. Tích phân suy rộng xử lý hai tình huống khó: hoặc miền kéo dài tới vô cực, hoặc hàm số phình lên vô cực tại một đầu mút. Trong cả hai trường hợp, ta không tính thẳng mà cắt miền ở một mốc $b$ (hoặc $\\varepsilon$), tính tích phân bình thường rồi cho mốc tiến ra vô cực (hoặc về $0$). Nếu kết quả dồn về một số hữu hạn thì gọi là hội tụ; nếu phình vô hạn hoặc dao động không ổn định thì phân kỳ. Khi chỉ cần biết hội tụ hay không, hãy so sánh hàm với hai mốc $\\frac{1}{x^\\alpha}$: hàm nào tắt nhanh hơn $\\frac{1}{x}$ thì tích phân hội tụ, tắt chậm hơn hoặc bằng thì phân kỳ.",
         "symbolGlossary": [
           {
             "symbol": "Tích phân suy rộng loại 1",
             "pronunciation": "Tích phân suy rộng loại 1",
             "plainMeaning": "Tích phân trên miền dài vô hạn với hàm xác định trên mọi điểm hữu hạn.",
-            "example": "$$\\int_a^{\\infty}f(x)\\,dx=\\lim_{b\\to+\\infty}\\int_a^b f(x)\\,dx,$$ hội tụ nếu giới hạn tồn tại và hữu hạn."
+            "example": "$\\int_a^{\\infty} f(x)\\,dx = \\lim_{b \\to +\\infty} \\int_a^b f(x)\\,dx$, hội tụ nếu giới hạn tồn tại và hữu hạn."
           },
           {
             "symbol": "Tích phân suy rộng loại 2",
             "pronunciation": "Tích phân suy rộng loại 2",
             "plainMeaning": "Hàm phình vô cực tại đầu mút nên phải cắt bỏ một đoạn nhỏ rồi lấy giới hạn.",
-            "example": "Nếu $f$ không bị chặn gần $a$ thì $\\int_a^b f(x)\\,dx=\\lim_{\\varepsilon\\to0^+}\\int_{a+\\varepsilon}^b f(x)\\,dx$."
+            "example": "Nếu $f$ không bị chặn gần $a$ thì $\\int_a^b f(x)\\,dx = \\lim_{\\varepsilon \\to 0^+} \\int_{a+\\varepsilon}^b f(x)\\,dx$."
           },
           {
             "symbol": "Hội tụ tuyệt đối",
             "pronunciation": "Hội tụ tuyệt đối",
             "plainMeaning": "Bỏ dấu âm đi mà vẫn hội tụ thì chắc chắn tích phân ban đầu hội tụ.",
-            "example": "∫ₐᵇ f hội tụ tuyệt đối nếu ∫ₐᵇ |f| hội tụ."
+            "example": "$\\int_a^b f$ hội tụ tuyệt đối nếu $\\int_a^b |f|$ hội tụ."
           }
         ],
         "prerequisiteCheck": [
           {
-            "question": "Tích phân $\\int_1^{\\infty}\\frac{dx}{x^\\alpha}$ hội tụ khi và chỉ khi điều kiện nào sau đây?",
+            "question": "Tích phân $\\int_1^{\\infty} \\frac{dx}{x^\\alpha}$ hội tụ khi và chỉ khi điều kiện nào sau đây?",
             "options": [
-              "$\\alpha$ > 0",
-              "$\\alpha$ > 1",
-              "$\\alpha$ ≥ 1",
-              "$\\alpha$ < 1"
+              "$\\alpha > 0$",
+              "$\\alpha > 1$",
+              "$\\alpha \\ge 1$",
+              "$\\alpha < 1$"
             ],
             "correctIndex": 1,
-            "rescueTip": "Với $\\alpha=1$, tích phân là $\\ln b \\to \\infty$; xét thêm các trường hợp $\\alpha>1$ và $\\alpha<1$."
+            "rescueTip": "Với $\\alpha = 1$, tích phân là $\\ln b \\to \\infty$; xét thêm các trường hợp $\\alpha > 1$ và $\\alpha < 1$."
           },
           {
-            "question": "Tính $\\int_0^1 dx$/√x.",
+            "question": "Tính $\\int_0^1 \\frac{dx}{\\sqrt{x}}$.",
             "options": [
-              "1/2",
-              "+$\\infty$ (phân kỳ)",
-              "2",
-              "1"
+              "$\\frac{1}{2}$",
+              "$+\\infty$ (phân kỳ)",
+              "$2$",
+              "$1$"
             ],
             "correctIndex": 2,
-            "rescueTip": "Viết $\\lim_{\\varepsilon\\to0^+}[2\\sqrt{x}]_\\varepsilon^1$."
+            "rescueTip": "Viết $\\lim_{\\varepsilon \\to 0^+} [2\\sqrt{x}]_\\varepsilon^1$."
           },
           {
-            "question": "Tính ∫₁^$\\infty$ dx/$x^{2}$.",
+            "question": "Tính $\\int_1^{+\\infty} \\frac{dx}{x^2}$.",
             "options": [
-              "1",
-              "2",
-              "1/2",
+              "$1$",
+              "$2$",
+              "$\\frac{1}{2}$",
               "Phân kỳ"
             ],
             "correctIndex": 0,
-            "rescueTip": "$\\int _1ᵇ x⁻²dx$ = 1 − 1/b; cho b → $\\infty$."
+            "rescueTip": "$\\int_1^b x^{-2}\\,dx = 1 - \\frac{1}{b}$; cho $b \\to +\\infty$."
           }
         ],
         "commonTraps": [
           {
-            "myth": "Coi ∫₁^$\\infty$ dx/x như ∫₁^$\\infty$ dx/$x^{2}$ vì hàm đều tiến về 0.",
-            "whyWrong": "Cả hai hàm đều tiến về $0$, nhưng $\\int_1^b\\frac{dx}{x}=\\ln b \\to \\infty$, còn $\\int_1^b\\frac{dx}{x^2}=1-\\frac1b \\to 1$. Tốc độ tắt quyết định tất cả.",
-            "counterExample": "Cả hai hàm đều tiến về $0$, nhưng $\\int_1^b\\frac{dx}{x}=\\ln b \\to \\infty$, còn $\\int_1^b\\frac{dx}{x^2}=1-\\frac1b \\to 1$. Tốc độ tắt quyết định tất cả.",
-            "correctWay": "So sánh với mốc 1/x^$\\alpha$: tắt nhanh hơn x⁻¹ thì hội tụ, tắt bằng hoặc chậm hơn thì phân kỳ (với hàm dương)."
+            "myth": "Coi $\\int_1^{\\infty} \\frac{dx}{x}$ như $\\int_1^{\\infty} \\frac{dx}{x^2}$ vì hàm đều tiến về $0$.",
+            "whyWrong": "Cả hai hàm đều tiến về $0$, nhưng $\\int_1^b \\frac{dx}{x} = \\ln b \\to \\infty$, còn $\\int_1^b \\frac{dx}{x^2} = 1 - \\frac{1}{b} \\to 1$. Tốc độ tắt quyết định tất cả.",
+            "counterExample": "Cả hai hàm đều tiến về $0$, nhưng $\\int_1^b \\frac{dx}{x} = \\ln b \\to \\infty$, còn $\\int_1^b \\frac{dx}{x^2} = 1 - \\frac{1}{b} \\to 1$. Tốc độ tắt quyết định tất cả.",
+            "correctWay": "So sánh với mốc $\\frac{1}{x^\\alpha}$: tắt nhanh hơn $x^{-1}$ thì hội tụ, tắt bằng hoặc chậm hơn thì phân kỳ (với hàm dương)."
           },
           {
             "myth": "Thay trực tiếp cận $\\infty$ vào nguyên hàm mà không viết giới hạn.",
-            "whyWrong": "Với $\\int_0^{\\infty}\\sin x\\,dx$, thay $\\infty$ vào $-\\cos x$ không có nghĩa. Thực chất $\\int_0^b\\sin x\\,dx=1-\\cos b$ dao động mãi không tiến về đâu nên phân kỳ.",
-            "counterExample": "Với $\\int_0^{\\infty}\\sin x\\,dx$, thay $\\infty$ vào $-\\cos x$ không có nghĩa. Thực chất $\\int_0^b\\sin x\\,dx=1-\\cos b$ dao động mãi không tiến về đâu nên phân kỳ.",
-            "correctWay": "Luôn cắt tại $b$ rồi lấy $\\lim_{b\\to+\\infty}$; nếu giới hạn không tồn tại (kể cả dao động) thì tích phân phân kỳ."
+            "whyWrong": "Với $\\int_0^{\\infty} \\sin x\\,dx$, thay $\\infty$ vào $-\\cos x$ không có nghĩa. Thực chất $\\int_0^b \\sin x\\,dx = 1 - \\cos b$ dao động mãi không tiến về đâu nên phân kỳ.",
+            "counterExample": "Với $\\int_0^{\\infty} \\sin x\\,dx$, thay $\\infty$ vào $-\\cos x$ không có nghĩa. Thực chất $\\int_0^b \\sin x\\,dx = 1 - \\cos b$ dao động mãi không tiến về đâu nên phân kỳ.",
+            "correctWay": "Luôn cắt tại $b$ rồi lấy $\\lim_{b \\to +\\infty}$; nếu giới hạn không tồn tại (kể cả dao động) thì tích phân phân kỳ."
           },
           {
             "myth": "Bình phương hay bỏ qua dấu khi xét hội tụ của hàm có dấu thay đổi.",
-            "whyWrong": "$\\int_1^{\\infty}\\frac{\\sin x}{x}\\,dx$ hội tụ (bán hội tụ) nhưng $\\int_1^{\\infty}\\frac{|\\sin x|}{x}\\,dx$ phân kỳ; không thể kết luận chỉ bằng cách so sánh giá trị tuyệt đối theo một chiều.",
-            "counterExample": "$\\int_1^{\\infty}\\frac{\\sin x}{x}\\,dx$ hội tụ (bán hội tụ) nhưng $\\int_1^{\\infty}\\frac{|\\sin x|}{x}\\,dx$ phân kỳ; không thể kết luận chỉ bằng cách so sánh giá trị tuyệt đối theo một chiều.",
+            "whyWrong": "$\\int_1^{\\infty} \\frac{\\sin x}{x}\\,dx$ hội tụ (bán hội tụ) nhưng $\\int_1^{\\infty} \\frac{|\\sin x|}{x}\\,dx$ phân kỳ; không thể kết luận chỉ bằng cách so sánh giá trị tuyệt đối theo một chiều.",
+            "counterExample": "$\\int_1^{\\infty} \\frac{\\sin x}{x}\\,dx$ hội tụ (bán hội tụ) nhưng $\\int_1^{\\infty} \\frac{|\\sin x|}{x}\\,dx$ phân kỳ; không thể kết luận chỉ bằng cách so sánh giá trị tuyệt đối theo một chiều.",
             "correctWay": "Với hàm dấu bất kỳ: xét hội tụ tuyệt đối trước; nếu không, dùng Dirichlet hoặc tiêu chuẩn phù hợp cho hàm có dấu thay đổi."
           }
         ],
         "interactiveScenario": {
-          "prompt": "Kéo thanh trượt $\\alpha$ và bấm Phát để tăng số dải. Với $\\alpha$ > 1, tổng diện tích ổn định; với $\\alpha$ ≤ 1, diện tích tiếp tục tăng khi kéo dài miền sang phải.",
+          "prompt": "Kéo thanh trượt $\\alpha$ và bấm Phát để tăng số dải. Với $\\alpha > 1$, tổng diện tích ổn định; với $\\alpha \\le 1$, diện tích tiếp tục tăng khi kéo dài miền sang phải.",
           "paramLabel": "Số mũ $\\alpha$",
           "unit": "",
           "min": 0.4,
           "max": 3,
           "step": 0.1,
           "defaultValue": 2,
-          "formulaNote": "Liên hệ số mũ $\\alpha$ với sự hội tụ hay phân kỳ của ∫₁^$\\infty$ dx/x^$\\alpha$."
+          "formulaNote": "Liên hệ số mũ $\\alpha$ với sự hội tụ hay phân kỳ của $\\int_1^{+\\infty} \\frac{dx}{x^\\alpha}$."
         },
         "conceptOrigin": {
           "crisis": {
             "title": "Mảnh vườn dài vô tận mà diện tích chỉ hơn 1 sào",
-            "story": "Hãy tô màu miền nằm dưới đường cong $y=\\frac1{x^2}$ từ $x=1$ kéo dài mãi sang phải. Mới nhìn ai cũng nghĩ diện tích phải vô hạn vì miền kéo dài không cùng. Thế nhưng diện tích từ $1$ đến $b$ là $1-\\frac1b$, và khi $b \\to +\\infty$ con số đó tiến sát $1$. Ngược lại, với $y=\\frac1x$, diện tích đến $b$ là $\\ln b$, lớn vô hạn khi $b \\to +\\infty$. Cùng là miền dài vô tận, một cái có diện tích hữu hạn, một cái thì không. Tích phân suy rộng là công cụ phân biệt hai tình huống đó một cách chính xác.",
-            "failedAttempt": "Cách hiểu sai thường gặp: “Coi $\\int_1^{\\infty}\\frac{dx}{x}$ như $\\int_1^{\\infty}\\frac{dx}{x^2}$ vì hàm đều tiến về $0$.” Cả hai hàm đều tiến về $0$, nhưng $\\int_1^b\\frac{dx}{x}=\\ln b \\to \\infty$, còn $\\int_1^b\\frac{dx}{x^2}=1-\\frac1b \\to 1$. Tốc độ tắt quyết định tất cả. Làm sao cộng một lượng vô hạn các mảnh dương mà tổng lại hữu hạn?"
+            "story": "Hãy tô màu miền nằm dưới đường cong $y = \\frac{1}{x^2}$ từ $x = 1$ kéo dài mãi sang phải. Mới nhìn ai cũng nghĩ diện tích phải vô hạn vì miền kéo dài không cùng. Thế nhưng diện tích từ $1$ đến $b$ là $1 - \\frac{1}{b}$, và khi $b \\to +\\infty$ con số đó tiến sát $1$. Ngược lại, với $y = \\frac{1}{x}$, diện tích đến $b$ là $\\ln b$, lớn vô hạn khi $b \\to +\\infty$. Cùng là miền dài vô tận, một cái có diện tích hữu hạn, một cái thì không. Tích phân suy rộng là công cụ phân biệt hai tình huống đó một cách chính xác.",
+            "failedAttempt": "Cách hiểu sai thường gặp: \"Coi $\\int_1^{\\infty} \\frac{dx}{x}$ như $\\int_1^{\\infty} \\frac{dx}{x^2}$ vì hàm đều tiến về $0$.\" Cả hai hàm đều tiến về $0$, nhưng $\\int_1^b \\frac{dx}{x} = \\ln b \\to \\infty$, còn $\\int_1^b \\frac{dx}{x^2} = 1 - \\frac{1}{b} \\to 1$. Tốc độ tắt quyết định tất cả. Làm sao cộng một lượng vô hạn các mảnh dương mà tổng lại hữu hạn?"
           },
           "invention": {
             "title": "Tích phân chuẩn loại 1",
-            "ahaMoment": "Với tích phân thường, miền lấy tích phân là hữu hạn và hàm bị chặn nên mọi thứ êm đẹp. Tích phân suy rộng xử lý hai tình huống khó: hoặc miền kéo dài tới vô cực, hoặc hàm số phình lên vô cực tại một đầu mút. Trong cả hai trường hợp, ta không tính thẳng mà cắt miền ở một mốc b (hoặc $\\varepsilon$), tính tích phân bình thường rồi cho mốc tiến ra vô cực (hoặc về 0). Nếu kết quả dồn về một số hữu hạn thì gọi là hội tụ; nếu phình vô hạn hoặc dao động không ổn định thì phân kỳ. Khi chỉ cần biết hội tụ hay không, hãy so sánh hàm với hai mốc 1/x^$\\alpha$: hàm nào tắt nhanh hơn 1/x thì tích phân hội tụ, tắt chậm hơn hoặc bằng thì phân kỳ.",
+            "ahaMoment": "Với tích phân thường, miền lấy tích phân là hữu hạn và hàm bị chặn nên mọi thứ êm đẹp. Tích phân suy rộng xử lý hai tình huống khó: hoặc miền kéo dài tới vô cực, hoặc hàm số phình lên vô cực tại một đầu mút. Trong cả hai trường hợp, ta không tính thẳng mà cắt miền ở một mốc $b$ (hoặc $\\varepsilon$), tính tích phân bình thường rồi cho mốc tiến ra vô cực (hoặc về $0$). Nếu kết quả dồn về một số hữu hạn thì gọi là hội tụ; nếu phình vô hạn hoặc dao động không ổn định thì phân kỳ. Khi chỉ cần biết hội tụ hay không, hãy so sánh hàm với hai mốc $\\frac{1}{x^\\alpha}$: hàm nào tắt nhanh hơn $\\frac{1}{x}$ thì tích phân hội tụ, tắt chậm hơn hoặc bằng thì phân kỳ.",
             "era": "Toán học cổ điển → Giải tích hiện đại",
             "formulaAnatomy": [
               {
                 "symbol": "Tích phân suy rộng loại 1",
-                "meaning": "$$\\int_a^{\\infty}f(x)\\,dx=\\lim_{b\\to+\\infty}\\int_a^b f(x)\\,dx,$$ hội tụ nếu giới hạn tồn tại và hữu hạn.",
+                "meaning": "$\\int_a^{\\infty} f(x)\\,dx = \\lim_{b \\to +\\infty} \\int_a^b f(x)\\,dx$, hội tụ nếu giới hạn tồn tại và hữu hạn.",
                 "ifMissing": "Tích phân trên miền dài vô hạn với hàm xác định trên mọi điểm hữu hạn."
               },
               {
                 "symbol": "Tích phân suy rộng loại 2",
-                "meaning": "Nếu $f$ không bị chặn gần $a$ thì $\\int_a^b f(x)\\,dx=\\lim_{\\varepsilon\\to0^+}\\int_{a+\\varepsilon}^b f(x)\\,dx$.",
+                "meaning": "Nếu $f$ không bị chặn gần $a$ thì $\\int_a^b f(x)\\,dx = \\lim_{\\varepsilon \\to 0^+} \\int_{a+\\varepsilon}^b f(x)\\,dx$.",
                 "ifMissing": "Hàm phình vô cực tại đầu mút nên phải cắt bỏ một đoạn nhỏ rồi lấy giới hạn."
               },
               {
                 "symbol": "Hội tụ tuyệt đối",
-                "meaning": "∫ₐᵇ f hội tụ tuyệt đối nếu ∫ₐᵇ |f| hội tụ.",
+                "meaning": "$\\int_a^b f$ hội tụ tuyệt đối nếu $\\int_a^b |f|$ hội tụ.",
                 "ifMissing": "Bỏ dấu âm đi mà vẫn hội tụ thì chắc chắn tích phân ban đầu hội tụ."
               },
               {
                 "symbol": "Loại 1",
-                "meaning": "$$\\int_a^{\\infty}f(x)\\,dx=\\lim_{b\\to+\\infty}\\int_a^b f(x)\\,dx$$",
-                "ifMissing": "Cắt tại b rồi lấy giới hạn."
+                "meaning": "$\\int_a^{\\infty} f(x)\\,dx = \\lim_{b \\to +\\infty} \\int_a^b f(x)\\,dx$",
+                "ifMissing": "Cắt tại $b$ rồi lấy giới hạn."
               }
             ]
           },
@@ -1916,15 +1916,15 @@
               "field": "Vật lý & Kỹ thuật",
               "icon": "activity",
               "useCase": "Tích phân suy rộng loại 1",
-              "howItWorks": "Tính ∫₁^$\\infty$ dx/$x^{2}$ và kết luận.",
-              "example": "Hội tụ, giá trị bằng 1"
+              "howItWorks": "Tính $\\int_1^{+\\infty} \\frac{dx}{x^2}$ và kết luận.",
+              "example": "Hội tụ, giá trị bằng $1$"
             },
             {
               "field": "Kinh tế & Tài chính",
               "icon": "trending-up",
               "useCase": "Tích phân suy rộng loại 2",
-              "howItWorks": "Tính $\\int_0^1 dx$/√x.",
-              "example": "Hội tụ, giá trị bằng 2"
+              "howItWorks": "Tính $\\int_0^1 \\frac{dx}{\\sqrt{x}}$.",
+              "example": "Hội tụ, giá trị bằng $2$"
             },
             {
               "field": "AI & Data Science",
@@ -1935,15 +1935,15 @@
             }
           ],
           "interactiveThought": {
-            "prompt": "Tích phân $\\int_1^{\\infty}\\frac{dx}{x^\\alpha}$ hội tụ khi và chỉ khi điều kiện nào sau đây?",
+            "prompt": "Tích phân $\\int_1^{\\infty} \\frac{dx}{x^\\alpha}$ hội tụ khi và chỉ khi điều kiện nào sau đây?",
             "options": [
-              "$\\alpha$ > 0",
-              "$\\alpha$ > 1",
-              "$\\alpha$ ≥ 1",
-              "$\\alpha$ < 1"
+              "$\\alpha > 0$",
+              "$\\alpha > 1$",
+              "$\\alpha \\ge 1$",
+              "$\\alpha < 1$"
             ],
             "correctIndex": 1,
-            "explanation": "$\\alpha$ = 1 phân kỳ; $\\alpha$ > 1 cho giới hạn 1/($\\alpha$ − 1) hữu hạn; $\\alpha$ < 1 cho b^(1−$\\alpha$) → $\\infty$. Vậy hội tụ khi và chỉ khi $\\alpha$ > 1."
+            "explanation": "$\\alpha = 1$ phân kỳ; $\\alpha > 1$ cho giới hạn $\\frac{1}{\\alpha - 1}$ hữu hạn; $\\alpha < 1$ cho $b^{1 - \\alpha} \\to \\infty$. Vậy hội tụ khi và chỉ khi $\\alpha > 1$."
           }
         }
       },
@@ -1959,12 +1959,12 @@
       "title": "Hàm nhiều biến và vi phân toàn phần",
       "description": "Hàm hai biến, mặt cong, đạo hàm riêng, vi phân toàn phần và gradient.",
       "accent": "violet",
-      "formulaShort": "$df = f\\prime_x dx + f\\prime_y dy$",
+      "formulaShort": "$df = f'_x\\,dx + f'_y\\,dy$",
       "content": {
-        "overview": "Một người đi bộ trên sườn đồi có độ cao phụ thuộc vào vị trí đông – tây (x) và bắc – nam (y), kí hiệu z = f(x, y). Nếu chỉ bước thẳng về phía đông, độ cao đổi theo tốc độ f′ₓ; nếu chỉ bước lên phía bắc, độ cao đổi theo f′ᵧ. Nhưng nếu bước chéo, lượng thay đổi là tổ hợp của cả hai: dz = f′ₓ dx + f′ᵧ dy. Trong tất cả các hướng, hướng dốc nhất chính là hướng của vectơ gradient (f′ₓ; f′ᵧ). Đó là lý do các thuật toán huấn luyện máy học ngày nay vẫn leo theo gradient để giảm sai số. Hàm hai biến, mặt cong, đạo hàm riêng, vi phân toàn phần và gradient.",
-        "definition": "Đạo hàm riêng theo $x$: $$\\frac{\\partial f}{\\partial x}(x,y)=\\lim_{\\Delta x\\to0}\\frac{f(x+\\Delta x,y)-f(x,y)}{\\Delta x};$$ $\\frac{\\partial f}{\\partial y}$ được định nghĩa tương tự theo $y$.",
-        "formula": "$df = f\\prime_x dx + f\\prime_y dy$",
-        "example": "Cho f(x; y) = $x^{2}$y + $y^{3}$. Tính các đạo hàm riêng và gradient tại (1; 2). → f′ₓ = 2xy; f′ᵧ = $x^{2}$ + 3$y^{2}$; ∇f(1; 2) = (4; 13)",
+        "overview": "Một người đi bộ trên sườn đồi có độ cao phụ thuộc vào vị trí đông – tây ($x$) và bắc – nam ($y$), kí hiệu $z = f(x, y)$. Nếu chỉ bước thẳng về phía đông, độ cao đổi theo tốc độ $f'_x$; nếu chỉ bước lên phía bắc, độ cao đổi theo $f'_y$. Nhưng nếu bước chéo, lượng thay đổi là tổ hợp của cả hai: $dz = f'_x\\,dx + f'_y\\,dy$. Trong tất cả các hướng, hướng dốc nhất chính là hướng của vectơ gradient $(f'_x; f'_y)$. Đó là lý do các thuật toán huấn luyện máy học ngày nay vẫn leo theo gradient để giảm sai số. Hàm hai biến, mặt cong, đạo hàm riêng, vi phân toàn phần và gradient.",
+        "definition": "Đạo hàm riêng theo $x$: $\\frac{\\partial f}{\\partial x}(x,y) = \\lim_{\\Delta x \\to 0} \\frac{f(x + \\Delta x, y) - f(x, y)}{\\Delta x}$; $\\frac{\\partial f}{\\partial y}$ được định nghĩa tương tự theo $y$.",
+        "formula": "$df = f'_x\\,dx + f'_y\\,dy$",
+        "example": "Cho $f(x; y) = x^2 y + y^3$. Tính các đạo hàm riêng và gradient tại $(1; 2)$. Kết quả: $f'_x = 2xy$; $f'_y = x^2 + 3y^2$; $\\nabla f(1; 2) = (4; 13)$.",
         "graph": {
           "expression": "x^2",
           "xMin": -3,
@@ -1973,143 +1973,143 @@
         },
         "realWorldAnalogy": {
           "title": "Bản đồ độ cao và hướng leo dốc nhất",
-          "story": "Một người đi bộ trên sườn đồi có độ cao phụ thuộc vào vị trí đông – tây (x) và bắc – nam (y), kí hiệu z = f(x, y). Nếu chỉ bước thẳng về phía đông, độ cao đổi theo tốc độ f′ₓ; nếu chỉ bước lên phía bắc, độ cao đổi theo f′ᵧ. Nhưng nếu bước chéo, lượng thay đổi là tổ hợp của cả hai: dz = f′ₓ dx + f′ᵧ dy. Trong tất cả các hướng, hướng dốc nhất chính là hướng của vectơ gradient (f′ₓ; f′ᵧ). Đó là lý do các thuật toán huấn luyện máy học ngày nay vẫn leo theo gradient để giảm sai số.",
+          "story": "Một người đi bộ trên sườn đồi có độ cao phụ thuộc vào vị trí đông – tây ($x$) và bắc – nam ($y$), kí hiệu $z = f(x, y)$. Nếu chỉ bước thẳng về phía đông, độ cao đổi theo tốc độ $f'_x$; nếu chỉ bước lên phía bắc, độ cao đổi theo $f'_y$. Nhưng nếu bước chéo, lượng thay đổi là tổ hợp của cả hai: $dz = f'_x\\,dx + f'_y\\,dy$. Trong tất cả các hướng, hướng dốc nhất chính là hướng của vectơ gradient $(f'_x; f'_y)$. Đó là lý do các thuật toán huấn luyện máy học ngày nay vẫn leo theo gradient để giảm sai số.",
           "mapping": [
             [
-              "z = f(x, y)",
-              "Độ cao của sườn đồi tại vị trí (x; y)"
+              "$z = f(x, y)$",
+              "Độ cao của sườn đồi tại vị trí $(x; y)$"
             ],
             [
-              "f′ₓ",
+              "$f'_x$",
               "Độ dốc khi chỉ bước theo hướng đông – tây"
             ],
             [
-              "f′ᵧ",
+              "$f'_y$",
               "Độ dốc khi chỉ bước theo hướng bắc – nam"
             ],
             [
-              "$\\nabla f=(f′ₓ; f′ᵧ)$",
+              "$\\nabla f = (f'_x; f'_y)$",
               "Mũi tên chỉ hướng leo dốc nhất"
             ]
           ],
           "whyItMatters": "Hàm nhiều biến là ngôn ngữ của vật lý trường, kinh tế học (nhiều yếu tố đầu vào), học máy (hàm mất mát nhiều tham số) và của toàn bộ Giải tích 2: tích phân bội, tích phân đường, tích phân mặt đều xây trên đạo hàm riêng và gradient."
         },
-        "plainExplanation": "Với hàm một biến, đồ thị là một đường cong nên chỉ có hai hướng đi: tới hay lui. Với hàm hai biến, đồ thị là một mặt cong như sườn đồi, nên tại mỗi điểm có vô số hướng đi. Muốn biết độ dốc theo một hướng, ta tạm thời chỉ cho phép đi theo hướng đông – tây hoặc bắc – nam: đó là các đạo hàm riêng. Phép tính đạo hàm riêng rất đơn giản: muốn tính f′ₓ, coi y là một con số và lấy đạo hàm theo x như bình thường; muốn tính f′ᵧ, coi x là hằng số. Khi biết cả hai độ dốc, ta ghép chúng thành một mũi tên gradient. Mũi tên này luôn chỉ về phía dốc lên nhanh nhất, còn vuông góc với nó là đường đồng mức — con đường đi ngang không lên không xuống.",
+        "plainExplanation": "Với hàm một biến, đồ thị là một đường cong nên chỉ có hai hướng đi: tới hay lui. Với hàm hai biến, đồ thị là một mặt cong như sườn đồi, nên tại mỗi điểm có vô số hướng đi. Muốn biết độ dốc theo một hướng, ta tạm thời chỉ cho phép đi theo hướng đông – tây hoặc bắc – nam: đó là các đạo hàm riêng. Phép tính đạo hàm riêng rất đơn giản: muốn tính $f'_x$, coi $y$ là một con số và lấy đạo hàm theo $x$ như bình thường; muốn tính $f'_y$, coi $x$ là hằng số. Khi biết cả hai độ dốc, ta ghép chúng thành một mũi tên gradient. Mũi tên này luôn chỉ về phía dốc lên nhanh nhất, còn vuông góc với nó là đường đồng mức — con đường đi ngang không lên không xuống.",
         "symbolGlossary": [
           {
             "symbol": "Đạo hàm riêng",
             "pronunciation": "Đạo hàm riêng",
-            "plainMeaning": "Tốc độ biến thiên của f khi chỉ x thay đổi, y được giữ nguyên.",
-            "example": "Đạo hàm riêng theo $x$: $$\\frac{\\partial f}{\\partial x}(x,y)=\\lim_{\\Delta x\\to0}\\frac{f(x+\\Delta x,y)-f(x,y)}{\\Delta x};$$ $\\frac{\\partial f}{\\partial y}$ được định nghĩa tương tự theo $y$."
+            "plainMeaning": "Tốc độ biến thiên của $f$ khi chỉ $x$ thay đổi, $y$ được giữ nguyên.",
+            "example": "Đạo hàm riêng theo $x$: $\\frac{\\partial f}{\\partial x}(x,y) = \\lim_{\\Delta x \\to 0} \\frac{f(x + \\Delta x, y) - f(x, y)}{\\Delta x}$; $\\frac{\\partial f}{\\partial y}$ được định nghĩa tương tự theo $y$."
           },
           {
             "symbol": "Vi phân toàn phần",
             "pronunciation": "Vi phân toàn phần",
-            "plainMeaning": "Lượng thay đổi xấp xỉ của f khi x, y cùng dịch chuyển một đoạn nhỏ.",
-            "example": "df = f′ₓ(x; y)dx + f′ᵧ(x; y)dy; khi f khả vi, Δf = df + o(√(d$x^{2}$ + d$y^{2}$))."
+            "plainMeaning": "Lượng thay đổi xấp xỉ của $f$ khi $x, y$ cùng dịch chuyển một đoạn nhỏ.",
+            "example": "$df = f'_x(x; y)\\,dx + f'_y(x; y)\\,dy$; khi $f$ khả vi, $\\Delta f = df + o\\left(\\sqrt{dx^2 + dy^2}\\right)$."
           },
           {
             "symbol": "Gradient",
             "pronunciation": "Gradient",
             "plainMeaning": "Vectơ chỉ hướng tăng nhanh nhất, vuông góc với đường đồng mức.",
-            "example": "∇f(x; y) = (f′ₓ; f′ᵧ) (với hàm ba biến: $\\nabla f=(f′ₓ; f′ᵧ; f′₂)$)."
+            "example": "$\\nabla f(x; y) = (f'_x; f'_y)$ (với hàm ba biến: $\\nabla f = (f'_x; f'_y; f'_z)$)."
           }
         ],
         "prerequisiteCheck": [
           {
-            "question": "Cho $f(x,y)=x^2y+y^3$. Đạo hàm riêng $\\frac{\\partial f}{\\partial y}$ bằng biểu thức nào?",
+            "question": "Cho $f(x,y) = x^2 y + y^3$. Đạo hàm riêng $\\frac{\\partial f}{\\partial y}$ bằng biểu thức nào?",
             "options": [
-              "2x + 3$y^{2}$",
-              "$x^{2}$ + $y^{2}$",
-              "$x^{2}$ + 3$y^{2}$",
-              "2xy"
+              "$2x + 3y^2$",
+              "$x^2 + y^2$",
+              "$x^2 + 3y^2$",
+              "$2xy$"
             ],
             "correctIndex": 2,
-            "rescueTip": "Lấy đạo hàm theo y, coi x là hằng số."
+            "rescueTip": "Lấy đạo hàm theo $y$, coi $x$ là hằng số."
           },
           {
-            "question": "Gradient của $f(x,y)=x^2+y^2$ tại điểm $(1,2)$ là vectơ nào?",
+            "question": "Gradient của $f(x,y) = x^2 + y^2$ tại điểm $(1, 2)$ là vectơ nào?",
             "options": [
-              "(1; 2)",
-              "(4; 2)",
-              "(2; 2)",
-              "(2; 4)"
+              "$(1; 2)$",
+              "$(4; 2)$",
+              "$(2; 2)$",
+              "$(2; 4)$"
             ],
             "correctIndex": 3,
-            "rescueTip": "f′ₓ = 2x, f′ᵧ = 2y; thay x = 1, y = 2."
+            "rescueTip": "$f'_x = 2x$, $f'_y = 2y$; thay $x = 1, y = 2$."
           },
           {
-            "question": "Vi phân toàn phần của $f(x,y)=x^2y$ là biểu thức nào?",
+            "question": "Vi phân toàn phần của $f(x,y) = x^2 y$ là biểu thức nào?",
             "options": [
-              "2xy dx + $x^{2}$ dy",
-              "$x^{2}$ dx + 2xy dy",
-              "2xy dx + 2xy dy",
-              "$x^{2}$y(dx + dy)"
+              "$2xy\\,dx + x^2\\,dy$",
+              "$x^2\\,dx + 2xy\\,dy$",
+              "$2xy\\,dx + 2xy\\,dy$",
+              "$x^2 y(dx + dy)$"
             ],
             "correctIndex": 0,
-            "rescueTip": "Tính f′ₓ = 2xy và f′ᵧ = $x^{2}$ rồi ráp df = f′ₓdx + f′ᵧdy."
+            "rescueTip": "Tính $f'_x = 2xy$ và $f'_y = x^2$ rồi ráp $df = f'_x\\,dx + f'_y\\,dy$."
           }
         ],
         "commonTraps": [
           {
-            "myth": "Tính f′ₓ mà vẫn để y biến thiên theo x.",
-            "whyWrong": "Với f(x; y) = $x^{2}$y, nếu viết f′ₓ = 2x·y′ + 2xy là sai: khi tính đạo hàm riêng theo x, y phải được coi là hằng số.",
-            "counterExample": "Với f(x; y) = $x^{2}$y, nếu viết f′ₓ = 2x·y′ + 2xy là sai: khi tính đạo hàm riêng theo x, y phải được coi là hằng số.",
+            "myth": "Tính $f'_x$ mà vẫn để $y$ biến thiên theo $x$.",
+            "whyWrong": "Với $f(x; y) = x^2 y$, nếu viết $f'_x = 2x \\cdot y' + 2xy$ là sai: khi tính đạo hàm riêng theo $x$, $y$ phải được coi là hằng số.",
+            "counterExample": "Với $f(x; y) = x^2 y$, nếu viết $f'_x = 2x \\cdot y' + 2xy$ là sai: khi tính đạo hàm riêng theo $x$, $y$ phải được coi là hằng số.",
             "correctWay": "Nhắc lại: đạo hàm riêng theo biến nào thì cố định tất cả các biến còn lại."
           },
           {
             "myth": "Cho rằng có cả hai đạo hàm riêng thì hàm khả vi và liên tục.",
-            "whyWrong": "Hàm f(x; y) = xy/($x^{2}$ + $y^{2}$) (f(0; 0) = 0) có cả hai đạo hàm riêng tại gốc nhưng không liên tục tại gốc, do đó không khả vi.",
-            "counterExample": "Hàm f(x; y) = xy/($x^{2}$ + $y^{2}$) (f(0; 0) = 0) có cả hai đạo hàm riêng tại gốc nhưng không liên tục tại gốc, do đó không khả vi.",
+            "whyWrong": "Hàm $f(x; y) = \\frac{xy}{x^2 + y^2}$ ($f(0; 0) = 0$) có cả hai đạo hàm riêng tại gốc nhưng không liên tục tại gốc, do đó không khả vi.",
+            "counterExample": "Hàm $f(x; y) = \\frac{xy}{x^2 + y^2}$ ($f(0; 0) = 0$) có cả hai đạo hàm riêng tại gốc nhưng không liên tục tại gốc, do đó không khả vi.",
             "correctWay": "Cần đạo hàm riêng liên tục trong lân cận (điều kiện đủ) hoặc kiểm tra trực tiếp định nghĩa khả vi."
           },
           {
             "myth": "Nghĩ gradient vuông góc với đường đồng mức và song song với đường đồng mức.",
-            "whyWrong": "Đường đồng mức là tập f = const; dọc theo nó df = ∇f·dr = 0 nên gradient vuông góc với mọi vectơ tiếp tuyến của đường đồng mức, tức gradient không nằm dọc theo đường đồng mức.",
-            "counterExample": "Đường đồng mức là tập f = const; dọc theo nó df = ∇f·dr = 0 nên gradient vuông góc với mọi vectơ tiếp tuyến của đường đồng mức, tức gradient không nằm dọc theo đường đồng mức.",
+            "whyWrong": "Đường đồng mức là tập $f = \\text{const}$; dọc theo nó $df = \\nabla f \\cdot d\\vec{r} = 0$ nên gradient vuông góc với mọi vectơ tiếp tuyến của đường đồng mức, tức gradient không nằm dọc theo đường đồng mức.",
+            "counterExample": "Đường đồng mức là tập $f = \\text{const}$; dọc theo nó $df = \\nabla f \\cdot d\\vec{r} = 0$ nên gradient vuông góc với mọi vectơ tiếp tuyến của đường đồng mức, tức gradient không nằm dọc theo đường đồng mức.",
             "correctWay": "Gradient chỉ hướng leo dốc nhất, vuông góc với đường đồng mức."
           }
         ],
         "interactiveScenario": {
-          "prompt": "Kéo thanh trượt a để nâng hạ mặt phẳng giữa. Từ gốc tọa độ, đi theo trục x thì leo lên, còn đi theo trục y thì tụt xuống: đó là điểm yên ngựa.",
-          "paramLabel": "Độ nâng a",
+          "prompt": "Kéo thanh trượt $a$ để nâng hạ mặt phẳng giữa. Từ gốc tọa độ, đi theo trục $x$ thì leo lên, còn đi theo trục $y$ thì tụt xuống: đó là điểm yên ngựa.",
+          "paramLabel": "Độ nâng $a$",
           "unit": "",
           "min": -2,
           "max": 2,
           "step": 0.2,
           "defaultValue": 0,
-          "formulaNote": "Cảm nhận trực quan điểm yên ngựa — nơi gradient bằng 0 nhưng không phải cực trị."
+          "formulaNote": "Cảm nhận trực quan điểm yên ngựa — nơi gradient bằng $0$ nhưng không phải cực trị."
         },
         "conceptOrigin": {
           "crisis": {
             "title": "Bản đồ độ cao và hướng leo dốc nhất",
-            "story": "Một người đi bộ trên sườn đồi có độ cao phụ thuộc vào vị trí đông – tây (x) và bắc – nam (y), kí hiệu z = f(x, y). Nếu chỉ bước thẳng về phía đông, độ cao đổi theo tốc độ f′ₓ; nếu chỉ bước lên phía bắc, độ cao đổi theo f′ᵧ. Nhưng nếu bước chéo, lượng thay đổi là tổ hợp của cả hai: dz = f′ₓ dx + f′ᵧ dy. Trong tất cả các hướng, hướng dốc nhất chính là hướng của vectơ gradient (f′ₓ; f′ᵧ). Đó là lý do các thuật toán huấn luyện máy học ngày nay vẫn leo theo gradient để giảm sai số.",
-            "failedAttempt": "Cách hiểu sai thường gặp: “Tính $\\frac{\\partial f}{\\partial x}$ mà vẫn để $y$ biến thiên theo $x$.” Với $f(x,y)=x^2y$, viết $\\frac{\\partial f}{\\partial x}=2xy\\prime+2xy$ là sai: khi tính đạo hàm riêng theo $x$, $y$ phải được coi là hằng số. Làm thế nào mô tả tốc độ đổi độ cao của một điểm khi nó có thể di chuyển theo mọi hướng trên mặt phẳng?"
+            "story": "Một người đi bộ trên sườn đồi có độ cao phụ thuộc vào vị trí đông – tây ($x$) và bắc – nam ($y$), kí hiệu $z = f(x, y)$. Nếu chỉ bước thẳng về phía đông, độ cao đổi theo tốc độ $f'_x$; nếu chỉ bước lên phía bắc, độ cao đổi theo $f'_y$. Nhưng nếu bước chéo, lượng thay đổi là tổ hợp của cả hai: $dz = f'_x\\,dx + f'_y\\,dy$. Trong tất cả các hướng, hướng dốc nhất chính là hướng của vectơ gradient $(f'_x; f'_y)$. Đó là lý do các thuật toán huấn luyện máy học ngày nay vẫn leo theo gradient để giảm sai số.",
+            "failedAttempt": "Cách hiểu sai thường gặp: \"Tính $\\frac{\\partial f}{\\partial x}$ mà vẫn để $y$ biến thiên theo $x$.\" Với $f(x,y) = x^2 y$, viết $\\frac{\\partial f}{\\partial x} = 2xy' + 2xy$ là sai: khi tính đạo hàm riêng theo $x$, $y$ phải được coi là hằng số. Làm thế nào mô tả tốc độ đổi độ cao của một điểm khi nó có thể di chuyển theo mọi hướng trên mặt phẳng?"
           },
           "invention": {
             "title": "Điều kiện khả vi",
-            "ahaMoment": "Với hàm một biến, đồ thị là một đường cong nên chỉ có hai hướng đi: tới hay lui. Với hàm hai biến, đồ thị là một mặt cong như sườn đồi, nên tại mỗi điểm có vô số hướng đi. Muốn biết độ dốc theo một hướng, ta tạm thời chỉ cho phép đi theo hướng đông – tây hoặc bắc – nam: đó là các đạo hàm riêng. Phép tính đạo hàm riêng rất đơn giản: muốn tính f′ₓ, coi y là một con số và lấy đạo hàm theo x như bình thường; muốn tính f′ᵧ, coi x là hằng số. Khi biết cả hai độ dốc, ta ghép chúng thành một mũi tên gradient. Mũi tên này luôn chỉ về phía dốc lên nhanh nhất, còn vuông góc với nó là đường đồng mức — con đường đi ngang không lên không xuống.",
+            "ahaMoment": "Với hàm một biến, đồ thị là một đường cong nên chỉ có hai hướng đi: tới hay lui. Với hàm hai biến, đồ thị là một mặt cong như sườn đồi, nên tại mỗi điểm có vô số hướng đi. Muốn biết độ dốc theo một hướng, ta tạm thời chỉ cho phép đi theo hướng đông – tây hoặc bắc – nam: đó là các đạo hàm riêng. Phép tính đạo hàm riêng rất đơn giản: muốn tính $f'_x$, coi $y$ là một con số và lấy đạo hàm theo $x$ như bình thường; muốn tính $f'_y$, coi $x$ là hằng số. Khi biết cả hai độ dốc, ta ghép chúng thành một mũi tên gradient. Mũi tên này luôn chỉ về phía dốc lên nhanh nhất, còn vuông góc với nó là đường đồng mức — con đường đi ngang không lên không xuống.",
             "era": "Toán học cổ điển → Giải tích hiện đại",
             "formulaAnatomy": [
               {
                 "symbol": "Đạo hàm riêng",
-                "meaning": "Đạo hàm riêng theo $x$: $$\\frac{\\partial f}{\\partial x}(x,y)=\\lim_{\\Delta x\\to0}\\frac{f(x+\\Delta x,y)-f(x,y)}{\\Delta x};$$ đạo hàm riêng theo $y$ được định nghĩa tương tự.",
-                "ifMissing": "Tốc độ biến thiên của f khi chỉ x thay đổi, y được giữ nguyên."
+                "meaning": "Đạo hàm riêng theo $x$: $\\frac{\\partial f}{\\partial x}(x,y) = \\lim_{\\Delta x \\to 0} \\frac{f(x + \\Delta x, y) - f(x, y)}{\\Delta x}$; đạo hàm riêng theo $y$ được định nghĩa tương tự.",
+                "ifMissing": "Tốc độ biến thiên của $f$ khi chỉ $x$ thay đổi, $y$ được giữ nguyên."
               },
               {
                 "symbol": "Vi phân toàn phần",
-                "meaning": "df = f′ₓ(x; y)dx + f′ᵧ(x; y)dy; khi f khả vi, Δf = df + o(√(d$x^{2}$ + d$y^{2}$)).",
-                "ifMissing": "Lượng thay đổi xấp xỉ của f khi x, y cùng dịch chuyển một đoạn nhỏ."
+                "meaning": "$df = f'_x(x; y)\\,dx + f'_y(x; y)\\,dy$; khi $f$ khả vi, $\\Delta f = df + o\\left(\\sqrt{dx^2 + dy^2}\\right)$.",
+                "ifMissing": "Lượng thay đổi xấp xỉ của $f$ khi $x, y$ cùng dịch chuyển một đoạn nhỏ."
               },
               {
                 "symbol": "Gradient",
-                "meaning": "∇f(x; y) = (f′ₓ; f′ᵧ) (với hàm ba biến: $\\nabla f=(f′ₓ; f′ᵧ; f′₂)$).",
+                "meaning": "$\\nabla f(x; y) = (f'_x; f'_y)$ (với hàm ba biến: $\\nabla f = (f'_x; f'_y; f'_z)$).",
                 "ifMissing": "Vectơ chỉ hướng tăng nhanh nhất, vuông góc với đường đồng mức."
               },
               {
                 "symbol": "Đạo hàm riêng",
-                "meaning": "$$\\frac{\\partial f}{\\partial x}=\\lim_{\\Delta x\\to0}\\frac{f(x+\\Delta x,y)-f(x,y)}{\\Delta x}$$",
-                "ifMissing": "f′ᵧ định nghĩa hoàn toàn tương tự."
+                "meaning": "$\\frac{\\partial f}{\\partial x} = \\lim_{\\Delta x \\to 0} \\frac{f(x + \\Delta x, y) - f(x, y)}{\\Delta x}$",
+                "ifMissing": "$f'_y$ định nghĩa hoàn toàn tương tự."
               }
             ]
           },
@@ -2118,34 +2118,34 @@
               "field": "Vật lý & Kỹ thuật",
               "icon": "activity",
               "useCase": "Tính đạo hàm riêng và gradient",
-              "howItWorks": "Cho f(x; y) = $x^{2}$y + $y^{3}$. Tính các đạo hàm riêng và gradient tại (1; 2).",
-              "example": "f′ₓ = 2xy; f′ᵧ = $x^{2}$ + 3$y^{2}$; ∇f(1; 2) = (4; 13)"
+              "howItWorks": "Cho $f(x; y) = x^2 y + y^3$. Tính các đạo hàm riêng và gradient tại $(1; 2)$.",
+              "example": "$f'_x = 2xy$; $f'_y = x^2 + 3y^2$; $\\nabla f(1; 2) = (4; 13)$"
             },
             {
               "field": "Kinh tế & Tài chính",
               "icon": "trending-up",
               "useCase": "Vi phân toàn phần và xấp xỉ",
-              "howItWorks": "Tính vi phân toàn phần của $f(x,y)=x^2\\sin y$ tại $(1,0)$ và dùng nó xấp xỉ $f(1{,}02;0{,}05)$.",
-              "example": "$df=2x\\sin y\\,dx+x^2\\cos y\\,dy$; $df(1,0)=dy$; xấp xỉ $0{,}05$."
+              "howItWorks": "Tính vi phân toàn phần của $f(x,y) = x^2\\sin y$ tại $(1, 0)$ và dùng nó xấp xỉ $f(1{,}02; 0{,}05)$.",
+              "example": "$df = 2x\\sin y\\,dx + x^2\\cos y\\,dy$; $df(1,0) = dy$; xấp xỉ $0{,}05$."
             },
             {
               "field": "AI & Data Science",
               "icon": "cpu",
               "useCase": "Hàm nhiều biến và vi phân toàn phần",
               "howItWorks": "Hàm nhiều biến là ngôn ngữ của vật lý trường, kinh tế học (nhiều yếu tố đầu vào), học máy (hàm mất mát nhiều tham số) và của toàn bộ Giải tích 2: tích phân bội, tích phân đường, tích phân mặt đều xây trên đạo hàm riêng và gradient.",
-              "example": "Đọc được mặt cong z = f(x, y), tính đạo hàm riêng, viết vi phân toàn phần và hiểu gradient là hướng dốc nhất."
+              "example": "Đọc được mặt cong $z = f(x, y)$, tính đạo hàm riêng, viết vi phân toàn phần và hiểu gradient là hướng dốc nhất."
             }
           ],
           "interactiveThought": {
-            "prompt": "Cho $f(x,y)=x^2y+y^3$. Đạo hàm riêng $\\frac{\\partial f}{\\partial y}$ bằng biểu thức nào?",
+            "prompt": "Cho $f(x,y) = x^2 y + y^3$. Đạo hàm riêng $\\frac{\\partial f}{\\partial y}$ bằng biểu thức nào?",
             "options": [
-              "$x^{2}$ + 3$y^{2}$",
-              "2xy",
-              "2x + 3$y^{2}$",
-              "$x^{2}$ + $y^{2}$"
+              "$x^2 + 3y^2$",
+              "$2xy$",
+              "$2x + 3y^2$",
+              "$x^2 + y^2$"
             ],
             "correctIndex": 0,
-            "explanation": "f′ᵧ = $\\frac{\\partial}{\\partial y}$($x^{2}$y + $y^{3}$) = $x^{2}$·1 + 3$y^{2}$ = $x^{2}$ + 3$y^{2}$."
+            "explanation": "$f'_y = \\frac{\\partial}{\\partial y}(x^2 y + y^3) = x^2 \\cdot 1 + 3y^2 = x^2 + 3y^2$."
           }
         }
       },
@@ -2161,12 +2161,12 @@
       "title": "Cực trị và tối ưu hóa",
       "description": "Cực trị tự do, điểm yên ngựa, nhân tử Lagrange và bài toán tối ưu thực tế.",
       "accent": "violet",
-      "formulaShort": "$\\nabla f = 0; D = f″_x_xf″_y_y - (f″_x_y)^{2}$",
+      "formulaShort": "$\\nabla f = 0;\\; D = f''_{xx} f''_{yy} - (f''_{xy})^2$",
       "content": {
-        "overview": "Một xưởng cần làm hộp sữa hình hộp chữ nhật không nắp, thể tích 1 lít, sao cho tốn ít vật liệu nhất. Nếu gọi cạnh đáy là a và chiều cao h, thể tích $a^{2}$h = 1 ép h phải bằng 1/$a^{2}$, nên diện tích vật liệu là S(a) = $a^{2}$ + 4/a. Hàm này có một đáy duy nhất, và tại đó đạo hàm bằng 0: 2a − 4/$a^{2}$ = 0 ⇒ $a^{3}$ = 2 ⇒ a = ∛2 ≈ 1,26 dm, h = a/2. Đó là cực tiểu của hàm một biến. Với bài toán nhiều biến hơn, ta dùng đạo hàm riêng, ma trận Hessian và nhân tử Lagrange — cùng một ý tưởng nhưng nhiều hướng hơn. Cực trị tự do, điểm yên ngựa, nhân tử Lagrange và bài toán tối ưu thực tế.",
-        "definition": "Điểm ($x_{0}$; $y_{0}$) mà tại đó f′ₓ = 0 và f′ᵧ = 0 (hoặc không tồn tại đạo hàm riêng).",
-        "formula": "$\\nabla f = 0; D = f″_x_xf″_y_y - (f″_x_y)^{2}$",
-        "example": "Tìm và phân loại cực trị của f(x; y) = $x^{2}$ + $y^{2}$ − 2x − 4y + 5. → Cực tiểu tại (1; 2), giá trị cực tiểu 0",
+        "overview": "Một xưởng cần làm hộp sữa hình hộp chữ nhật không nắp, thể tích $1$ lít, sao cho tốn ít vật liệu nhất. Nếu gọi cạnh đáy là $a$ và chiều cao $h$, thể tích $a^2 h = 1$ ép $h = \\frac{1}{a^2}$, nên diện tích vật liệu là $S(a) = a^2 + \\frac{4}{a}$. Hàm này có một đáy duy nhất, và tại đó đạo hàm bằng $0$: $2a - \\frac{4}{a^2} = 0 \\Rightarrow a^3 = 2 \\Rightarrow a = \\sqrt[3]{2} \\approx 1{,}26$ dm, $h = \\frac{a}{2}$. Đó là cực tiểu của hàm một biến. Với bài toán nhiều biến hơn, ta dùng đạo hàm riêng, ma trận Hessian và nhân tử Lagrange — cùng một ý tưởng nhưng nhiều hướng hơn. Cực trị tự do, điểm yên ngựa, nhân tử Lagrange và bài toán tối ưu thực tế.",
+        "definition": "Điểm $(x_0; y_0)$ mà tại đó $f'_x = 0$ và $f'_y = 0$ (hoặc không tồn tại đạo hàm riêng).",
+        "formula": "$\\nabla f = 0;\\; D = f''_{xx} f''_{yy} - (f''_{xy})^2$",
+        "example": "Tìm và phân loại cực trị của $f(x; y) = x^2 + y^2 - 2x - 4y + 5$. Kết quả: Cực tiểu tại $(1; 2)$, giá trị cực tiểu $0$.",
         "graph": {
           "expression": "x^2 + 4*1/x",
           "xMin": 0.3,
@@ -2175,10 +2175,10 @@
         },
         "realWorldAnalogy": {
           "title": "Hộp sữa tiết kiệm vật liệu nhất",
-          "story": "Một xưởng cần làm hộp sữa hình hộp chữ nhật không nắp, thể tích 1 lít, sao cho tốn ít vật liệu nhất. Nếu gọi cạnh đáy là a và chiều cao h, thể tích $a^{2}$h = 1 ép h phải bằng 1/$a^{2}$, nên diện tích vật liệu là S(a) = $a^{2}$ + 4/a. Hàm này có một đáy duy nhất, và tại đó đạo hàm bằng 0: 2a − 4/$a^{2}$ = 0 ⇒ $a^{3}$ = 2 ⇒ a = ∛2 ≈ 1,26 dm, h = a/2. Đó là cực tiểu của hàm một biến. Với bài toán nhiều biến hơn, ta dùng đạo hàm riêng, ma trận Hessian và nhân tử Lagrange — cùng một ý tưởng nhưng nhiều hướng hơn.",
+          "story": "Một xưởng cần làm hộp sữa hình hộp chữ nhật không nắp, thể tích $1$ lít, sao cho tốn ít vật liệu nhất. Nếu gọi cạnh đáy là $a$ và chiều cao $h$, thể tích $a^2 h = 1$ ép $h = \\frac{1}{a^2}$, nên diện tích vật liệu là $S(a) = a^2 + \\frac{4}{a}$. Hàm này có một đáy duy nhất, và tại đó đạo hàm bằng $0$: $2a - \\frac{4}{a^2} = 0 \\Rightarrow a^3 = 2 \\Rightarrow a = \\sqrt[3]{2} \\approx 1{,}26$ dm, $h = \\frac{a}{2}$. Đó là cực tiểu của hàm một biến. Với bài toán nhiều biến hơn, ta dùng đạo hàm riêng, ma trận Hessian và nhân tử Lagrange — cùng một ý tưởng nhưng nhiều hướng hơn.",
           "mapping": [
             [
-              "∇f = 0",
+              "$\\nabla f = 0$",
               "Mặt đất nằm ngang tại điểm đang đứng"
             ],
             [
@@ -2200,41 +2200,41 @@
           ],
           "whyItMatters": "Tối ưu hóa là ứng dụng cô đọng nhất của giải tích: chi phí nhỏ nhất, lợi nhuận lớn nhất, sai số nhỏ nhất. Cùng bộ công cụ này, máy học hiện đại tìm tham số tốt nhất bằng cách đi ngược gradient."
         },
-        "plainExplanation": "Hãy tưởng tượng bạn đang đi trên một mặt đất gập ghềnh và muốn tìm đáy thung lũng hoặc đỉnh đồi. Nơi mặt đất nằm ngang theo mọi hướng là ứng viên: đó là điểm gradient bằng 0. Nhưng mặt ngang chưa đủ nói lên đó là đáy hay đỉnh, vì trên yên ngựa cũng có chỗ phẳng. Hessian giúp phân biệt: nếu mọi hướng quanh điểm đều cong lên thì là đáy (cực tiểu); cong xuống hết thì là đỉnh (cực đại); vừa cong lên vừa cong xuống thì là yên ngựa. Còn khi bị buộc phải đi dọc theo một đường cong (ràng buộc), tại điểm tối ưu gradient của mục tiêu phải cùng phương với gradient của ràng buộc; hệ số tỉ lệ chính là nhân tử Lagrange λ.",
+        "plainExplanation": "Hãy tưởng tượng bạn đang đi trên một mặt đất gập ghềnh và muốn tìm đáy thung lũng hoặc đỉnh đồi. Nơi mặt đất nằm ngang theo mọi hướng là ứng viên: đó là điểm gradient bằng $0$. Nhưng mặt ngang chưa đủ nói lên đó là đáy hay đỉnh, vì trên yên ngựa cũng có chỗ phẳng. Hessian giúp phân biệt: nếu mọi hướng quanh điểm đều cong lên thì là đáy (cực tiểu); cong xuống hết thì là đỉnh (cực đại); vừa cong lên vừa cong xuống thì là yên ngựa. Còn khi bị buộc phải đi dọc theo một đường cong (ràng buộc), tại điểm tối ưu gradient của mục tiêu phải cùng phương với gradient của ràng buộc; hệ số tỉ lệ chính là nhân tử Lagrange $\\lambda$.",
         "symbolGlossary": [
           {
             "symbol": "Điểm dừng",
             "pronunciation": "Điểm dừng",
             "plainMeaning": "Ứng viên cho cực trị: mặt cong nằm ngang tại đó.",
-            "example": "Điểm ($x_{0}$; $y_{0}$) mà tại đó f′ₓ = 0 và f′ᵧ = 0 (hoặc không tồn tại đạo hàm riêng)."
+            "example": "Điểm $(x_0; y_0)$ mà tại đó $f'_x = 0$ và $f'_y = 0$ (hoặc không tồn tại đạo hàm riêng)."
           },
           {
             "symbol": "Ma trận Hessian",
             "pronunciation": "Ma trận Hessian",
             "plainMeaning": "Bảng đo độ cong theo mọi hướng để phân loại điểm dừng.",
-            "example": "H = [[f″ₓₓ, f″ₓᵧ], [f″ₓᵧ, f″ᵧᵧ]]; định thức D = f″ₓₓf″ᵧᵧ − $(f″_x_y)^{2}$."
+            "example": "$H = \\begin{bmatrix} f''_{xx} & f''_{xy} \\\\ f''_{xy} & f''_{yy} \\end{bmatrix}$; định thức $D = f''_{xx} f''_{yy} - (f''_{xy})^2$."
           },
           {
             "symbol": "Nhân tử Lagrange",
             "pronunciation": "Nhân tử Lagrange",
-            "plainMeaning": "λ đo mức độ nhạy của giá trị tối ưu khi nới lỏng ràng buộc.",
-            "example": "Với ràng buộc g(x; y) = 0, hàm L = f + λg; nghiệm của hệ ∇L = 0 là các điểm tới hạn có điều kiện."
+            "plainMeaning": "$\\lambda$ đo mức độ nhạy của giá trị tối ưu khi nới lỏng ràng buộc.",
+            "example": "Với ràng buộc $g(x; y) = 0$, hàm $L = f + \\lambda g$; nghiệm của hệ $\\nabla L = 0$ là các điểm tới hạn có điều kiện."
           }
         ],
         "prerequisiteCheck": [
           {
-            "question": "Điểm dừng của $f(x,y)=x^2+y^2-2x-4y$ là điểm nào?",
+            "question": "Điểm dừng của $f(x,y) = x^2 + y^2 - 2x - 4y$ là điểm nào?",
             "options": [
-              "(1; 2)",
-              "(2; 1)",
-              "(1; 4)",
-              "(−1; −2)"
+              "$(1; 2)$",
+              "$(2; 1)$",
+              "$(1; 4)$",
+              "$(-1; -2)$"
             ],
             "correctIndex": 0,
-            "rescueTip": "Giải hệ f′ₓ = 2x − 2 = 0 và f′ᵧ = 2y − 4 = 0."
+            "rescueTip": "Giải hệ $f'_x = 2x - 2 = 0$ và $f'_y = 2y - 4 = 0$."
           },
           {
-            "question": "Điểm $(0,0)$ là loại điểm gì của $f(x,y)=x^2-y^2$?",
+            "question": "Điểm $(0, 0)$ là loại điểm gì của $f(x,y) = x^2 - y^2$?",
             "options": [
               "Cực đại",
               "Không phải điểm dừng",
@@ -2242,43 +2242,43 @@
               "Cực tiểu"
             ],
             "correctIndex": 2,
-            "rescueTip": "Tính D = f″ₓₓf″ᵧᵧ − $(f″_x_y)^{2}$ = 2·(−2) − 0."
+            "rescueTip": "Tính $D = f''_{xx} f''_{yy} - (f''_{xy})^2 = 2 \\cdot (-2) - 0$."
           },
           {
-            "question": "Với $x+y=10$ và $x,y>0$, tích $xy$ đạt giá trị lớn nhất khi nào?",
+            "question": "Với $x + y = 10$ và $x, y > 0$, tích $xy$ đạt giá trị lớn nhất khi nào?",
             "options": [
-              "x = 1, y = 9",
-              "x = 4, y = 6",
-              "x = y = 5",
-              "x = 2, y = 8"
+              "$x = 1, y = 9$",
+              "$x = 4, y = 6$",
+              "$x = y = 5$",
+              "$x = 2, y = 8$"
             ],
             "correctIndex": 2,
-            "rescueTip": "Thế y = 10 − x được P(x) = x(10 − x), tìm đỉnh parabol."
+            "rescueTip": "Thế $y = 10 - x$ được $P(x) = x(10 - x)$, tìm đỉnh parabol."
           }
         ],
         "commonTraps": [
           {
-            "myth": "Cứ f′ₓ = f′ᵧ = 0 thì kết luận ngay là cực trị.",
-            "whyWrong": "f(x; y) = $x^{2}$ − $y^{2}$ có điểm dừng (0; 0) nhưng D = 2·(−2) − 0 = −4 < 0, đó là điểm yên ngựa, không phải cực trị.",
-            "counterExample": "f(x; y) = $x^{2}$ − $y^{2}$ có điểm dừng (0; 0) nhưng D = 2·(−2) − 0 = −4 < 0, đó là điểm yên ngựa, không phải cực trị.",
-            "correctWay": "Luôn tính D và f″ₓₓ (hoặc khảo sát dấu f − f($x_{0}$; $y_{0}$)) trước khi kết luận."
+            "myth": "Cứ $f'_x = f'_y = 0$ thì kết luận ngay là cực trị.",
+            "whyWrong": "$f(x; y) = x^2 - y^2$ có điểm dừng $(0; 0)$ nhưng $D = 2 \\cdot (-2) - 0 = -4 < 0$, đó là điểm yên ngựa, không phải cực trị.",
+            "counterExample": "$f(x; y) = x^2 - y^2$ có điểm dừng $(0; 0)$ nhưng $D = 2 \\cdot (-2) - 0 = -4 < 0$, đó là điểm yên ngựa, không phải cực trị.",
+            "correctWay": "Luôn tính $D$ và $f''_{xx}$ (hoặc khảo sát dấu $f - f(x_0; y_0)$) trước khi kết luận."
           },
           {
             "myth": "Dùng Hessian mà quên rằng điểm đó có thỏa điều kiện dừng không.",
-            "whyWrong": "Tính D tại một điểm bất kỳ tìm được có thể cho D > 0 nhưng nếu ∇f ≠ 0 thì điểm đó không phải ứng viên cực trị.",
-            "counterExample": "Tính D tại một điểm bất kỳ tìm được có thể cho D > 0 nhưng nếu ∇f ≠ 0 thì điểm đó không phải ứng viên cực trị.",
-            "correctWay": "Bước 1 luôn là giải hệ ∇f = 0; Hessian chỉ dùng tại các điểm dừng."
+            "whyWrong": "Tính $D$ tại một điểm bất kỳ tìm được có thể cho $D > 0$ nhưng nếu $\\nabla f \\ne 0$ thì điểm đó không phải ứng viên cực trị.",
+            "counterExample": "Tính $D$ tại một điểm bất kỳ tìm được có thể cho $D > 0$ nhưng nếu $\\nabla f \\ne 0$ thì điểm đó không phải ứng viên cực trị.",
+            "correctWay": "Bước 1 luôn là giải hệ $\\nabla f = 0$; Hessian chỉ dùng tại các điểm dừng."
           },
           {
-            "myth": "Với bài toán có ràng buộc, chỉ giải ∇f = 0 rồi bỏ qua ràng buộc.",
-            "whyWrong": "Tối ưu $x^{2}$ + $y^{2}$ với x + y = 4: ∇f = 0 cho (0; 0) nhưng điểm này không nằm trên đường thẳng x + y = 4.",
-            "counterExample": "Tối ưu $x^{2}$ + $y^{2}$ với x + y = 4: ∇f = 0 cho (0; 0) nhưng điểm này không nằm trên đường thẳng x + y = 4.",
+            "myth": "Với bài toán có ràng buộc, chỉ giải $\\nabla f = 0$ rồi bỏ qua ràng buộc.",
+            "whyWrong": "Tối ưu $x^2 + y^2$ với $x + y = 4$: $\\nabla f = 0$ cho $(0; 0)$ nhưng điểm này không nằm trên đường thẳng $x + y = 4$.",
+            "counterExample": "Tối ưu $x^2 + y^2$ với $x + y = 4$: $\\nabla f = 0$ cho $(0; 0)$ nhưng điểm này không nằm trên đường thẳng $x + y = 4$.",
             "correctWay": "Phải làm việc trên ràng buộc: dùng Lagrange hoặc thế biến để đưa về bài toán một biến."
           }
         ],
         "interactiveScenario": {
-          "prompt": "Với thể tích V = 1 l, kéo điểm A để tìm đáy của đường cong: đạo hàm 2x − 4V/$x^{2}$ đổi dấu từ âm sang dương tại x = ∛(2V) (với V = 1 là x ≈ 1,26 dm). Đổi thanh trượt V để xem đáy dịch chuyển.",
-          "paramLabel": "Thể tích V (lít)",
+          "prompt": "Với thể tích $V = 1$ l, kéo điểm $A$ để tìm đáy của đường cong: đạo hàm $2x - \\frac{4V}{x^2}$ đổi dấu từ âm sang dương tại $x = \\sqrt[3]{2V}$ (với $V = 1$ là $x \\approx 1{,}26$ dm). Đổi thanh trượt $V$ để xem đáy dịch chuyển.",
+          "paramLabel": "Thể tích $V$ (lít)",
           "unit": "",
           "min": 0.5,
           "max": 3,
@@ -2289,32 +2289,32 @@
         "conceptOrigin": {
           "crisis": {
             "title": "Hộp sữa tiết kiệm vật liệu nhất",
-            "story": "Một xưởng cần làm hộp sữa hình hộp chữ nhật không nắp, thể tích 1 lít, sao cho tốn ít vật liệu nhất. Nếu gọi cạnh đáy là a và chiều cao h, thể tích $a^{2}$h = 1 ép h phải bằng 1/$a^{2}$, nên diện tích vật liệu là S(a) = $a^{2}$ + 4/a. Hàm này có một đáy duy nhất, và tại đó đạo hàm bằng 0: 2a − 4/$a^{2}$ = 0 ⇒ $a^{3}$ = 2 ⇒ a = ∛2 ≈ 1,26 dm, h = a/2. Đó là cực tiểu của hàm một biến. Với bài toán nhiều biến hơn, ta dùng đạo hàm riêng, ma trận Hessian và nhân tử Lagrange — cùng một ý tưởng nhưng nhiều hướng hơn.",
-            "failedAttempt": "Cách hiểu sai thường gặp: “Cứ $f_x=f_y=0$ thì kết luận ngay là cực trị.” $f(x,y)=x^2-y^2$ có điểm dừng $(0,0)$ nhưng $D=2\\cdot(-2)-0=-4<0$, đó là điểm yên ngựa, không phải cực trị. Vì sao đạo hàm bằng $0$ lại là dấu hiệu của điểm tối ưu, và làm sao phân biệt đỉnh với đáy?"
+            "story": "Một xưởng cần làm hộp sữa hình hộp chữ nhật không nắp, thể tích $1$ lít, sao cho tốn ít vật liệu nhất. Nếu gọi cạnh đáy là $a$ và chiều cao $h$, thể tích $a^2 h = 1$ ép $h = \\frac{1}{a^2}$, nên diện tích vật liệu là $S(a) = a^2 + \\frac{4}{a}$. Hàm này có một đáy duy nhất, và tại đó đạo hàm bằng $0$: $2a - \\frac{4}{a^2} = 0 \\Rightarrow a^3 = 2 \\Rightarrow a = \\sqrt[3]{2} \\approx 1{,}26$ dm, $h = \\frac{a}{2}$. Đó là cực tiểu của hàm một biến. Với bài toán nhiều biến hơn, ta dùng đạo hàm riêng, ma trận Hessian và nhân tử Lagrange — cùng một ý tưởng nhưng nhiều hướng hơn.",
+            "failedAttempt": "Cách hiểu sai thường gặp: \"Cứ $f'_x = f'_y = 0$ thì kết luận ngay là cực trị.\" $f(x,y) = x^2 - y^2$ có điểm dừng $(0, 0)$ nhưng $D = 2 \\cdot (-2) - 0 = -4 < 0$, đó là điểm yên ngựa, không phải cực trị. Vì sao đạo hàm bằng $0$ lại là dấu hiệu của điểm tối ưu, và làm sao phân biệt đỉnh với đáy?"
           },
           "invention": {
             "title": "Tiêu chuẩn Hessian",
-            "ahaMoment": "Hãy tưởng tượng bạn đang đi trên một mặt đất gập ghềnh và muốn tìm đáy thung lũng hoặc đỉnh đồi. Nơi mặt đất nằm ngang theo mọi hướng là ứng viên: đó là điểm gradient bằng 0. Nhưng mặt ngang chưa đủ nói lên đó là đáy hay đỉnh, vì trên yên ngựa cũng có chỗ phẳng. Hessian giúp phân biệt: nếu mọi hướng quanh điểm đều cong lên thì là đáy (cực tiểu); cong xuống hết thì là đỉnh (cực đại); vừa cong lên vừa cong xuống thì là yên ngựa. Còn khi bị buộc phải đi dọc theo một đường cong (ràng buộc), tại điểm tối ưu gradient của mục tiêu phải cùng phương với gradient của ràng buộc; hệ số tỉ lệ chính là nhân tử Lagrange λ.",
+            "ahaMoment": "Hãy tưởng tượng bạn đang đi trên một mặt đất gập ghềnh và muốn tìm đáy thung lũng hoặc đỉnh đồi. Nơi mặt đất nằm ngang theo mọi hướng là ứng viên: đó là điểm gradient bằng $0$. Nhưng mặt ngang chưa đủ nói lên đó là đáy hay đỉnh, vì trên yên ngựa cũng có chỗ phẳng. Hessian giúp phân biệt: nếu mọi hướng quanh điểm đều cong lên thì là đáy (cực tiểu); cong xuống hết thì là đỉnh (cực đại); vừa cong lên vừa cong xuống thì là yên ngựa. Còn khi bị buộc phải đi dọc theo một đường cong (ràng buộc), tại điểm tối ưu gradient của mục tiêu phải cùng phương với gradient của ràng buộc; hệ số tỉ lệ chính là nhân tử Lagrange $\\lambda$.",
             "era": "Toán học cổ điển → Giải tích hiện đại",
             "formulaAnatomy": [
               {
                 "symbol": "Điểm dừng",
-                "meaning": "Điểm ($x_{0}$; $y_{0}$) mà tại đó f′ₓ = 0 và f′ᵧ = 0 (hoặc không tồn tại đạo hàm riêng).",
+                "meaning": "Điểm $(x_0; y_0)$ mà tại đó $f'_x = 0$ và $f'_y = 0$ (hoặc không tồn tại đạo hàm riêng).",
                 "ifMissing": "Ứng viên cho cực trị: mặt cong nằm ngang tại đó."
               },
               {
                 "symbol": "Ma trận Hessian",
-                "meaning": "H = [[f″ₓₓ, f″ₓᵧ], [f″ₓᵧ, f″ᵧᵧ]]; định thức D = f″ₓₓf″ᵧᵧ − $(f″_x_y)^{2}$.",
+                "meaning": "$H = \\begin{bmatrix} f''_{xx} & f''_{xy} \\\\ f''_{xy} & f''_{yy} \\end{bmatrix}$; định thức $D = f''_{xx} f''_{yy} - (f''_{xy})^2$.",
                 "ifMissing": "Bảng đo độ cong theo mọi hướng để phân loại điểm dừng."
               },
               {
                 "symbol": "Nhân tử Lagrange",
-                "meaning": "Với ràng buộc g(x; y) = 0, hàm L = f + λg; nghiệm của hệ ∇L = 0 là các điểm tới hạn có điều kiện.",
-                "ifMissing": "λ đo mức độ nhạy của giá trị tối ưu khi nới lỏng ràng buộc."
+                "meaning": "Với ràng buộc $g(x; y) = 0$, hàm $L = f + \\lambda g$; nghiệm của hệ $\\nabla L = 0$ là các điểm tới hạn có điều kiện.",
+                "ifMissing": "$\\lambda$ đo mức độ nhạy của giá trị tối ưu khi nới lỏng ràng buộc."
               },
               {
                 "symbol": "Điều kiện dừng",
-                "meaning": "f′ₓ($x_{0}$; $y_{0}$) = 0; f′ᵧ($x_{0}$; $y_{0}$) = 0",
+                "meaning": "$f'_x(x_0; y_0) = 0;\\; f'_y(x_0; y_0) = 0$",
                 "ifMissing": "Điều kiện cần của cực trị (khi đạo hàm tồn tại)."
               }
             ]
@@ -2324,15 +2324,15 @@
               "field": "Vật lý & Kỹ thuật",
               "icon": "activity",
               "useCase": "Phân loại điểm dừng bằng Hessian",
-              "howItWorks": "Tìm và phân loại cực trị của f(x; y) = $x^{2}$ + $y^{2}$ − 2x − 4y + 5.",
-              "example": "Cực tiểu tại (1; 2), giá trị cực tiểu 0"
+              "howItWorks": "Tìm và phân loại cực trị của $f(x; y) = x^2 + y^2 - 2x - 4y + 5$.",
+              "example": "Cực tiểu tại $(1; 2)$, giá trị cực tiểu $0$"
             },
             {
               "field": "Kinh tế & Tài chính",
               "icon": "trending-up",
               "useCase": "Tối ưu có ràng buộc bằng Lagrange",
-              "howItWorks": "Tìm giá trị nhỏ nhất của f(x; y) = $x^{2}$ + $y^{2}$ với ràng buộc x + y = 4.",
-              "example": "f_min = 8 tại (2; 2)"
+              "howItWorks": "Tìm giá trị nhỏ nhất của $f(x; y) = x^2 + y^2$ với ràng buộc $x + y = 4$.",
+              "example": "$f_{\\min} = 8$ tại $(2; 2)$"
             },
             {
               "field": "AI & Data Science",
@@ -2343,15 +2343,15 @@
             }
           ],
           "interactiveThought": {
-            "prompt": "Điểm dừng của $f(x,y)=x^2+y^2-2x-4y$ là điểm nào?",
+            "prompt": "Điểm dừng của $f(x,y) = x^2 + y^2 - 2x - 4y$ là điểm nào?",
             "options": [
-              "(1; 2)",
-              "(2; 1)",
-              "(1; 4)",
-              "(−1; −2)"
+              "$(1; 2)$",
+              "$(2; 1)$",
+              "$(1; 4)$",
+              "$(-1; -2)$"
             ],
             "correctIndex": 0,
-            "explanation": "f′ₓ = 2x − 2 = 0 ⇒ x = 1; f′ᵧ = 2y − 4 = 0 ⇒ y = 2. Điểm dừng là (1; 2)."
+            "explanation": "$f'_x = 2x - 2 = 0 \\Rightarrow x = 1$; $f'_y = 2y - 4 = 0 \\Rightarrow y = 2$. Điểm dừng là $(1; 2)$."
           }
         }
       },
@@ -12145,7 +12145,7 @@
             "steps": [
               {
                 "title": "Bước 1 — Khai triển nhị thức",
-                "formula": "(1 + 1/n)ⁿ = Σ C(n,k)/nᵏ",
+                "formula": "$(1 + 1/n)ⁿ = \\sum_{k=0}^n C(n,k)/nᵏ$",
                 "note": "Tách tổng thành n + 1 số hạng dương, mỗi số hạng ứng với k = 0, 1, …, n."
               },
               {
