@@ -3,11 +3,18 @@ window.CLStore = (function () {
   const SCHEMA_VERSION = 4;
   const SYNC_HASH = "#cl=";
   const STAMP_NAME = "__stamp";
+  const MAX_SYNC_URL_LENGTH = 200000;
   const memory = {};
   let backend = null;
   let storageMode = "memory";
   let fileTransport = false;
   let lastStamp = 0;
+
+  let baselineReady = false;
+  let baselineSeed = {};
+  let baselineRaw = {};
+  let baselineCanonical = {};
+  let baselineItems = {};
 
   function key(name) {
     return PREFIX + name;
@@ -137,261 +144,6 @@ window.CLStore = (function () {
     return value !== null && typeof value === "object" && !Array.isArray(value);
   }
 
-  function binaryToBytes(binary) {
-    const bytes = new Uint8Array(binary.length);
-    for (let index = 0; index < binary.length; index += 1) {
-      bytes[index] = binary.charCodeAt(index);
-    }
-    return bytes;
-  }
-
-  function bytesToBinary(bytes) {
-    let binary = "";
-    const step = 32768;
-    for (let index = 0; index < bytes.length; index += step) {
-      binary += String.fromCharCode.apply(null, bytes.subarray(index, index + step));
-    }
-    return binary;
-  }
-
-  function collectState() {
-    const data = {};
-    if (!backend) {
-      return data;
-    }
-    try {
-      for (let index = 0; index < backend.length; index += 1) {
-        const storageKey = backend.key(index);
-        if (!storageKey || storageKey.indexOf(PREFIX) !== 0) {
-          continue;
-        }
-        const name = storageKey.slice(PREFIX.length);
-        if (name === STAMP_NAME || name === "__probe__") {
-          continue;
-        }
-        const value = backend.getItem(storageKey);
-        if (typeof value === "string") {
-          data[name] = value;
-        }
-      }
-    } catch (error) {
-      return data;
-    }
-    return data;
-  }
-
-  function encodeState(anchor) {
-    const envelope = { v: 1, at: lastStamp || Date.now(), d: collectState() };
-    if (anchor) {
-      envelope.h = anchor;
-    }
-    return btoa(bytesToBinary(new TextEncoder().encode(JSON.stringify(envelope))));
-  }
-
-  function safeDecode(text) {
-    try {
-      return decodeURIComponent(text);
-    } catch (error) {
-      return text;
-    }
-  }
-
-  function syncUrl(url) {
-    if (!fileTransport || typeof url !== "string" || !url) {
-      return url;
-    }
-    try {
-      const target = new URL(url, location.href);
-      if (target.protocol !== "file:" || !/\.html$/i.test(target.pathname)) {
-        return url;
-      }
-      if (target.pathname === location.pathname && target.search === location.search) {
-        return url;
-      }
-      const anchor = target.hash && target.hash.length > 1 ? target.hash.slice(1) : "";
-      return target.href.split("#")[0] + SYNC_HASH + encodeState(anchor);
-    } catch (error) {
-      return url;
-    }
-  }
-
-  function stripHash() {
-    try {
-      history.replaceState(null, "", location.pathname + location.search);
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }
-
-  function scrollToAnchor(anchor) {
-    if (!anchor) {
-      return;
-    }
-    const run = function () {
-      const node = document.getElementById(safeDecode(anchor));
-      if (node && typeof node.scrollIntoView === "function") {
-        node.scrollIntoView();
-      }
-    };
-    if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", run);
-    } else {
-      run();
-    }
-  }
-
-  function adoptFromLocation() {
-    const hash = String(location.hash || "");
-    if (hash.indexOf(SYNC_HASH) !== 0) {
-      return;
-    }
-    let incoming = null;
-    try {
-      const binary = atob(hash.slice(SYNC_HASH.length));
-      incoming = JSON.parse(new TextDecoder().decode(binaryToBytes(binary)));
-    } catch (error) {
-      incoming = null;
-    }
-    const anchor = incoming && typeof incoming.h === "string" ? incoming.h : "";
-    stripHash();
-    if (!incoming || typeof incoming !== "object" || typeof incoming.at !== "number" || !isFinite(incoming.at) || !isPlainObject(incoming.d)) {
-      return;
-    }
-    if (incoming.at < readStamp()) {
-      return;
-    }
-    const doomed = [];
-    for (let index = 0; index < backend.length; index += 1) {
-      const storageKey = backend.key(index);
-      if (storageKey && storageKey.indexOf(PREFIX) === 0) {
-        doomed.push(storageKey.slice(PREFIX.length));
-      }
-    }
-    doomed.forEach(function (name) {
-      rawRemove(name);
-    });
-    Object.keys(incoming.d).forEach(function (name) {
-      const value = incoming.d[name];
-      if (typeof value === "string" && name && name !== STAMP_NAME && name !== "__probe__") {
-        rawWrite(name, value);
-      }
-    });
-    lastStamp = Math.floor(incoming.at);
-    rawWrite(STAMP_NAME, String(lastStamp));
-    scrollToAnchor(anchor);
-  }
-
-  function installLinkSync() {
-    if (typeof document === "undefined") {
-      return;
-    }
-    function linkTarget(event) {
-      if (event.defaultPrevented) {
-        return null;
-      }
-      const node = event.target;
-      const anchor = node && typeof node.closest === "function" ? node.closest("a[href]") : null;
-      if (!anchor || anchor.hasAttribute("download")) {
-        return null;
-      }
-      const raw = anchor.getAttribute("href") || "";
-      if (!raw || raw.charAt(0) === "#" || /^(javascript|mailto|tel|blob|data):/i.test(raw)) {
-        return null;
-      }
-      let target = null;
-      try {
-        target = new URL(raw, location.href);
-      } catch (error) {
-        return null;
-      }
-      if (target.protocol !== "file:" || !/\.html$/i.test(target.pathname)) {
-        return null;
-      }
-      if (target.pathname === location.pathname && target.search === location.search) {
-        return null;
-      }
-      return { anchor: anchor, url: target.href };
-    }
-    document.addEventListener("click", function (event) {
-      if (event.button !== 0) {
-        return;
-      }
-      const found = linkTarget(event);
-      if (!found) {
-        return;
-      }
-      event.preventDefault();
-      const dest = syncUrl(found.url);
-      const wantsTab = event.ctrlKey || event.metaKey || (found.anchor.target && found.anchor.target !== "_self");
-      if (wantsTab) {
-        const opened = window.open(dest, "_blank");
-        if (!opened) {
-          location.assign(dest);
-        }
-      } else {
-        location.assign(dest);
-      }
-    });
-    document.addEventListener("auxclick", function (event) {
-      if (event.button !== 1) {
-        return;
-      }
-      const found = linkTarget(event);
-      if (!found) {
-        return;
-      }
-      event.preventDefault();
-      const opened = window.open(syncUrl(found.url), "_blank");
-      if (!opened) {
-        location.assign(syncUrl(found.url));
-      }
-    });
-  }
-
-  detectBackend();
-
-  fileTransport = storageMode === "local" && typeof location !== "undefined" &&
-    location.protocol === "file:" && location.origin !== "file://";
-
-  if (fileTransport) {
-    lastStamp = readStamp();
-    adoptFromLocation();
-    lastStamp = Math.max(lastStamp, readStamp());
-  }
-
-  function fillMissing(target, source) {
-    if (!isPlainObject(target) || !isPlainObject(source)) {
-      return target;
-    }
-    Object.keys(source).forEach(function (field) {
-      const seedValue = source[field];
-      if (target[field] === undefined) {
-        target[field] = clone(seedValue);
-        return;
-      }
-      if (isPlainObject(target[field]) && isPlainObject(seedValue)) {
-        fillMissing(target[field], seedValue);
-      }
-    });
-    return target;
-  }
-
-  function getObject(name, seed) {
-    const fallback = isPlainObject(seed) ? clone(seed) : {};
-    const existing = read(name, null);
-    if (isPlainObject(existing)) {
-      const snapshot = JSON.stringify(existing);
-      fillMissing(existing, fallback);
-      if (JSON.stringify(existing) !== snapshot) {
-        write(name, existing);
-      }
-      return existing;
-    }
-    write(name, fallback);
-    return fallback;
-  }
-
   function textOf(value) {
     return typeof value === "string" && value.trim() ? value.trim() : "";
   }
@@ -463,6 +215,556 @@ window.CLStore = (function () {
     return item;
   }
 
+  function canonical(value) {
+    if (Array.isArray(value)) {
+      return "[" + value.map(function (item) {
+        return item === undefined ? "null" : canonical(item);
+      }).join(",") + "]";
+    }
+    if (isPlainObject(value)) {
+      const keys = Object.keys(value).sort();
+      const parts = [];
+      for (let i = 0; i < keys.length; i += 1) {
+        const k = keys[i];
+        if (value[k] !== undefined && typeof value[k] !== "function" && typeof value[k] !== "symbol") {
+          parts.push(JSON.stringify(k) + ":" + canonical(value[k]));
+        }
+      }
+      return "{" + parts.join(",") + "}";
+    }
+    return JSON.stringify(value);
+  }
+
+  function hasStableUniqueIds(list) {
+    if (!Array.isArray(list) || !list.length) {
+      return false;
+    }
+    const seen = {};
+    for (let i = 0; i < list.length; i += 1) {
+      const item = list[i];
+      if (!isPlainObject(item) || (typeof item.id !== "string" && typeof item.id !== "number")) {
+        return false;
+      }
+      const idKey = (typeof item.id) + ":" + String(item.id);
+      if (Object.prototype.hasOwnProperty.call(seen, idKey)) {
+        return false;
+      }
+      seen[idKey] = true;
+    }
+    return true;
+  }
+
+  function normalizeSeedValue(name, seedValue) {
+    const copy = clone(seedValue);
+    if (name === "lessons" && Array.isArray(copy)) {
+      copy.forEach(mapLegacyLesson);
+    }
+    return copy;
+  }
+
+  function buildBaseline(seedData) {
+    try {
+      if (!seedData || typeof seedData !== "object") {
+        return false;
+      }
+      const nextSeed = {};
+      const nextRaw = {};
+      const nextCanonical = {};
+      const nextItems = {};
+
+      Object.keys(seedData).forEach(function (name) {
+        const seedValue = seedData[name];
+        if (!Array.isArray(seedValue) && !isPlainObject(seedValue)) {
+          return;
+        }
+        nextSeed[name] = clone(seedValue);
+        const normalized = normalizeSeedValue(name, seedValue);
+        nextRaw[name] = JSON.stringify(normalized);
+        nextCanonical[name] = canonical(normalized);
+        if (Array.isArray(normalized) && hasStableUniqueIds(normalized)) {
+          const byKey = {};
+          const keys = [];
+          normalized.forEach(function (item) {
+            const idKey = (typeof item.id) + ":" + String(item.id);
+            byKey[idKey] = canonical(item);
+            keys.push({ key: idKey, id: item.id });
+          });
+          nextItems[name] = { byKey: byKey, keys: keys };
+        }
+      });
+
+      baselineSeed = nextSeed;
+      baselineRaw = nextRaw;
+      baselineCanonical = nextCanonical;
+      baselineItems = nextItems;
+      baselineReady = true;
+      return true;
+    } catch (error) {
+      baselineReady = false;
+      return false;
+    }
+  }
+
+  function computeArrayPatch(name, currentList) {
+    const baseMap = baselineItems[name];
+    if (!baseMap || !hasStableUniqueIds(currentList)) {
+      return null;
+    }
+    const seen = {};
+    const upserts = [];
+    for (let i = 0; i < currentList.length; i += 1) {
+      const item = currentList[i];
+      const idKey = (typeof item.id) + ":" + String(item.id);
+      seen[idKey] = true;
+      const serialized = canonical(item);
+      if (!Object.prototype.hasOwnProperty.call(baseMap.byKey, idKey) || baseMap.byKey[idKey] !== serialized) {
+        upserts.push(item);
+      }
+    }
+    const removed = [];
+    for (let i = 0; i < baseMap.keys.length; i += 1) {
+      const entry = baseMap.keys[i];
+      if (!Object.prototype.hasOwnProperty.call(seen, entry.key)) {
+        removed.push(entry.id);
+      }
+    }
+    return { u: upserts, r: removed };
+  }
+
+  function applyArrayPatch(name, patch) {
+    if (!baselineReady || !Object.prototype.hasOwnProperty.call(baselineSeed, name) || !Array.isArray(baselineSeed[name]) || !isPlainObject(patch)) {
+      return false;
+    }
+    const base = normalizeSeedValue(name, baselineSeed[name]);
+    const removed = {};
+    if (Array.isArray(patch.r)) {
+      patch.r.forEach(function (id) {
+        if (typeof id === "string" || typeof id === "number") {
+          removed[(typeof id) + ":" + String(id)] = true;
+        }
+      });
+    }
+    const result = base.filter(function (item) {
+      if (!isPlainObject(item) || (typeof item.id !== "string" && typeof item.id !== "number")) {
+        return true;
+      }
+      return !Object.prototype.hasOwnProperty.call(removed, (typeof item.id) + ":" + String(item.id));
+    });
+    const indexByKey = {};
+    result.forEach(function (item, idx) {
+      if (isPlainObject(item) && (typeof item.id === "string" || typeof item.id === "number")) {
+        indexByKey[(typeof item.id) + ":" + String(item.id)] = idx;
+      }
+    });
+    if (Array.isArray(patch.u)) {
+      patch.u.forEach(function (item) {
+        if (!isPlainObject(item) || (typeof item.id !== "string" && typeof item.id !== "number")) {
+          return;
+        }
+        const idKey = (typeof item.id) + ":" + String(item.id);
+        if (Object.prototype.hasOwnProperty.call(indexByKey, idKey)) {
+          result[indexByKey[idKey]] = item;
+        } else {
+          indexByKey[idKey] = result.length;
+          result.push(item);
+        }
+      });
+    }
+    return rawWrite(name, JSON.stringify(result));
+  }
+
+  function binaryToBytes(binary) {
+    const bytes = new Uint8Array(binary.length);
+    for (let index = 0; index < binary.length; index += 1) {
+      bytes[index] = binary.charCodeAt(index);
+    }
+    return bytes;
+  }
+
+  function bytesToBinary(bytes) {
+    let binary = "";
+    const step = 32768;
+    for (let index = 0; index < bytes.length; index += step) {
+      binary += String.fromCharCode.apply(null, bytes.subarray(index, index + step));
+    }
+    return binary;
+  }
+
+  function collectState() {
+    const data = {};
+    if (!backend) {
+      return data;
+    }
+    try {
+      for (let index = 0; index < backend.length; index += 1) {
+        const storageKey = backend.key(index);
+        if (!storageKey || storageKey.indexOf(PREFIX) !== 0) {
+          continue;
+        }
+        const name = storageKey.slice(PREFIX.length);
+        if (name === STAMP_NAME || name === "__probe__") {
+          continue;
+        }
+        const value = backend.getItem(storageKey);
+        if (typeof value === "string") {
+          data[name] = value;
+        }
+      }
+    } catch (error) {
+      return data;
+    }
+    return data;
+  }
+
+  function collectDelta() {
+    const d = {};
+    const p = {};
+    if (!backend) {
+      return { d: d, p: p };
+    }
+    try {
+      for (let index = 0; index < backend.length; index += 1) {
+        const storageKey = backend.key(index);
+        if (!storageKey || storageKey.indexOf(PREFIX) !== 0) {
+          continue;
+        }
+        const name = storageKey.slice(PREFIX.length);
+        if (name === STAMP_NAME || name === "__probe__") {
+          continue;
+        }
+        const value = backend.getItem(storageKey);
+        if (typeof value !== "string") {
+          continue;
+        }
+        if (!Object.prototype.hasOwnProperty.call(baselineRaw, name)) {
+          d[name] = value;
+          continue;
+        }
+        if (value === baselineRaw[name]) {
+          continue;
+        }
+        let parsed = null;
+        try {
+          parsed = JSON.parse(value);
+        } catch (error) {
+          d[name] = value;
+          continue;
+        }
+        if (canonical(parsed) === baselineCanonical[name]) {
+          continue;
+        }
+        if (Array.isArray(parsed) && Object.prototype.hasOwnProperty.call(baselineItems, name)) {
+          const patch = computeArrayPatch(name, parsed);
+          if (patch && (patch.u.length || patch.r.length)) {
+            p[name] = patch;
+            continue;
+          }
+        }
+        d[name] = value;
+      }
+    } catch (error) {
+      return { d: d, p: p };
+    }
+    return { d: d, p: p };
+  }
+
+  function encodeEnvelope(envelope) {
+    return btoa(bytesToBinary(new TextEncoder().encode(JSON.stringify(envelope))));
+  }
+
+  function encodeState(anchor, baseUrl) {
+    const stamp = lastStamp || Date.now();
+    const envelope = baselineReady
+      ? { v: 2, at: stamp, d: {}, p: {} }
+      : { v: 1, at: stamp, d: collectState() };
+
+    if (baselineReady) {
+      const delta = collectDelta();
+      envelope.d = delta.d;
+      if (Object.keys(delta.p).length) {
+        envelope.p = delta.p;
+      } else {
+        delete envelope.p;
+      }
+    }
+
+    if (anchor) {
+      envelope.h = anchor;
+    }
+
+    const prefixLen = (baseUrl ? baseUrl.length : 0) + SYNC_HASH.length;
+    let encoded = encodeEnvelope(envelope);
+    if (prefixLen + encoded.length <= MAX_SYNC_URL_LENGTH) {
+      return encoded;
+    }
+
+    const candidates = [];
+    if (isPlainObject(envelope.p)) {
+      Object.keys(envelope.p).forEach(function (name) {
+        candidates.push({ bucket: "p", name: name, size: JSON.stringify(envelope.p[name]).length });
+      });
+    }
+    if (isPlainObject(envelope.d)) {
+      Object.keys(envelope.d).forEach(function (name) {
+        candidates.push({ bucket: "d", name: name, size: String(envelope.d[name]).length });
+      });
+    }
+    candidates.sort(function (a, b) {
+      return b.size - a.size;
+    });
+    for (let i = 0; i < candidates.length && prefixLen + encoded.length > MAX_SYNC_URL_LENGTH; i += 1) {
+      const item = candidates[i];
+      delete envelope[item.bucket][item.name];
+      if (item.bucket === "p" && !Object.keys(envelope.p).length) {
+        delete envelope.p;
+      }
+      encoded = encodeEnvelope(envelope);
+    }
+    return prefixLen + encoded.length <= MAX_SYNC_URL_LENGTH ? encoded : "";
+  }
+
+  function safeDecode(text) {
+    try {
+      return decodeURIComponent(text);
+    } catch (error) {
+      return text;
+    }
+  }
+
+  function syncUrl(url) {
+    if (!fileTransport || typeof url !== "string" || !url) {
+      return url;
+    }
+    try {
+      const target = new URL(url, location.href);
+      if (target.protocol !== "file:" || !/\.html$/i.test(target.pathname)) {
+        return url;
+      }
+      if (target.pathname === location.pathname && target.search === location.search) {
+        return url;
+      }
+      const base = target.href.split("#")[0];
+      const anchor = target.hash && target.hash.length > 1 ? target.hash.slice(1) : "";
+      const encoded = encodeState(anchor, base);
+      if (!encoded) {
+        return url;
+      }
+      return base + SYNC_HASH + encoded;
+    } catch (error) {
+      return url;
+    }
+  }
+
+  function stripHash() {
+    try {
+      history.replaceState(null, "", location.pathname + location.search);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function scrollToAnchor(anchor) {
+    if (!anchor) {
+      return;
+    }
+    const run = function () {
+      const node = document.getElementById(safeDecode(anchor));
+      if (node && typeof node.scrollIntoView === "function") {
+        node.scrollIntoView();
+      }
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", run);
+    } else {
+      run();
+    }
+  }
+
+  function adoptFromLocation() {
+    const hash = String(location.hash || "");
+    if (hash.indexOf(SYNC_HASH) !== 0) {
+      return;
+    }
+    let incoming = null;
+    try {
+      const binary = atob(hash.slice(SYNC_HASH.length));
+      incoming = JSON.parse(new TextDecoder().decode(binaryToBytes(binary)));
+    } catch (error) {
+      incoming = null;
+    }
+    const anchor = incoming && typeof incoming.h === "string" ? incoming.h : "";
+    stripHash();
+    if (!incoming || typeof incoming !== "object" || typeof incoming.at !== "number" || !isFinite(incoming.at) || !isPlainObject(incoming.d)) {
+      return;
+    }
+    if (incoming.at < readStamp()) {
+      return;
+    }
+    if (incoming.v !== 2 || baselineReady) {
+      const doomed = [];
+      for (let index = 0; index < backend.length; index += 1) {
+        const storageKey = backend.key(index);
+        if (storageKey && storageKey.indexOf(PREFIX) === 0) {
+          doomed.push(storageKey.slice(PREFIX.length));
+        }
+      }
+      doomed.forEach(function (name) {
+        rawRemove(name);
+      });
+    }
+    Object.keys(incoming.d).forEach(function (name) {
+      const value = incoming.d[name];
+      if (typeof value === "string" && name && name !== STAMP_NAME && name !== "__probe__") {
+        rawWrite(name, value);
+      }
+    });
+    if (incoming.v === 2 && isPlainObject(incoming.p)) {
+      Object.keys(incoming.p).forEach(function (name) {
+        if (name && name !== STAMP_NAME && name !== "__probe__") {
+          applyArrayPatch(name, incoming.p[name]);
+        }
+      });
+    }
+    lastStamp = Math.floor(incoming.at);
+    rawWrite(STAMP_NAME, String(lastStamp));
+    scrollToAnchor(anchor);
+  }
+
+  function installLinkSync() {
+    if (typeof document === "undefined") {
+      return;
+    }
+    function linkTarget(event) {
+      if (event.defaultPrevented) {
+        return null;
+      }
+      const node = event.target;
+      const anchor = node && typeof node.closest === "function" ? node.closest("a[href]") : null;
+      if (!anchor || anchor.hasAttribute("download")) {
+        return null;
+      }
+      const raw = anchor.getAttribute("href") || "";
+      if (!raw || raw.charAt(0) === "#" || /^(javascript|mailto|tel|blob|data):/i.test(raw)) {
+        return null;
+      }
+      let target = null;
+      try {
+        target = new URL(raw, location.href);
+      } catch (error) {
+        return null;
+      }
+      if (target.protocol !== "file:" || !/\.html$/i.test(target.pathname)) {
+        return null;
+      }
+      if (target.pathname === location.pathname && target.search === location.search) {
+        return null;
+      }
+      return { anchor: anchor, url: target.href };
+    }
+    function navigateTo(rawUrl, newTab) {
+      let dest = rawUrl;
+      try {
+        dest = syncUrl(rawUrl);
+      } catch (error) {
+        dest = rawUrl;
+      }
+      if (newTab) {
+        try {
+          if (window.open(dest, "_blank")) {
+            return;
+          }
+        } catch (error) {
+          try {
+            if (window.open(rawUrl, "_blank")) {
+              return;
+            }
+          } catch (fallbackError) {
+            // Tiếp tục fallback sang location.assign bên dưới
+          }
+        }
+      }
+      try {
+        location.assign(dest);
+      } catch (error) {
+        if (dest !== rawUrl) {
+          location.assign(rawUrl);
+        } else {
+          throw error;
+        }
+      }
+    }
+    document.addEventListener("click", function (event) {
+      if (event.button !== 0) {
+        return;
+      }
+      const found = linkTarget(event);
+      if (!found) {
+        return;
+      }
+      event.preventDefault();
+      const wantsTab = event.ctrlKey || event.metaKey || (found.anchor.target && found.anchor.target !== "_self");
+      navigateTo(found.url, Boolean(wantsTab));
+    });
+    document.addEventListener("auxclick", function (event) {
+      if (event.button !== 1) {
+        return;
+      }
+      const found = linkTarget(event);
+      if (!found) {
+        return;
+      }
+      event.preventDefault();
+      navigateTo(found.url, true);
+    });
+  }
+
+  detectBackend();
+
+  fileTransport = storageMode === "local" && typeof location !== "undefined" &&
+    location.protocol === "file:" && location.origin !== "file://";
+
+  if (fileTransport) {
+    if (typeof window !== "undefined" && window.CL_DATA) {
+      buildBaseline(window.CL_DATA);
+    }
+    lastStamp = readStamp();
+    adoptFromLocation();
+    lastStamp = Math.max(lastStamp, readStamp());
+  }
+
+  function fillMissing(target, source) {
+    if (!isPlainObject(target) || !isPlainObject(source)) {
+      return target;
+    }
+    Object.keys(source).forEach(function (field) {
+      const seedValue = source[field];
+      if (target[field] === undefined) {
+        target[field] = clone(seedValue);
+        return;
+      }
+      if (isPlainObject(target[field]) && isPlainObject(seedValue)) {
+        fillMissing(target[field], seedValue);
+      }
+    });
+    return target;
+  }
+
+  function getObject(name, seed) {
+    const fallback = isPlainObject(seed) ? clone(seed) : {};
+    const existing = read(name, null);
+    if (isPlainObject(existing)) {
+      const snapshot = JSON.stringify(existing);
+      fillMissing(existing, fallback);
+      if (JSON.stringify(existing) !== snapshot) {
+        write(name, existing);
+      }
+      return existing;
+    }
+    write(name, fallback);
+    return fallback;
+  }
+
   function getCollection(name, seed) {
     const existing = read(name, null);
     if (Array.isArray(existing)) {
@@ -510,6 +812,9 @@ window.CLStore = (function () {
   function migrate(seedData) {
     if (!seedData || typeof seedData !== "object") {
       return false;
+    }
+    if (fileTransport && !baselineReady) {
+      buildBaseline(seedData);
     }
     Object.keys(seedData).forEach(function (name) {
       const seedValue = seedData[name];
