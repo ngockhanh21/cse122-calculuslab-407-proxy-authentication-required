@@ -118,15 +118,6 @@ window.CL_AUTH = (function () {
           " đang ở trạng thái Chờ duyệt. Quản trị viên chưa phê duyệt nên bạn chưa thể đăng nhập; vui lòng thử lại sau."
       };
     }
-    if (account.status === "suspended") {
-      const reason = account.cancelledReason ? " Lý do: " + account.cancelledReason : "";
-      return {
-        ok: false,
-        code: "suspended",
-        message: "Tài khoản " + account.name + " đang bị tạm khóa." + reason +
-          " Vui lòng liên hệ quản trị viên để được mở khóa lại."
-      };
-    }
     if (!["active", "approved"].includes(account.status)) {
       const reason = account.cancelledReason ? " Lý do: " + account.cancelledReason : "";
       return {

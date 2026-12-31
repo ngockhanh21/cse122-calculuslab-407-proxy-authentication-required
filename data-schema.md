@@ -559,11 +559,12 @@ Mảng id sinh viên yếu (lấy từ danh sách cảnh báo của trang thốn
 `db.json` là **bộ dữ liệu mẫu chuẩn (canonical)** của bài, gồm 8 collection chính theo đặc tả — `accounts`, `courses`, `chapters`, `lectures`, `assignments`, `exams`, `submissions`, `questionBank` — cùng `lessons` và các khối bổ trợ (`practiceQuestions`, `flashcards`, `progress`, `notifications`, `analytics`, `systemConfig`, `demoAccounts`), tổng 16 khóa gốc. Tệp được đồng bộ cùng cấu trúc và giá trị với `js/mock-data.js`, dùng để:
 
 - tham chiếu cấu trúc dữ liệu khi đọc đặc tả;
-- được ứng dụng đọc trực tiếp khi chạy qua HTTP và gộp vào `localStorage` (không ghi đè dữ liệu đã có);
-- chạy `npx json-server db.json --port 3000` rồi kết nối bằng `?api=http://127.0.0.1:3000`;
+- được ứng dụng đọc trực tiếp khi chạy qua web server tĩnh thuần và gộp vào `localStorage` (không ghi đè dữ liệu đã có);
+- làm **dữ liệu dùng chung** cho `server.py` (máy chủ LAN, cổng mặc định 8787) — mọi máy đọc/ghi qua `/api`, tệp đính kèm lưu trong `uploads/`; xem [docs/chay-qua-mang-lan.md](docs/chay-qua-mang-lan.md);
+- chạy `npx json-server db.json --port 3000` rồi kết nối bằng `?api=http://127.0.0.1:3000` (chế độ cũ);
 - nạp dữ liệu ban đầu (seeding) khi chuyển sang backend thật.
 
-Khi chạy `file://`, website đọc trực tiếp `window.CL_DATA` trong `js/mock-data.js`. Khi chạy qua HTTP, `js/modules/data-source.js` ưu tiên REST API nếu được cấu hình, sau đó tới `db.json`, và quay về LocalStorage + `mock-data.js` nếu mọi nguồn mạng lỗi. Studio bài học gửi `PATCH /lessons/:id` khi kết nối JSON Server và cập nhật bản sao cục bộ; các màn hình CRUD khác ghi vào `localStorage`. `db.json` phải được cập nhật đồng bộ mỗi khi sửa dữ liệu mẫu. Xem [lược đồ nguồn gốc công thức và ứng dụng đời sống](docs/data-schema.md#11-nguồn-gốc-công-thức-ứng-dụng-đời-sống-và-mục-lục).
+Khi chạy `file://`, website đọc trực tiếp `window.CL_DATA` trong `js/mock-data.js`. Khi chạy qua HTTP, `js/modules/data-source.js` ưu tiên `?api=`/`calculuslab:api-base`, rồi tự dò máy chủ CalculusLab cùng nguồn (`GET api/health` hoặc header `X-CL-Server` khi `HEAD db.json`) → chế độ `server`, tiếp đó tới `db.json` tĩnh, và quay về LocalStorage + `mock-data.js` nếu mọi nguồn mạng lỗi. Ở chế độ `server`, máy chủ là nguồn chuẩn cho mọi collection và mọi màn hình CRUD ghi qua `CLAPI.writeRecord`/`updateSystemConfig`/`saveLesson` lên `/api` trước khi cập nhật bản sao cục bộ; máy khác nhận thay đổi nhờ polling `/api/meta` mỗi 2 giây. Ở chế độ cục bộ (không có máy chủ), các thao tác ghi chỉ lưu trong `localStorage`. Chi tiết API, giao thức đồng bộ và khóa lưu trữ mới ở [docs/data-schema.md](docs/data-schema.md) mục 11. `db.json` phải được cập nhật đồng bộ mỗi khi sửa dữ liệu mẫu.
 
 ## 7. Danh mục enum
 
@@ -615,7 +616,7 @@ Khi chạy `file://`, website đọc trực tiếp `window.CL_DATA` trong `js/mo
 18. **Trạng thái lỗi demo:** bật `calculuslab:demo-fail = true` khiến mọi lời gọi `CLAPI.run()` ném lỗi để trình diễn trạng thái lỗi tải.
 19. **Bài học 7 phần:** `lesson-view.html` chọn bài theo `chapterId` (`lesson.id === chapter.lessonId` hoặc `lesson.chapterId === chapter.id`); với `c1`/`c2` dùng `CLModules.modernLesson`, các khóa khác giữ giao diện cũ. Bài tập tự kiểm tra trong bài không tạo `submissions`.
 20. **Studio bài học:** chỉ ghi khi JSON hợp lệ và giáo viên có quyền với `courseId` của bài (`CLAPI.saveOwnedCollection("lessons", …, courseId)`); khóa học không phụ trách bị vô hiệu hóa biểu mẫu; lưu vào `calculuslab:lessons`, không ghi ngược seed.
-21. **Thư viện đồ thị:** `gallery.html` dùng `CLViz2D`/`CLViz3D`/`CLGraph`; modal tạo instance mới khi mở và gọi `destroy()` khi đóng để dừng animation; không cần WebGL.
+21. **Thư viện đồ thị:** `gallery.html` dùng `CLViz2D`/`CLViz3D`/`CLGraph`; 62 thẻ (22 hàm một biến, 8 nhiều biến, 16 tương tác 2D, 16 không gian 3D) phân theo 12 dạng và 3 cấp độ; modal tạo instance mới khi mở và gọi `destroy()` khi đóng để dừng animation; không cần WebGL.
 
 ## 9. Ghi chú khi mở rộng lên backend
 

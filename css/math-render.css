@@ -20,33 +20,3 @@
 @media (max-width: 768px) {
   .lesson-main :is(.ml-hook-grid, .ml-summary-grid, .ml-concept-grid, .ml-def-grid) { grid-template-columns: minmax(0, 1fr); }
 }
-
-.katex,
-.katex-html,
-.math-inline,
-span.math,
-span.katex {
-  overflow: visible !important;
-  overflow-x: visible !important;
-  overflow-y: visible !important;
-  max-width: none;
-  scrollbar-width: none; 
-}
-
-.katex::-webkit-scrollbar,
-.math-inline::-webkit-scrollbar {
-  display: none; 
-}
-
-.katex-display,
-.math-display {
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding: 2px 0;
-  max-width: 100%;
-}
-
-.katex-display > .katex {
-  overflow: visible !important;
-  display: inline-block;
-}
