@@ -1,0 +1,24 @@
+.cl-floating-graph, .cl-floating-graph-button { position: fixed; z-index: 1190; }
+.cl-floating-graph-button { width: 50px; height: 50px; border-radius: 50%; border: 1px solid var(--color-border); color: #1e3a8a; background: #fdba74; font-size: 1.55rem; font-weight: 800; box-shadow: 0 4px 16px #13255444; touch-action: none; cursor: grab; }
+.cl-floating-graph-button.is-minimized::after { content: ''; position: absolute; top: 3px; right: 3px; width: 10px; height: 10px; border-radius: 50%; background: #1e3a8a; border: 2px solid #fff; }
+.cl-floating-graph { display: grid; grid-template-rows: auto minmax(0,1fr); border: 1px solid var(--color-border); border-radius: 12px; background: var(--surface); color: var(--ink); box-shadow: 0 15px 48px #13255466; overflow: hidden; }
+.cl-floating-graph[hidden], .cl-floating-graph-button[hidden] { display: none; }
+.cl-floating-graph header { display: flex; align-items: center; gap: .35rem; background: #1e3a8a; color: white; padding: .55rem; cursor: grab; touch-action: none; }
+.cl-floating-graph header strong { margin-inline-end: auto; }
+.cl-floating-graph button, .cl-floating-graph select { padding: .25rem .45rem; border: 1px solid var(--color-border); border-radius: .4rem; background: var(--surface); color: var(--ink); }
+.cl-graph-body { overflow: auto; padding: .65rem .65rem 1.6rem; }
+.cl-graph-actions { display: flex; flex-wrap: wrap; gap: .35rem; }
+.cl-graph-body fieldset { display: flex; flex-wrap: wrap; gap: .5rem; padding: .5rem; }
+.cl-graph-body input[type=number] { width: 5.5rem; }
+.cl-graph-stage { min-width: 0; max-width: 100%; }
+.cl-graph-stage canvas { width: 100%; display: block; touch-action: none; }
+.cl-graph-resize { position: absolute; bottom: 0; right: 0; cursor: nwse-resize; touch-action: none; }
+.cl-graph-resize-edge { position: absolute; touch-action: none; }
+.cl-graph-resize-right { inset: 40px 0 28px auto; width: 6px; cursor: ew-resize; }
+.cl-graph-resize-bottom { inset: auto 28px 0 0; height: 6px; cursor: ns-resize; }
+.cl-announcement, .cl-maintenance { padding: .65rem 1rem; background: var(--color-accent-soft); color: var(--ink); text-align: center; }
+@media (min-width: 768px) and (max-width: 1150px) {
+  .navbar[data-nav-role="student"] .nav-links, .navbar[data-nav-role="teacher"] .nav-links { display: none; }
+  .navbar[data-nav-role="student"] .nav-toggle, .navbar[data-nav-role="teacher"] .nav-toggle { display: inline-flex; }
+  .navbar[data-nav-role="student"].is-open .nav-drawer, .navbar[data-nav-role="teacher"].is-open .nav-drawer { display: block; }
+}

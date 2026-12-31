@@ -210,6 +210,7 @@
               <div class="check-chips" role="group" aria-label="Môn muốn học trước">
                 <label class="check-chip"><input type="checkbox" name="targetCourse" value="c1" checked><span>Giải tích 1</span></label>
                 <label class="check-chip"><input type="checkbox" name="targetCourse" value="c2"><span>Giải tích 2</span></label>
+                <label class="check-chip"><input type="checkbox" name="targetCourse" value="c6"><span>Ôn tập Giải tích THPT</span></label>
               </div>
               <p class="field-error" id="target-course-error" hidden></p>
             </div>
@@ -253,7 +254,7 @@
               <div class="check-chips" role="group" aria-label="Môn dự kiến giảng dạy">
                 <label class="check-chip"><input type="checkbox" name="teachingSubject" value="Giải tích 1" checked><span>Giải tích 1</span></label>
                 <label class="check-chip"><input type="checkbox" name="teachingSubject" value="Giải tích 2"><span>Giải tích 2</span></label>
-                <label class="check-chip"><input type="checkbox" name="teachingSubject" value="Toán cao cấp"><span>Toán cao cấp</span></label>
+                <label class="check-chip"><input type="checkbox" name="teachingSubject" value="Ôn tập Giải tích THPT"><span>Ôn tập Giải tích THPT</span></label>
               </div>
               <p class="field-error" id="teaching-subject-error" hidden></p>
             </div>
@@ -553,7 +554,19 @@
 
       passwordInput.addEventListener("input", function () {
         updateStrength();
-        if (confirmInput.value && confirmInput.getAttribute("aria-invalid") === "true") {
+        // Password changes can invalidate an already-confirmed value. Always
+        // revalidate the confirmation when it has been touched, and let the
+        // shared validator remove aria-invalid/error state when it matches.
+        if (confirmInput.value || confirmInput.getAttribute("aria-invalid") === "true") {
+          CLValidate.validateInput(confirmInput, rulesFor(confirmInput));
+        }
+      });
+
+      confirmInput.addEventListener("input", function () {
+        // Validate a touched confirmation immediately. The generic validator
+        // intentionally waits until blur for untouched fields, but a password
+        // mismatch is actionable feedback while the user is typing.
+        if (confirmInput.value || confirmInput.getAttribute("aria-invalid") === "true") {
           CLValidate.validateInput(confirmInput, rulesFor(confirmInput));
         }
       });
@@ -661,7 +674,7 @@
 
         submitting = true;
         CLUI.setButtonLoading(submitButton, "Đang tạo tài khoản…");
-        window.setTimeout(function () {
+        window.setTimeout(async function () {
           const timestamp = Date.now();
           const now = new Date();
           const fullName = nameInput.value.trim();
@@ -672,10 +685,10 @@
             name: fullName,
             email: email,
             role: activeRole,
-            status: "pending",
+            status: config.requireApproval === false ? "active" : "pending",
             joinedAt: now.toISOString().slice(0, 10),
             createdAt: now.toISOString(),
-            approvedAt: null,
+            approvedAt: config.requireApproval === false ? now.toISOString() : null,
             cancelledAt: null,
             cancelledReason: "",
             password: passwordInput.value
@@ -683,7 +696,7 @@
           let detail = "";
           if (activeRole === "student") {
             const courseIds = checkedValues("targetCourse");
-            const courseTitles = { c1: "Giải tích 1", c2: "Giải tích 2" };
+            const courseTitles = { c1: "Giải tích 1", c2: "Giải tích 2", c6: "Ôn tập Giải tích THPT" };
             account.code = "sv." + studentCodeInput.value.trim().toLowerCase();
             account.studentCode = studentCodeInput.value.trim();
             account.className = classNameInput.value.trim();
@@ -707,28 +720,27 @@
             account.inviteVerified = true;
             detail = "Quản trị viên · " + account.adminDepartment + " · Đã xác thực mã mời nội bộ";
           }
-          const storedAccounts = CL_AUTH.getAccounts();
-          storedAccounts.push(account);
-          if (!CLStore.setCollection("accounts", storedAccounts)) {
+          try {
+            await CLAPI.writeRecord('accounts', account);
+          } catch (error) {
             submitting = false;
             CLUI.resetButton(submitButton);
             showAlert("Không thể lưu tài khoản mới: trình duyệt đã chặn lưu trữ hoặc bộ nhớ cục bộ đã đầy. Vui lòng tắt chế độ riêng tư, giải phóng dung lượng lưu trữ rồi thử lại.");
             return;
           }
 
-          const notifications = CLStore.getCollection("notifications", CL_DATA.notifications || []);
-          notifications.unshift({
+          const notification = {
             id: "n-register-" + timestamp,
             role: "admin",
             courseId: "",
-            userId: account.id,
-            title: "Đăng ký mới chờ duyệt: " + fullName,
+            userId: "",
+            title: (account.status === 'pending' ? 'Đăng ký mới chờ duyệt: ' : 'Đăng ký mới: ') + fullName,
             description: detail,
             time: "Vừa xong",
             createdAt: now.toISOString(),
             read: false
-          });
-          CLStore.setCollection("notifications", notifications);
+          };
+          await CLAPI.writeRecord('notifications', notification).catch(() => {});
 
           submitting = false;
           CLUI.resetButton(submitButton);
@@ -800,6 +812,7 @@
     });
   </script>
   <script defer src="js/modules/data-source.js"></script>
+  <script defer src="js/api.js"></script>
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>

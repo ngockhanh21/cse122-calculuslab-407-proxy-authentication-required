@@ -13,7 +13,10 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/math-render.css">
+  <link rel="stylesheet" href="css/math-toolbar.css">
+  <link rel="stylesheet" href="css/floating-graph.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -355,6 +358,12 @@
           recentScores: preset.scores
         });
         const computed = CLStats.compute(base, payload.submissions, payload.examResults);
+        const graded = payload.submissions.filter(row => Number.isFinite(row.score));
+        const actualScores = [...graded, ...payload.examResults].sort((a,b) => a.submittedAt.localeCompare(b.submittedAt)).map(row => row.score);
+        if (actualScores.length) {
+          computed.average = CLStats.round1(CLStats.mean(actualScores));
+          computed.recentScores = actualScores.slice(-8);
+        }
         const average = computed.average;
         const completion = computed.completionPercent;
         const delta = computed.averageDelta;
@@ -408,13 +417,23 @@
         loading.hidden = false;
         errorBox.hidden = true;
         content.hidden = true;
-        CLAPI.run(function () {
+        Promise.resolve(window.CLModules?.dataSource?.ready()).then(() => CLAPI.run(function () {
+          const exams = new Map(CLStore.getCollection('exams', CL_DATA.exams).map(row => [row.id,row]));
+          const assignments = new Map(CLStore.getCollection('assignments', CL_DATA.assignments).map(row => [row.id,row]));
+          const examResults = CLStore.getCollection('examAttempts', CL_DATA.examAttempts).filter(row => {
+            const exam = exams.get(row.examId);
+            return row.studentId === user.id && row.autoGraded && row.maxScore > 0 && exam &&
+              (exam.showResultMode !== 'after_close' || Date.now() >= Date.parse(exam.closeAt));
+          }).map(row => ({ ...row, title: exams.get(row.examId).title, score: CLStats.round1(row.score * 10 / row.maxScore) }))
+            .sort((a,b) => b.submittedAt.localeCompare(a.submittedAt));
           return {
             progress: CL_DATA.progress,
-            submissions: CLStore.getCollection("submissions", CL_DATA.submissions),
-            examResults: CLStore.read("exam-results", [])
+            submissions: CLStore.getCollection('assignmentSubmissions', CL_DATA.assignmentSubmissions).filter(row => row.studentId === user.id).map(row => ({
+              ...row, type: 'practice', score: row.status === 'graded' && assignments.get(row.assignmentId)?.maxScore > 0 ? row.score * 10 / assignments.get(row.assignmentId).maxScore : null
+            })),
+            examResults
           };
-        }, { min: 300, max: 600 }).then(function (data) {
+        }, { min: 300, max: 600 })).then(function (data) {
           payload = data;
           loading.hidden = true;
           content.hidden = false;
@@ -433,8 +452,14 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
-  <script defer src="js/math-render.js"></script>
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="js/modules/math-render.js"></script>
+  <script defer src="js/viz/math.js"></script>
+  <script defer src="js/viz/graph2d.js"></script>
+  <script defer src="js/viz/graph3d.js"></script>
+  <script defer src="js/modules/graph-engine.js"></script>
+  <script defer src="js/modules/math-toolbar.js"></script>
+  <script defer src="js/modules/floating-graph.js"></script>
 </body>
 </html>

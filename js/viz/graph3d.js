@@ -7,6 +7,11 @@ window.CLViz3D = (function () {
     { at: 0.82, rgb: [245, 158, 11] },
     { at: 1, rgb: [253, 230, 138] }
   ];
+  const INDIGO_STOPS = [
+    { at: 0, rgb: [30, 58, 138] },
+    { at: 0.55, rgb: [108, 139, 212] },
+    { at: 1, rgb: [253, 186, 116] }
+  ];
 
   function create(canvas, options) {
     if (!canvas || typeof canvas.getContext !== "function") {
@@ -91,10 +96,16 @@ window.CLViz3D = (function () {
       canvas.style.height = typeof config.height === "number" ? config.height + "px" : config.height;
     }
 
-    function substitute(expression) {
+    /* Thay tham số (a, b, k…) bằng giá trị hiện tại, nhưng giữ nguyên biến độc lập
+       của đồ thị (x, y, z, u, v, t) — ví dụ t trong đường cong không gian
+       r(t) = (2cos t, 2sin t, 0,5t) phải là biến chạy, không phải giá trị thanh trượt. */
+    function substitute(expression, keep) {
       let text = String(expression || "");
       Object.keys(params).sort(function (a, b) { return b.length - a.length; }).forEach(function (name) {
         if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) {
+          return;
+        }
+        if (Array.isArray(keep) && keep.indexOf(name) !== -1) {
           return;
         }
         const pattern = new RegExp("(^|[^A-Za-z0-9_])" + name + "($|[^A-Za-z0-9_])", "g");
@@ -424,12 +435,13 @@ window.CLViz3D = (function () {
 
     function heightColor(t, alpha, shade) {
       const value = M.clamp(Number.isFinite(t) ? t : 0.5, 0, 1);
-      let low = COLOR_STOPS[0];
-      let high = COLOR_STOPS[COLOR_STOPS.length - 1];
-      for (let i = 0; i < COLOR_STOPS.length - 1; i += 1) {
-        if (value >= COLOR_STOPS[i].at && value <= COLOR_STOPS[i + 1].at) {
-          low = COLOR_STOPS[i];
-          high = COLOR_STOPS[i + 1];
+      const stops = config.palette === 'indigo' ? INDIGO_STOPS : COLOR_STOPS;
+      let low = stops[0];
+      let high = stops[stops.length - 1];
+      for (let i = 0; i < stops.length - 1; i += 1) {
+        if (value >= stops[i].at && value <= stops[i + 1].at) {
+          low = stops[i];
+          high = stops[i + 1];
           break;
         }
       }
@@ -734,6 +746,33 @@ window.CLViz3D = (function () {
       return "";
     }
 
+    function drawSection() {
+      const axis = config.sectionAxis;
+      if (config.kind !== 'surface' || !['x', 'y'].includes(axis) || !Number.isFinite(config.sectionAt)) return;
+      const fixed = config.sectionAt;
+      const min = axis === 'x' ? bounds.yMin : bounds.xMin;
+      const max = axis === 'x' ? bounds.yMax : bounds.xMax;
+      if (axis === 'x' ? fixed < bounds.xMin || fixed > bounds.xMax : fixed < bounds.yMin || fixed > bounds.yMax) return;
+      ctx.save();
+      ctx.strokeStyle = config.sectionColor || '#FDBA74';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      let started = false;
+      for (let step = 0; step <= 160; step++) {
+        const variable = min + (max - min) * step / 160;
+        const x = axis === 'x' ? fixed : variable;
+        const y = axis === 'y' ? fixed : variable;
+        const z = rawValue(paramFns.f(x, y));
+        if (!Number.isFinite(z)) { started = false; continue; }
+        const point = projectPoint({ x, y, z });
+        if (started) ctx.lineTo(point.px, point.py);
+        else ctx.moveTo(point.px, point.py);
+        started = true;
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
     function draw() {
       if (destroyed) return;
       resize();
@@ -747,6 +786,7 @@ window.CLViz3D = (function () {
       if (config.kind === "surface" || config.kind === "parametricSurface" || config.kind === "revolution") {
         drawAxes();
         drawSurfaceQuads();
+        drawSection();
         drawHoverMarker();
       } else if (config.kind === "spacecurve") {
         drawAxes();

@@ -13,7 +13,10 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/math-render.css">
+  <link rel="stylesheet" href="css/math-toolbar.css">
+  <link rel="stylesheet" href="css/floating-graph.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -23,8 +26,9 @@
     <aside class="courses-sidebar" aria-label="Danh mục học phần">
       <p class="sidebar-label">DANH MỤC</p>
       <div class="sidebar-list" role="group" aria-label="Chọn học phần">
-        <button class="sidebar-btn is-active" type="button" data-course="c1" aria-pressed="true">GIẢI TÍCH 1</button>
-        <button class="sidebar-btn" type="button" data-course="c2" aria-pressed="false">GIẢI TÍCH 2</button>
+        <button class="sidebar-btn is-active" type="button" data-course="c1" aria-pressed="true">Giải tích 1</button>
+        <button class="sidebar-btn" type="button" data-course="c2" aria-pressed="false">Giải tích 2</button>
+        <button class="sidebar-btn" type="button" data-course="c6" aria-pressed="false">Ôn tập Giải tích THPT</button>
       </div>
     </aside>
 
@@ -60,18 +64,28 @@
 
       const kinds = {
         c1: ["limits", "limits", "derivatives", "series", "derivatives", "integrals", "integrals", "integrals", "contours", "multiple"],
-        c2: ["spacecurve", "multiple", "integrals", "integrals", "vector", "vector"]
+        c2: ["spacecurve", "multiple", "integrals", "integrals", "vector", "vector"],
+        c6: ["limits", "derivatives", "integrals", "contours", "practice"]
       };
       const formulas = {
         c1: ["$a_n \\to L$ khi $n \\to \\infty$", "$\\lim_{x \\to a} f(x) = L$", "$f'(x) = \\lim_{\\Delta x \\to 0} \\frac{\\Delta y}{\\Delta x}$", "$f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x-a)^n$", "$y' = 0$ → cực trị", "$\\int f(x)\\,dx = F(x) + C$", "$\\int_a^b f(x)\\,dx$", "$\\int_a^{\\infty} f(x)\\,dx$", "$\\nabla f = (f_x, f_y)$", "$\\nabla f = 0;\\ H = f_{xx}f_{yy} - f_{xy}^2$"],
-        c2: ["$r(t) = (x(t), y(t), z(t))$", "$\\iint_D f(x, y)\\,dx\\,dy$", "$\\iiint_V f\\,dV$", "$\\Gamma(p) = \\int_0^{\\infty} x^{p-1}e^{-x}\\,dx$", "$\\oint_C P\\,dx + Q\\,dy$", "$\\iint_S \\mathbf{F}\\cdot\\mathbf{n}\\,dS = \\iiint_V \\operatorname{div}\\mathbf{F}\\,dV$"]
+        c2: ["$r(t) = (x(t), y(t), z(t))$", "$\\iint_D f(x, y)\\,dx\\,dy$", "$\\iiint_V f\\,dV$", "$\\Gamma(p) = \\int_0^{\\infty} x^{p-1}e^{-x}\\,dx$", "$\\oint_C P\\,dx + Q\\,dy$", "$\\iint_S \\mathbf{F}\\cdot\\mathbf{n}\\,dS = \\iiint_V \\operatorname{div}\\mathbf{F}\\,dV$"],
+        c6: ["$y = ax^2 + bx + c$", "$f'(x_0) = \\lim_{h \\to 0} \\frac{f(x_0+h)-f(x_0)}{h}$", "$\\int_a^b f(x)\\,dx = F(b) - F(a)$", "$(x-a)^2 + (y-b)^2 = R^2$", "$P(A) = \\frac{n(A)}{n(\\Omega)}$"]
+      };
+      const courseMeta = {
+        c1: { tone: "violet", number: 1, mode: "lesson" },
+        c2: { tone: "teal", number: 2, mode: "lesson" },
+        c6: { tone: "amber", mode: "lecture" }
       };
       const grid = document.getElementById("courses-grid");
       const errorBox = document.getElementById("courses-error");
       const retryButton = document.getElementById("courses-retry");
-      const sidebarButtons = Array.prototype.slice.call(document.querySelectorAll(".sidebar-btn"));
+      const sidebar = document.querySelector('.sidebar-list');
       const params = new URLSearchParams(location.search);
-      let selected = params.get("course") === "2" ? "c2" : "c1";
+      const requestedCourse = params.get('course');
+      const aliases = { '1': 'c1', '2': 'c2', '6': 'c6' };
+      let selected = aliases[requestedCourse] || requestedCourse || 'c1';
+      if (!CLStore.isActiveCourse(selected)) selected = 'c1';
       let chapters = null;
 
       function skeletonCard() {
@@ -88,7 +102,7 @@
 
       function showSkeletons() {
         let html = "";
-        const total = selected === "c2" ? 6 : 10;
+        const total = selected === "c2" ? 6 : selected === "c6" ? 5 : 10;
         for (let index = 0; index < total; index += 1) {
           html += skeletonCard();
         }
@@ -100,16 +114,19 @@
         return (chapters || []).filter(function (chapter) {
           return chapter.courseId === courseId;
         }).sort(function (a, b) {
-          return a.order - b.order;
+          return (a.orderIndex ?? a.order) - (b.orderIndex ?? b.order);
         });
       }
 
       function cardMarkup(chapter, index, courseId, tone) {
-        const kind = kinds[courseId][index] || "limits";
-        const formula = formulas[courseId][index] || chapter.formulaShort;
-        const courseNumber = courseId === "c1" ? 1 : 2;
-        return '<a class="course-card" href="lesson-view.html?course=' + courseNumber +
-          "&chapter=" + chapter.order + '">' +
+        const originalIndex = CL_DATA.chapters.filter(row => row.courseId === courseId).findIndex(row => row.id === chapter.id);
+        const kind = kinds[courseId]?.[originalIndex] || 'limits';
+        const formula = chapter.formulaShort || formulas[courseId]?.[originalIndex] || '';
+        const meta = courseMeta[courseId] || courseMeta.c1;
+        const href = meta.mode === 'lesson'
+          ? 'lesson-view.html?course=' + meta.number + '&chapterId=' + encodeURIComponent(chapter.id)
+          : 'class-lectures.html?chapterId=' + encodeURIComponent(chapter.id);
+        return '<a class="course-card" href="' + href + '">' +
           '<div class="course-card-top"><span class="course-index">' + pad2(index + 1) + "</span>" +
           '<span class="course-formula" title="' + CLUI.escapeHtml(formula) + '">' + CLUI.escapeHtml(formula) + "</span></div>" +
           '<div class="course-art">' + CLUI.art.chapter(kind, tone) + "</div>" +
@@ -125,9 +142,9 @@
       }
 
       function render() {
-        const tone = selected === "c2" ? "teal" : "violet";
+        const tone = (courseMeta[selected] || courseMeta.c1).tone;
         grid.setAttribute("data-tone", tone);
-        sidebarButtons.forEach(function (button) {
+        sidebar.querySelectorAll('.sidebar-btn').forEach(function (button) {
           const active = button.dataset.course === selected;
           button.classList.toggle("is-active", active);
           button.setAttribute("aria-pressed", active ? "true" : "false");
@@ -156,8 +173,18 @@
       function load() {
         errorBox.hidden = true;
         showSkeletons();
-        CLAPI.run(function () {
-          return CL_DATA.chapters;
+        CLAPI.run(async function () {
+          await CLModules.dataSource.ready();
+          const courses = CLStore.activeCourses();
+          if (!courses.some(course => course.id === selected)) selected = courses[0]?.id || 'c1';
+          sidebar.replaceChildren(...courses.map(course => {
+            const button = document.createElement('button');
+            button.type = 'button'; button.className = 'sidebar-btn';
+            button.dataset.course = course.id; button.textContent = course.shortTitle || course.title;
+            return button;
+          }));
+          const activeIds = new Set(CLStore.activeCourseIds());
+          return CLStore.getCollection('chapters', CL_DATA.chapters).filter(chapter => activeIds.has(chapter.courseId) && chapter.status !== 'archived' && chapter.status !== 'cancelled');
         }, { min: 350, max: 650 }).then(function (result) {
           chapters = result;
           render();
@@ -168,13 +195,9 @@
         });
       }
 
-      sidebarButtons.forEach(function (button) {
-        button.addEventListener("click", function () {
-          selected = button.dataset.course;
-          if (chapters) {
-            render();
-          }
-        });
+      sidebar.addEventListener('click', event => {
+        const button = event.target.closest('.sidebar-btn');
+        if (button && chapters) { selected = button.dataset.course; render(); }
       });
 
       retryButton.addEventListener("click", load);
@@ -185,8 +208,14 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
-  <script defer src="js/math-render.js"></script>
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="js/modules/math-render.js"></script>
+  <script defer src="js/viz/math.js"></script>
+  <script defer src="js/viz/graph2d.js"></script>
+  <script defer src="js/viz/graph3d.js"></script>
+  <script defer src="js/modules/graph-engine.js"></script>
+  <script defer src="js/modules/math-toolbar.js"></script>
+  <script defer src="js/modules/floating-graph.js"></script>
 </body>
 </html>

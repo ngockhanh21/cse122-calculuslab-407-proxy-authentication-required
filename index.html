@@ -14,7 +14,10 @@
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="stylesheet" href="css/home-upgrade.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/math-render.css">
+  <link rel="stylesheet" href="css/math-toolbar.css">
+  <link rel="stylesheet" href="css/floating-graph.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -170,7 +173,7 @@
       <div class="container">
         <div class="roadmap-intro">
           <p class="eyebrow">Lộ trình học</p>
-          <h2 class="section-title" id="roadmap-title">Hai học phần, một mạch kiến thức liền mạch</h2>
+          <h2 class="section-title" id="roadmap-title">Ba nhóm nội dung, một mạch kiến thức liền mạch</h2>
         </div>
 
         <div class="roadmap-band roadmap-violet">
@@ -207,6 +210,27 @@
             <a class="roadmap-link" href="gallery.html">Gallery đồ thị <span aria-hidden="true">→</span></a>
           </div>
           <div class="chapter-row" id="chapters-c2" aria-busy="true" aria-label="6 chủ đề Giải tích 2">
+            <div class="chapter-card chapter-skeleton" aria-hidden="true"><div class="skeleton sk-pill"></div><div class="skeleton sk-art"></div><div class="skeleton sk-line"></div><div class="skeleton sk-line sk-line-short"></div></div>
+            <div class="chapter-card chapter-skeleton" aria-hidden="true"><div class="skeleton sk-pill"></div><div class="skeleton sk-art"></div><div class="skeleton sk-line"></div><div class="skeleton sk-line sk-line-short"></div></div>
+            <div class="chapter-card chapter-skeleton" aria-hidden="true"><div class="skeleton sk-pill"></div><div class="skeleton sk-art"></div><div class="skeleton sk-line"></div><div class="skeleton sk-line sk-line-short"></div></div>
+            <div class="chapter-card chapter-skeleton" aria-hidden="true"><div class="skeleton sk-pill"></div><div class="skeleton sk-art"></div><div class="skeleton sk-line"></div><div class="skeleton sk-line sk-line-short"></div></div>
+            <div class="chapter-card chapter-skeleton" aria-hidden="true"><div class="skeleton sk-pill"></div><div class="skeleton sk-art"></div><div class="skeleton sk-line"></div><div class="skeleton sk-line sk-line-short"></div></div>
+          </div>
+        </div>
+
+        <div class="roadmap-band roadmap-amber">
+          <div class="roadmap-head">
+            <div class="roadmap-title">
+              <span class="roadmap-num" aria-hidden="true">03</span>
+              <div>
+                <p class="roadmap-kicker">Học phần bổ trợ</p>
+                <h2>Ôn tập Giải tích THPT</h2>
+                <p class="roadmap-sub" id="roadmap-sub-c6">Hệ thống nền tảng · 5 chặng chuẩn bị</p>
+              </div>
+            </div>
+            <a class="roadmap-link" href="courses.html?course=c6">Xem danh mục <span aria-hidden="true">→</span></a>
+          </div>
+          <div class="chapter-row" id="chapters-c6" aria-busy="true" aria-label="5 chủ đề Ôn tập Giải tích THPT">
             <div class="chapter-card chapter-skeleton" aria-hidden="true"><div class="skeleton sk-pill"></div><div class="skeleton sk-art"></div><div class="skeleton sk-line"></div><div class="skeleton sk-line sk-line-short"></div></div>
             <div class="chapter-card chapter-skeleton" aria-hidden="true"><div class="skeleton sk-pill"></div><div class="skeleton sk-art"></div><div class="skeleton sk-line"></div><div class="skeleton sk-line sk-line-short"></div></div>
             <div class="chapter-card chapter-skeleton" aria-hidden="true"><div class="skeleton sk-pill"></div><div class="skeleton sk-art"></div><div class="skeleton sk-line"></div><div class="skeleton sk-line sk-line-short"></div></div>
@@ -463,15 +487,18 @@
       }
       const kinds = {
         c1: ["limits", "limits", "derivatives", "series", "derivatives", "integrals", "integrals", "integrals", "contours", "multiple"],
-        c2: ["spacecurve", "multiple", "integrals", "integrals", "vector", "vector"]
+        c2: ["spacecurve", "multiple", "integrals", "integrals", "vector", "vector"],
+        c6: ["limits", "derivatives", "integrals", "contours", "practice"]
       };
       const formulas = {
         c1: ["$a_n \\to L$ khi $n \\to \\infty$", "$\\lim_{x \\to a} f(x) = L$", "$f'(x) = \\lim_{\\Delta x \\to 0} \\frac{\\Delta y}{\\Delta x}$", "$f(x) = \\sum_{n=0}^{\\infty} \\frac{f^{(n)}(a)}{n!}(x-a)^n$", "$y' = 0$ → cực trị", "$\\int f(x)\\,dx = F(x) + C$", "$\\int_a^b f(x)\\,dx$", "$\\int_a^{\\infty} f(x)\\,dx$", "$\\nabla f = (f_x, f_y)$", "$\\nabla f = 0;\\ H = f_{xx}f_{yy} - f_{xy}^2$"],
-        c2: ["$r(t) = (x(t), y(t), z(t))$", "$\\iint_D f(x, y)\\,dx\\,dy$", "$\\iiint_V f\\,dV$", "$\\Gamma(p) = \\int_0^{\\infty} x^{p-1}e^{-x}\\,dx$", "$\\oint_C P\\,dx + Q\\,dy$", "$\\iint_S \\mathbf{F}\\cdot\\mathbf{n}\\,dS = \\iiint_V \\operatorname{div}\\mathbf{F}\\,dV$"]
+        c2: ["$r(t) = (x(t), y(t), z(t))$", "$\\iint_D f(x, y)\\,dx\\,dy$", "$\\iiint_V f\\,dV$", "$\\Gamma(p) = \\int_0^{\\infty} x^{p-1}e^{-x}\\,dx$", "$\\oint_C P\\,dx + Q\\,dy$", "$\\iint_S \\mathbf{F}\\cdot\\mathbf{n}\\,dS = \\iiint_V \\operatorname{div}\\mathbf{F}\\,dV$"],
+        c6: ["$y = ax^2 + bx + c$", "$f'(x_0) = \\lim_{h \\to 0} \\frac{f(x_0+h)-f(x_0)}{h}$", "$\\int_a^b f(x)\\,dx = F(b) - F(a)$", "$(x-a)^2 + (y-b)^2 = R^2$", "$P(A) = \\frac{n(A)}{n(\\Omega)}$"]
       };
       const targets = {
-        c1: { element: document.getElementById("chapters-c1"), course: 1, tone: "violet", key: "c1" },
-        c2: { element: document.getElementById("chapters-c2"), course: 2, tone: "teal", key: "c2" }
+        c1: { element: document.getElementById("chapters-c1"), course: 1, tone: "violet", key: "c1", mode: "lesson" },
+        c2: { element: document.getElementById("chapters-c2"), course: 2, tone: "teal", key: "c2", mode: "lesson" },
+        c6: { element: document.getElementById("chapters-c6"), course: 6, tone: "amber", key: "c6", mode: "lecture" }
       };
 
       function skeletons(count) {
@@ -489,8 +516,10 @@
       function cardMarkup(chapter, index, config) {
         const kind = kinds[config.key][index] || "limits";
         const formula = formulas[config.key][index] || chapter.formulaShort;
-        return '<a class="chapter-card" href="lesson-view.html?course=' + config.course +
-          "&chapter=" + chapter.order + '">' +
+        const href = config.mode === "lecture"
+          ? "class-lectures.html?chapterId=" + encodeURIComponent(chapter.id)
+          : "lesson-view.html?course=" + config.course + "&chapter=" + chapter.order;
+        return '<a class="chapter-card" href="' + href + '">' +
           '<div class="chapter-top"><span class="chapter-index">' + String(chapter.order).padStart(2, "0") + "</span>" +
           '<span class="chapter-formula" title="' + CLUI.escapeHtml(formula) + '">' + CLUI.escapeHtml(formula) + "</span></div>" +
           '<div class="chapter-art">' + CLUI.art.chapter(kind, config.tone) + "</div>" +
@@ -535,13 +564,14 @@
         Object.keys(targets).forEach(function (key) {
           const element = targets[key].element;
           element.setAttribute("aria-busy", "true");
-          element.innerHTML = skeletons(key === "c1" ? 10 : 6);
+          element.innerHTML = skeletons(key === "c1" ? 10 : key === "c2" ? 6 : 5);
         });
         CLAPI.run(function () {
           return CL_DATA.chapters;
         }, { min: 400, max: 700 }).then(function (chapters) {
-          renderCourse(targets.c1, chapters);
-          renderCourse(targets.c2, chapters);
+          Object.keys(targets).forEach(function (key) {
+            renderCourse(targets[key], chapters);
+          });
         }).catch(function (error) {
           showError(error.message || "Đã có lỗi xảy ra. Vui lòng thử lại.");
         });
@@ -863,8 +893,14 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
-  <script defer src="js/math-render.js"></script>
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="js/modules/math-render.js"></script>
+  <script defer src="js/viz/math.js"></script>
+  <script defer src="js/viz/graph2d.js"></script>
+  <script defer src="js/viz/graph3d.js"></script>
+  <script defer src="js/modules/graph-engine.js"></script>
+  <script defer src="js/modules/math-toolbar.js"></script>
+  <script defer src="js/modules/floating-graph.js"></script>
 </body>
 </html>

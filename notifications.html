@@ -13,7 +13,10 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/math-render.css">
+  <link rel="stylesheet" href="css/math-toolbar.css">
+  <link rel="stylesheet" href="css/floating-graph.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -96,9 +99,10 @@
       let filter = "all";
 
       function roleItems() {
-        return CLStore.getCollection("notifications", CL_DATA.notifications).filter(function (item) {
-          return item.role === user.role;
-        });
+        const read = CLStore.read('notification-read-' + user.id, []);
+        const personal = CLStore.getCollection('notifications', CL_DATA.notifications).filter(item => item.role === user.role && (!item.userId || item.userId === user.id));
+        const broadcasts = CLStore.getCollection('broadcasts', CL_DATA.broadcasts).filter(row => row.active && ['all',user.role].includes(row.audience)).map(row => ({ id: row.id, role: user.role, title: row.title, description: row.message, createdAt: row.createdAt, time: 'Toàn hệ thống' }));
+        return [...personal, ...broadcasts].map(row => ({...row, read: row.read || read.includes(row.id)})).sort((a,b) => String(b.createdAt).localeCompare(String(a.createdAt)));
       }
 
       function counts() {
@@ -166,11 +170,24 @@
       }
 
       function saveItems() {
-        const all = CLStore.getCollection("notifications", CL_DATA.notifications).map(function (item) {
-          const current = items.find(function (entry) { return entry.id === item.id; });
-          return current || item;
-        });
-        CLStore.setCollection("notifications", all);
+        CLStore.write('notification-read-' + user.id, [...new Set([...CLStore.read('notification-read-' + user.id, []), ...items.filter(row => row.read).map(row => row.id)])]);
+      }
+
+      function syncReadToServer(ids) {
+        Promise.resolve(CLModules?.dataSource?.ready()).then(function (status) {
+          if (!status || !status.connected || !status.base) {
+            return;
+          }
+          const personal = CLStore.getCollection('notifications', CL_DATA.notifications || []);
+          ids.forEach(function (id) {
+            const row = personal.find(function (entry) {
+              return entry.id === id && entry.userId === user.id && entry.read !== true;
+            });
+            if (row) {
+              CLAPI.writeRecord('notifications', Object.assign({}, row, { read: true })).catch(function () {});
+            }
+          });
+        }).catch(function () {});
       }
 
       function markRead(id) {
@@ -180,6 +197,7 @@
         }
         item.read = true;
         saveItems();
+        syncReadToServer([item.id]);
         render();
         CL_NAV.render();
         CLUI.toast("Đã đánh dấu thông báo là đã đọc.", "success");
@@ -194,6 +212,7 @@
           item.read = true;
         });
         saveItems();
+        syncReadToServer(unread.map(function (item) { return item.id; }));
         render();
         CL_NAV.render();
         CLUI.toast("Đã đánh dấu tất cả " + unread.length + " thông báo là đã đọc.", "success");
@@ -204,9 +223,9 @@
         errorBox.hidden = true;
         listBox.hidden = true;
         emptyBox.hidden = true;
-        CLAPI.run(function () {
+        Promise.resolve(window.CLModules?.dataSource?.ready()).then(() => CLAPI.run(function () {
           return roleItems();
-        }, { min: 280, max: 580 }).then(function (data) {
+        }, { min: 280, max: 580 })).then(function (data) {
           items = data;
           loadingBox.hidden = true;
           render();
@@ -250,8 +269,14 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
-  <script defer src="js/math-render.js"></script>
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="js/modules/math-render.js"></script>
+  <script defer src="js/viz/math.js"></script>
+  <script defer src="js/viz/graph2d.js"></script>
+  <script defer src="js/viz/graph3d.js"></script>
+  <script defer src="js/modules/graph-engine.js"></script>
+  <script defer src="js/modules/math-toolbar.js"></script>
+  <script defer src="js/modules/floating-graph.js"></script>
 </body>
 </html>

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/design-system.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/components.css">
   <link rel="stylesheet" href="css/layout.css">
@@ -17,6 +17,9 @@
   <link rel="stylesheet" href="css/discovery.css">
   <link rel="stylesheet" href="css/lesson-toc.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="css/math-render.css">
+  <link rel="stylesheet" href="css/math-toolbar.css">
+  <link rel="stylesheet" href="css/floating-graph.css">
 </head>
 <body class="page-lesson">
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -413,6 +416,7 @@
       const params = new URLSearchParams(location.search);
       const courseParam = params.get("course");
       const chapterParam = Number(params.get("chapter") || 0);
+      const chapterId = params.get('chapterId');
       const courseId = courseParam === "2" ? "c2" : (courseParam === "1" ? "c1" : null);
 
       const selectSection = document.getElementById("track-select");
@@ -472,8 +476,8 @@
       }
 
       function chaptersOf(id) {
-        return CL_DATA.chapters.filter(function (chapter) {
-          return chapter.courseId === id;
+        return CLStore.getCollection('chapters', CL_DATA.chapters).filter(function (chapter) {
+          return chapter.courseId === id && chapter.status !== 'cancelled' && chapter.status !== 'archived';
         }).sort(function (a, b) {
           return a.order - b.order;
         });
@@ -620,6 +624,7 @@
             '<p class="decoder-example"><span>Ví dụ:</span> ' + CLUI.escapeHtml(item.example) + "</p>" +
             "</article>";
         }).join("");
+        if (window.CLMath) CLMath.render(list);
       }
 
       function openDecoder(index) {
@@ -1060,7 +1065,7 @@
       function currentChapter() {
         const list = chaptersOf(courseId);
         return list.find(function (chapter) {
-          return chapter.order === chapterParam;
+          return chapterId ? chapter.id === chapterId : chapter.order === chapterParam;
         }) || null;
       }
 
@@ -1071,12 +1076,9 @@
       function bindLessonNav(chapter, lesson) {
         const list = chaptersOf(courseId);
         const courseNumber = COURSE_COPY[courseId].number;
-        const prev = list.find(function (item) {
-          return item.order === chapter.order - 1;
-        });
-        const next = list.find(function (item) {
-          return item.order === chapter.order + 1;
-        });
+        const index = list.findIndex(item => item.id === chapter.id);
+        const prev = list[index - 1];
+        const next = list[index + 1];
         const prevUrl = prev ? "lesson-view.html?course=" + courseNumber + "&chapter=" + prev.order : "";
         const nextUrl = next ? "lesson-view.html?course=" + courseNumber + "&chapter=" + next.order : "lesson-view.html?course=" + courseNumber;
         const prevTitle = prev ? prev.title : "";
@@ -1411,8 +1413,7 @@
         CLUI.setButtonLoading(sendButton, "Đang gửi…");
         const part = partSelect.value;
         const description = note || "Em chưa hiểu rõ phần này, thầy/cô giải thích thêm giúp em.";
-        const list = CLStore.getCollection("notifications", CL_DATA.notifications);
-        list.unshift({
+        const notification = {
           id: "n-confused-" + activeChapter.id + "-" + Date.now(),
           role: "teacher",
           courseId: activeChapter.courseId,
@@ -1429,14 +1430,18 @@
           time: "Vừa xong",
           createdAt: new Date().toISOString(),
           read: false
-        });
-        CLStore.setCollection("notifications", list);
-        window.setTimeout(function () {
+        };
+        // Ghi qua CLAPI để thông báo tới được máy giảng viên (máy chủ dùng chung).
+        Promise.resolve(window.CLAPI ? CLAPI.writeRecord("notifications", notification) : null).then(function () {
           CLUI.resetButton(sendButton);
           noteInput.value = "";
           closeConfusedModal();
           CLUI.toast("Đã gửi tới giảng viên khóa học. Thầy/cô sẽ xem và phản hồi cho bạn.", "success", 4200);
-        }, 320);
+        }).catch(function (error) {
+          CLUI.resetButton(sendButton);
+          errorBox.textContent = "Không gửi được câu hỏi: " + (error && error.message ? error.message : "lỗi mạng") + " Hãy thử lại.";
+          errorBox.hidden = false;
+        });
       });
 
       function loadLesson() {
@@ -1472,7 +1477,7 @@
       }
 
       selectSection.hidden = true;
-      if (!chapterParam) {
+      if (!chapterParam && !chapterId) {
         roadmapSection.hidden = false;
         loadRoadmap();
         return;
@@ -1488,8 +1493,11 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
-  <script defer src="js/math-render.js"></script>
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="js/modules/math-render.js"></script>
+  <script defer src="js/modules/graph-engine.js"></script>
+  <script defer src="js/modules/math-toolbar.js"></script>
+  <script defer src="js/modules/floating-graph.js"></script>
 </body>
 </html>
