@@ -148,6 +148,9 @@ window.CLUI = (function () {
     if (tone === "teal") {
       return { main: "#0F766E", soft: "#EAF5F2", grid: "#D6EAE5", accent: "#D97706" };
     }
+    if (tone === "amber") {
+      return { main: "#B45309", soft: "#FDF5E7", grid: "#F1E3C8", accent: "#0F766E" };
+    }
     return { main: "#5B3DE0", soft: "#F3F0FC", grid: "#E5DFF7", accent: "#FF7A00" };
   }
 

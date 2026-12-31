@@ -20,14 +20,24 @@ window.CL_NAV = (function () {
       { label: "Trang chủ", href: "index.html" },
       { label: "Khóa học", href: "courses.html" },
       { label: "Học bài", href: "lesson-view.html" },
-      { label: "Luyện tập", href: "practice.html" },
-      { label: "Kiểm tra", href: "exam-taking.html" },
-      { label: "Flashcards", href: "flashcards.html" },
-      { label: "Tiến độ", href: "my-progress.html" }
+      {
+        label: "Học tập",
+        key: "study",
+        children: [
+          { label: "Bài giảng trên lớp", href: "class-lectures.html" },
+          { label: "Luyện tập", href: "practice.html" },
+          { label: "Kiểm tra", href: "exam-taking.html" },
+          { label: "Thư viện đồ thị", href: "gallery.html" },
+          { label: "Flashcards", href: "flashcards.html" },
+          { label: "Tiến độ", href: "my-progress.html" }
+        ]
+      }
     ],
     teacher: [
+      { label: "Tổng quan GV", href: "teacher-dashboard.html" },
       { label: "Soạn bài giảng", href: "lesson-editor.html" },
-      { label: "Quản lý bài & đề", href: "assignment-manager.html" },
+      { label: "Soạn bài tập", href: "assignment-manager.html" },
+      { label: "Soạn đề", href: "exam-manager.html" },
       { label: "Ngân hàng câu hỏi", href: "question-bank.html" },
       { label: "Chấm bài", href: "grading.html" },
       { label: "Thống kê lớp", href: "class-stats.html" }
@@ -71,17 +81,58 @@ window.CL_NAV = (function () {
 
   function unreadNotifications(role) {
     const items = CLStore.getCollection("notifications", CL_DATA.notifications);
+    const user = CL_AUTH.currentUser();
+    const read = CLStore.read('notification-read-' + user?.id, []);
     return items.filter(function (item) {
-      return item.role === role && !item.read;
-    }).length;
+      return item.role === role && (!item.userId || item.userId === user?.id) && !item.read && !read.includes(item.id);
+    }).length + CLStore.getCollection('broadcasts', CL_DATA.broadcasts || []).filter(row => row.active && ['all',role].includes(row.audience) && !read.includes(row.id)).length;
+  }
+
+  function isActiveHref(href) {
+    return String(href || "").split("?")[0] === currentFile();
   }
 
   function linkMarkup(link, extraClass) {
-    const file = link.href.split("?")[0];
-    const active = file === currentFile();
+    const active = isActiveHref(link.href);
     return '<a class="nav-link' + (extraClass ? " " + extraClass : "") + (active ? " is-active" : "") +
       '" href="' + link.href + '"' + (active ? ' aria-current="page"' : "") + ">" +
       escapeText(link.label) + "</a>";
+  }
+
+  function groupIsActive(group) {
+    return (group.children || []).some(function (child) { return isActiveHref(child.href); });
+  }
+
+  function groupMarkup(group) {
+    const id = "nav-group-" + group.key;
+    const active = groupIsActive(group);
+    const items = group.children.map(function (child) {
+      const childActive = isActiveHref(child.href);
+      return '<a class="nav-dropdown-link' + (childActive ? " is-active" : "") + '" role="menuitem" href="' + child.href + '"' +
+        (childActive ? ' aria-current="page"' : "") + ">" + escapeText(child.label) + "</a>";
+    }).join("");
+    return '<div class="nav-group" data-nav-group="' + group.key + '">' +
+      '<button class="nav-link nav-group-toggle' + (active ? " is-active" : "") + '" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="' + id + '">' +
+      "<span>" + escapeText(group.label) + "</span>" +
+      '<span class="nav-group-chevron" aria-hidden="true">' + CHEVRON_ICON + "</span>" +
+      "</button>" +
+      '<div class="nav-dropdown" id="' + id + '" role="menu" aria-label="' + escapeText(group.label) + '" hidden>' + items + "</div>" +
+      "</div>";
+  }
+
+  function drawerLinkMarkup(link) {
+    if (!link.children) {
+      return linkMarkup(link);
+    }
+    const active = groupIsActive(link);
+    const items = link.children.map(function (child) { return linkMarkup(child, "drawer-sublink"); }).join("");
+    return '<details class="drawer-group"' + (active ? " open" : "") + ">" +
+      '<summary class="drawer-group-summary' + (active ? " is-active" : "") + '">' +
+      "<span>" + escapeText(link.label) + "</span>" +
+      '<span class="nav-group-chevron" aria-hidden="true">' + CHEVRON_ICON + "</span>" +
+      "</summary>" +
+      '<div class="drawer-sublinks" role="group" aria-label="' + escapeText(link.label) + '">' + items + "</div>" +
+      "</details>";
   }
 
   function bellMarkup(role) {
@@ -110,7 +161,7 @@ window.CL_NAV = (function () {
   function drawerMarkup(user, role) {
     let content = '<nav class="drawer-links" aria-label="Điều hướng di động">';
     LINKS[role].forEach(function (link) {
-      content += linkMarkup(link);
+      content += drawerLinkMarkup(link);
     });
     content += "</nav>";
     if (!user) {
@@ -126,7 +177,7 @@ window.CL_NAV = (function () {
       '<div class="drawer-actions">' +
       '<a href="profile.html">Hồ sơ</a>' +
       '<a href="settings.html">Cài đặt</a>' +
-      (role === "teacher" || role === "admin" ? '<a href="notifications.html">Thông báo</a>' : "") +
+       '<a href="notifications.html">Thông báo</a>' +
       '<button type="button" class="menu-danger" data-logout>Đăng xuất</button>' +
       "</div></div>";
     return content;
@@ -139,7 +190,7 @@ window.CL_NAV = (function () {
         '<a class="btn btn-primary btn-sm" href="register.html">Đăng ký</a></div>';
     }
     let content = "";
-    if (role === "teacher" || role === "admin") {
+    if (user) {
       content += bellMarkup(role);
     }
     content += accountMarkup(user);
@@ -152,11 +203,55 @@ window.CL_NAV = (function () {
     const accountBtn = header.querySelector(".account-btn");
     const accountMenu = header.querySelector("#account-menu");
     const account = header.querySelector(".account");
+    const groups = Array.from(header.querySelectorAll(".nav-group"));
 
     function closeMenu() {
       if (accountMenu && accountBtn) {
         accountMenu.hidden = true;
         accountBtn.setAttribute("aria-expanded", "false");
+      }
+    }
+
+    function closeGroups(except) {
+      groups.forEach(function (group) {
+        if (group === except) {
+          return;
+        }
+        const groupToggle = group.querySelector(".nav-group-toggle");
+        const groupMenu = group.querySelector(".nav-dropdown");
+        if (groupMenu) {
+          groupMenu.hidden = true;
+        }
+        if (groupToggle) {
+          groupToggle.setAttribute("aria-expanded", "false");
+        }
+      });
+    }
+
+    function openGroup(group) {
+      const groupToggle = group.querySelector(".nav-group-toggle");
+      const groupMenu = group.querySelector(".nav-dropdown");
+      if (!groupToggle || !groupMenu) {
+        return;
+      }
+      closeGroups(group);
+      closeMenu();
+      groupMenu.hidden = false;
+      groupToggle.setAttribute("aria-expanded", "true");
+    }
+
+    function closeAllGroups(focusToggle) {
+      let activeToggle = null;
+      groups.forEach(function (group) {
+        const groupToggle = group.querySelector(".nav-group-toggle");
+        const groupMenu = group.querySelector(".nav-dropdown");
+        if (groupMenu && !groupMenu.hidden && groupToggle) {
+          activeToggle = groupToggle;
+        }
+      });
+      closeGroups();
+      if (focusToggle && activeToggle) {
+        activeToggle.focus();
       }
     }
 
@@ -175,6 +270,8 @@ window.CL_NAV = (function () {
     if (toggle && drawer) {
       toggle.addEventListener("click", function () {
         const open = !header.classList.contains("is-open");
+        closeGroups();
+        closeMenu();
         header.classList.toggle("is-open", open);
         drawer.hidden = !open;
         toggle.setAttribute("aria-expanded", open ? "true" : "false");
@@ -183,9 +280,63 @@ window.CL_NAV = (function () {
       });
     }
 
+    groups.forEach(function (group) {
+      const groupToggle = group.querySelector(".nav-group-toggle");
+      const groupMenu = group.querySelector(".nav-dropdown");
+      if (!groupToggle || !groupMenu) {
+        return;
+      }
+      groupToggle.addEventListener("click", function () {
+        if (groupMenu.hidden) {
+          openGroup(group);
+        } else {
+          closeGroups();
+        }
+      });
+      groupToggle.addEventListener("keydown", function (event) {
+        if (event.key !== "ArrowDown" && event.key !== "ArrowUp") {
+          return;
+        }
+        event.preventDefault();
+        if (groupMenu.hidden) {
+          openGroup(group);
+        }
+        const links = Array.from(groupMenu.querySelectorAll("a"));
+        if (links.length) {
+          links[event.key === "ArrowUp" ? links.length - 1 : 0].focus();
+        }
+      });
+      groupMenu.addEventListener("keydown", function (event) {
+        const links = Array.from(groupMenu.querySelectorAll("a"));
+        const index = links.indexOf(document.activeElement);
+        if (event.key === "ArrowDown") {
+          event.preventDefault();
+          links[(index + 1) % links.length].focus();
+        } else if (event.key === "ArrowUp") {
+          event.preventDefault();
+          links[(index - 1 + links.length) % links.length].focus();
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          links[0].focus();
+        } else if (event.key === "End") {
+          event.preventDefault();
+          links[links.length - 1].focus();
+        } else if (event.key === "Escape") {
+          event.preventDefault();
+          closeAllGroups(true);
+        } else if (event.key === "Tab" && !event.shiftKey && index === links.length - 1) {
+          closeGroups();
+        } else if (event.key === "Tab" && event.shiftKey && index === 0) {
+          closeGroups();
+          groupToggle.focus();
+        }
+      });
+    });
+
     if (accountBtn && accountMenu) {
       accountBtn.addEventListener("click", function () {
         const open = accountMenu.hidden;
+        closeGroups();
         accountMenu.hidden = !open;
         accountBtn.setAttribute("aria-expanded", open ? "true" : "false");
       });
@@ -195,11 +346,15 @@ window.CL_NAV = (function () {
       if (account && !account.contains(event.target)) {
         closeMenu();
       }
+      if (!event.target.closest || !event.target.closest(".nav-group")) {
+        closeGroups();
+      }
     });
 
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         closeMenu();
+        closeAllGroups(true);
         closeDrawer();
       }
     });
@@ -249,13 +404,14 @@ window.CL_NAV = (function () {
       '<span class="brand-name">CalculusLab</span></a>' +
       '<nav class="nav-links" aria-label="Điều hướng chính">';
     LINKS[role].forEach(function (link) {
-      inner += linkMarkup(link);
+      inner += link.children ? groupMarkup(link) : linkMarkup(link);
     });
     inner += '</nav><div class="nav-account">' + rightSideMarkup(user, role) + "</div>" +
       '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-drawer" aria-label="Mở menu điều hướng">' + MENU_ICON + "</button>" +
       "</div>" +
       '<div class="nav-drawer" id="nav-drawer" hidden>' + drawerMarkup(user, role) + "</div>";
     header.className = "navbar";
+    header.dataset.navRole = role;
     header.innerHTML = inner;
     bind(header, user);
   }
@@ -264,6 +420,32 @@ window.CL_NAV = (function () {
     applyTheme(storedTheme());
     render();
     renderFooter();
+    document.documentElement.classList.add("cl-nav-ready");
+    document.body.classList.add("cl-shell-ready");
+    const decorate = () => {
+      const header = document.getElementById('app-header');
+      const user = CL_AUTH.currentUser();
+      if (!header || !user) return;
+      header.querySelector('.cl-announcements')?.remove();
+      const announcements = document.createElement('div'); announcements.className = 'cl-announcements';
+      const config = CLStore.getObject('systemConfig', CL_DATA.systemConfig);
+      if (config.maintenanceMode && user.role !== 'admin') {
+        const main = document.querySelector('main');
+        if (main && !document.body.dataset.classPage) {
+          main.hidden = true;
+          if (!document.querySelector('.cl-maintenance')) {
+            const notice = document.createElement('section'); notice.className = 'container cl-maintenance';
+            notice.textContent = 'Hệ thống đang bảo trì. Vui lòng quay lại sau.'; main.before(notice);
+          }
+        }
+      }
+      for (const row of CLStore.getCollection('broadcasts', CL_DATA.broadcasts || []).filter(item => item.active && ['all',user.role].includes(item.audience))) {
+        const p = document.createElement('p'); p.textContent = row.title + ' — ' + row.message; p.className = 'cl-announcement'; announcements.append(p);
+      }
+      if (announcements.childElementCount) header.after(announcements);
+    };
+    decorate();
+    document.addEventListener('cl:datasource', () => { document.querySelector('.cl-announcements')?.remove(); decorate(); });
   }
 
   if (document.readyState === "loading") {

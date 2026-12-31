@@ -114,13 +114,32 @@
 }
 
 @media (max-width: 767px) {
+  :root { --header-height: 64px; }
   .container {
     width: calc(100% - 32px);
   }
 
-  .nav-links,
-  .nav-account {
+  .nav-links {
     display: none;
+  }
+
+  /* Keep notification and account actions available beside the mobile menu.
+     Hiding the whole account group caused the header to lose its affordances
+     and made the notification dot appear to collide with navigation. */
+  .nav-account {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-left: auto;
+  }
+
+  .nav-account .account-meta,
+  .nav-account .account-chevron {
+    display: none;
+  }
+
+  .nav-account .account-btn {
+    padding: 4px;
   }
 
   .nav-toggle {
@@ -131,13 +150,22 @@
     height: 64px;
   }
 
+  #app-header {
+    min-height: 64px;
+  }
+
   .navbar-inner {
     height: 64px;
+    gap: 8px;
   }
 
   .nav-drawer {
     top: 64px;
     max-height: calc(100vh - 64px);
+  }
+
+  #app-footer {
+    min-height: 220px;
   }
 
   .brand {
@@ -269,7 +297,7 @@
   }
 
   .courses-shell {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .courses-sidebar {
@@ -284,12 +312,14 @@
 
   .sidebar-list {
     flex-direction: row;
+    flex-wrap: wrap;
     margin-top: 0;
   }
 
   .sidebar-btn {
-    flex: 1;
-    height: 44px;
+    flex: 1 1 8rem;
+    min-height: 44px;
+    overflow-wrap: anywhere;
   }
 
   .courses-content {
@@ -351,7 +381,7 @@
   .chapter-row,
   .courses-grid,
   .gallery-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .study-card {
