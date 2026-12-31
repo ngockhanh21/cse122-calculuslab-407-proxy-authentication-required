@@ -239,6 +239,7 @@ create table if not exists public.assignment_submissions (
   note text,
   status text not null default 'draft',
   submitted_at timestamptz,
+  late boolean not null default false,
   score numeric,
   feedback text,
   graded_by uuid references public.profiles(id) on delete set null,
@@ -250,6 +251,8 @@ create index if not exists assignment_submissions_assignment_idx on public.assig
 create index if not exists assignment_submissions_student_idx on public.assignment_submissions (student_id);
 create unique index if not exists assignment_submissions_assignment_student_key
   on public.assignment_submissions (assignment_id, student_id) where student_id is not null;
+-- Bổ sung idempotent cho DB đã tạo trước đó (client gửi cờ nộp muộn).
+alter table public.assignment_submissions add column if not exists late boolean not null default false;
 
 -- ---------------------------------------------------------------------------
 -- 9. submissions (collection submissions + khoá localStorage "grading-submissions")
@@ -473,16 +476,29 @@ create table if not exists public.exam_attempts (
   exam_id text not null references public.exams(id) on delete cascade,
   student_id uuid references public.profiles(id) on delete cascade,
   answers jsonb not null default '{}'::jsonb,
+  flags jsonb not null default '[]'::jsonb,
+  question_order jsonb not null default '[]'::jsonb,
   score numeric,
+  max_score numeric,
   correct_count integer,
+  total_questions integer,
+  auto_graded boolean not null default false,
   status text not null default 'in_progress',
   started_at timestamptz,
+  expires_at timestamptz,
   submitted_at timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
 create index if not exists exam_attempts_exam_idx on public.exam_attempts (exam_id);
 create index if not exists exam_attempts_student_idx on public.exam_attempts (student_id);
+-- Bổ sung idempotent cho DB đã tạo trước đó (các trường client ghi khi làm bài).
+alter table public.exam_attempts add column if not exists flags jsonb not null default '[]'::jsonb;
+alter table public.exam_attempts add column if not exists question_order jsonb not null default '[]'::jsonb;
+alter table public.exam_attempts add column if not exists max_score numeric;
+alter table public.exam_attempts add column if not exists total_questions integer;
+alter table public.exam_attempts add column if not exists auto_graded boolean not null default false;
+alter table public.exam_attempts add column if not exists expires_at timestamptz;
 
 -- ---------------------------------------------------------------------------
 -- 20. lecture_questions (collection lectureQuestions) — hỏi đáp bài giảng lớp
