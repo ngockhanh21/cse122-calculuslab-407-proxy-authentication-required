@@ -452,7 +452,7 @@ window.CLModules.modernLesson = (function () {
                   (step.formula ? '<p class="ml-formula">' + esc(step.formula) + "</p>" : "") +
                   (step.note ? '<p class="ml-note">' + esc(step.note) + "</p>" : "") + "</li>";
               }).join("") + "</ol>" +
-              '<p class="ml-answer"><strong>Kết quả:</strong> ' + esc(example.answer) + "</p>" +
+               '<p class="ml-answer"><strong>Kết quả:</strong> ' + esc(example.displayAnswer || example.answer) + "</p>" +
               (example.takeaway ? '<p class="ml-takeaway"><strong>Rút ra:</strong> ' + esc(example.takeaway) + "</p>" : "") +
             "</div></details>";
         }).join("") +
@@ -524,7 +524,7 @@ window.CLModules.modernLesson = (function () {
           '<button class="btn btn-ghost btn-sm" type="button" data-ml-ex-step-all="' + index + '">Hiện tất cả</button>' +
           '<span class="ml-reason-progress" data-ml-ex-step-progress="' + index + '"></span>' +
         "</div>" +
-        (exercise.answer ? '<div class="ml-ex-answer" data-ml-ex-answer hidden><strong>Đáp án tham khảo:</strong> ' + esc(exercise.answer) + "</div>" : "") +
+        (exercise.answer ? '<div class="ml-ex-answer" data-ml-ex-answer hidden><strong>Đáp án tham khảo:</strong> ' + esc(exercise.displayAnswer || exercise.answer) + "</div>" : "") +
       "</div>";
     }
     return '<article class="ml-exercise" data-ml-ex="' + index + '" data-type="' + esc(type) + '">' +
@@ -663,6 +663,7 @@ window.CLModules.modernLesson = (function () {
         try {
           let instance = null;
           const options = Object.assign({}, viz.config, {
+            mathReadout: lesson.courseId === "c2",
             onError: function (message) {
               showVizError(errorEl, message);
             }

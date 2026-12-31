@@ -26,6 +26,7 @@ window.CLMain = (function () {
       return;
     }
     started = true;
+    document.documentElement.classList.add("cl-app-ready");
 
     if (window.CLModules && CLModules.dataSource) {
       CLModules.dataSource.subscribe(function (status) {

@@ -707,7 +707,6 @@ window.CLModules.tutor = (function () {
     { topic: "limit", pattern: /gioi han|lim\b|limit/, title: "Giới hạn", definition: "limₓ→ₐ f(x) = L nghĩa là f(x) tiến gần L khi x tiến gần a, không nhất thiết bằng a.", intuition: "Ta quan tâm hành vi quanh điểm đó, kể cả khi hàm chưa xác định ngay tại điểm.", example: "limₓ→₁ (x² − 1)/(x − 1) = limₓ→₁ (x + 1) = 2.", pitfall: "Không kết luận giới hạn chỉ từ giá trị f(a); cần xét hai phía và các điểm lân cận." },
     { topic: "continuity", pattern: /lien tuc/, title: "Tính liên tục", definition: "f liên tục tại a khi f(a) xác định, limₓ→ₐ f(x) tồn tại và bằng f(a).", intuition: "Đồ thị quanh a không bị đứt, nhảy hoặc có lỗ chưa được lấp.", example: "Đa thức f(x) = x² liên tục tại mọi số thực.", pitfall: "Có giới hạn tại a chưa đủ; còn phải có f(a) và hai giá trị phải bằng nhau." },
     { topic: "series", pattern: /chuoi|cap so/, title: "Chuỗi", definition: "Chuỗi vô hạn ∑aₙ là giới hạn của các tổng riêng Sₙ = a₁ + … + aₙ nếu giới hạn đó tồn tại hữu hạn.", intuition: "Ta cộng từng phần rồi xem tổng tích lũy có tiến đến một giá trị ổn định không.", example: "1 + 1/2 + 1/4 + … là chuỗi hình học hội tụ về 2.", pitfall: "Điều kiện aₙ → 0 là cần nhưng chưa đủ để chuỗi hội tụ." },
-    { topic: "differential-equation", pattern: /phuong trinh vi phan|ptvp/, title: "Phương trình vi phân", definition: "Phương trình vi phân liên hệ một hàm chưa biết với đạo hàm của nó.", intuition: "Nó mô tả quy luật biến thiên của một đại lượng theo thời gian hoặc vị trí.", example: "y' = ky có nghiệm y = Ceᵏˣ.", pitfall: "Nghiệm tổng quát thường có hằng số tùy ý; điều kiện đầu giúp xác định hằng số đó." },
     { topic: "fundamental-theorem", pattern: /dinh ly co ban|newton.?leibniz/, title: "Định lý cơ bản của giải tích", definition: "Định lý nối đạo hàm và tích phân: đạo hàm của tích phân tích lũy trả lại hàm dưới dấu tích phân; tích phân xác định tính bằng hiệu nguyên hàm.", intuition: "Đạo hàm và tích phân là hai phép toán ngược nhau trong những điều kiện thích hợp.", example: "Nếu F' = f thì ∫ₐᵇ f(x) dx = F(b) − F(a).", pitfall: "Cần kiểm tra tính liên tục/điều kiện áp dụng và dùng đúng cận trên trừ cận dưới." }
   ];
 
@@ -1987,6 +1986,10 @@ window.CLModules.tutor = (function () {
         sourceEl.textContent = "Nguồn dữ liệu: db.json";
       } else if (status.mode === "local") {
         sourceEl.textContent = "Nguồn dữ liệu: LocalStorage + mock-data.js";
+      } else if (status.mode === "server") {
+        sourceEl.textContent = "Nguồn dữ liệu: máy chủ dùng chung" + (status.online === false ? " (tạm mất kết nối)" : "");
+      } else if (status.mode === "json-server") {
+        sourceEl.textContent = "Nguồn dữ liệu: JSON Server";
       } else {
         sourceEl.textContent = "Nguồn dữ liệu: đang kết nối…";
       }
