@@ -16,7 +16,7 @@ Tài liệu này đối chiếu từng màn hình với tệp HTML, vai trò đ�
 | --- | --- | --- | --- | --- | --- |
 | 1 | Trang chủ | `index.html` | Khách, Học sinh | Hero, 2 khóa Giải tích 1–2, lộ trình 10 thẻ chặng Giải tích 1 và 6 thẻ chặng Giải tích 2, 3 bước học, góc tự học, banner, FAQ, footer | Skeleton khi tải dữ liệu chương; trạng thái đăng nhập thay đổi nút và navbar |
 | 2 | Khóa học | `courses.html` | Khách, Học sinh | Sidebar Giải tích 1/2, lưới thẻ khóa học và chặng (Giải tích 1 có 10 chặng + thẻ Kho luyện đề; Giải tích 2 có 6 chặng + thẻ Kho luyện đề), lọc theo danh mục, số thứ tự chặng 2 chữ số | Tải, rỗng, lỗi, thử lại; navbar theo vai trò |
-| 3 | Thư viện đồ thị | `gallery.html` | Khách, Học sinh | Tìm kiếm, lọc Một biến / Nhiều biến / Tương tác 2D / Không gian 3D, 22 thẻ Canvas, tooltip, modal phóng to, đóng bằng Esc | Tải, rỗng, lỗi; 2D dùng `CLViz2D`/`CLGraph`, 3D dùng `CLViz3D` thuần Canvas; modal có nút Chạy/kéo xoay với thẻ tương tác |
+| 3 | Thư viện đồ thị | `gallery.html` | Khách, Học sinh | Tìm kiếm theo tên/công thức/dạng/cấp độ, lọc kết hợp theo Loại (Một biến / Nhiều biến / Tương tác 2D / Không gian 3D), Cấp độ (Cơ bản / Trung bình / Nâng cao) và 12 Dạng đồ thị, 62 thẻ Canvas có nhãn cấp độ + dạng, dòng đếm kết quả, nút Xóa bộ lọc, tooltip, modal phóng to, đóng bằng Esc | Tải, rỗng, lỗi; 2D dùng `CLViz2D`/`CLGraph`, 3D dùng `CLViz3D` thuần Canvas; modal có nút Chạy/kéo xoay với thẻ tương tác |
 | 4 | Đăng nhập | `login.html` | Khách | Chọn vai trò, mã/email, mật khẩu hiện/ẩn, quên mật khẩu, đăng nhập Google demo | Lỗi từng ô, lỗi chung, tài khoản chờ duyệt/đã hủy, chuyển hướng theo vai trò và `next` |
 | 5 | Đăng ký | `register.html` | Khách | Họ tên, email, vai trò Học sinh/Giáo viên, mật khẩu, xác nhận mật khẩu | Tạo tài khoản Chờ duyệt; kiểm tra trùng email; thông báo thành công |
 | 6 | Quên mật khẩu | `forgot-password.html` | Khách | Nhập email nhận hướng dẫn đặt lại mật khẩu | Kiểm tra email; phản hồi demo, không gửi email thật |
@@ -49,7 +49,7 @@ Ghi chú: `lesson-view.html` chứa ba chế độ trong cùng một tệp nên 
 
 1. Đăng nhập bằng `demo.sv` / `123456`.
 2. Vào **Học bài**, chọn Giải tích 1 (10 chặng) hoặc Giải tích 2 (6 chặng), mở một bài học 7 phần, tương tác với đồ thị/mô phỏng 2D–3D, làm bài tập tự kiểm tra, lưu bẫy vào Sổ tay lỗi sai và đánh dấu **Đã hiểu bản chất**.
-3. Mở **Thư viện đồ thị** để xem 22 thẻ và phóng to đồ thị 2D/3D.
+3. Mở **Thư viện đồ thị** để xem 62 thẻ (lọc theo loại, cấp độ, dạng hoặc tìm kiếm), phóng to và tương tác với đồ thị 2D/3D.
 4. Vào **Luyện tập**, lọc theo chuyên đề/loại bài, chọn đáp án trắc nghiệm hoặc nhập đáp án tự luận (ví dụ `0,5`, `1/2`, `π/4`), kiểm tra và xem lời giải từng bước cùng đáp án tham khảo.
 5. Vào **Kiểm tra**, làm bài, đánh dấu câu, nộp bài và xem kết quả.
 6. Mở **Tiến độ**, **Flashcards**, **Hồ sơ**, **Cài đặt**, **Thông báo**.
@@ -80,7 +80,7 @@ Ghi chú: `lesson-view.html` chứa ba chế độ trong cùng một tệp nên 
 - **Phản hồi:** toast, hộp thoại xác nhận, skeleton, trạng thái rỗng, trạng thái lỗi và nút thử lại.
 - **Biểu đồ:** Canvas cho đồ thị động (`js/graph.js`), hai bộ vẽ tương tác `js/viz/graph2d.js` (`CLViz2D`) và `js/viz/graph3d.js` (`CLViz3D`, chiếu 3D→2D thuần Canvas, không WebGL), bộ phân tích biểu thức dùng chung `js/viz/math.js` và `js/expr.js`; cột/thanh tiến độ bằng HTML/CSS cho thống kê.
 - **Bài học 7 phần:** `js/modules/modern-lesson.js` dựng hook + bảng ánh xạ, visuals (graph2d, graph3d, simulation, steps, flashcard), định nghĩa/định lý, ví dụ gập/mở, bẫy có nút lưu Sổ tay, bài tập tự kiểm tra, tổng kết và ghi chú học tập; render qua `lesson-view.html?course=1|2&chapter=N`.
-- **Thư viện đồ thị:** `gallery.html` dùng cùng `CLViz2D`/`CLViz3D`/`CLGraph`; modal tạo mới và hủy instance khi đóng để tránh rò rỉ animation.
+- **Thư viện đồ thị:** `gallery.html` dùng cùng `CLViz2D`/`CLViz3D`/`CLGraph`; mỗi mục trong mảng `GRAPHS` có thêm `type` (12 dạng) và `level` (`basic`/`intermediate`/`advanced`), công thức LaTeX riêng qua trường `tex` (22 mục gốc vẫn dùng `formulaDisplay`); lưới sắp theo cấp độ tăng dần rồi theo loại; modal tạo mới và hủy instance khi đóng để tránh rò rỉ animation.
 - **Gia sư AI & Quiz nhanh:** nút nổi ở góc dưới bên phải trên các trang học tập; gồm luồng Nhập → Kiểm tra → Xử lý → Kết quả → Giải thích → Chấp nhận/Chỉnh sửa/Từ chối → Lưu, tab Quiz nhanh 5 câu và tab Đã lưu. Không hiển thị trên `exam-taking.html`, các trang đăng nhập và trang lỗi.
 - **Studio bài học:** khối `#lesson-studio` lọc theo khóa, chỉnh dữ liệu bài học và hai biểu mẫu nguồn gốc công thức/ứng dụng đời sống, xem trước và cảnh báo thay đổi chưa lưu.
 - **Lưu trữ:** `localStorage` với tiền tố `calculuslab:`; khi chạy qua HTTP, `js/modules/data-source.js` đọc `db.json` (hoặc REST API qua `?api=`) rồi gộp vào LocalStorage.

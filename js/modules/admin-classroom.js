@@ -40,10 +40,12 @@
       if(nextState==='active'){updated.approvedAt ||= C.time();updated.cancelledAt=null;updated.cancelledReason='';}
       if(['cancelled','suspended'].includes(nextState)){updated.cancelledAt=C.time();updated.cancelledReason=reason.trim();}
       await CLAPI.writeRecord('accounts',updated);
-      if (courseIds || nextRole!=='teacher') for(const course of C.rows('courses')) {
-        const ids=new Set(course.instructorIds||[]), had=ids.has(record.id);
-        if(nextRole==='teacher'&&courseIds?.has(course.id))ids.add(record.id);else ids.delete(record.id);
-        if(had!==ids.has(record.id))await CLAPI.writeRecord('courses',{...course,instructorIds:[...ids]});
+      if (courseIds || nextRole!=='teacher') {
+        for(const course of C.rows('courses').filter(row=>CLStore.isActiveCourse(row.id)&&row.status!=='archived')) {
+          const ids=new Set(course.instructorIds||[]), had=ids.has(record.id);
+          if(nextRole==='teacher'&&courseIds?.has(course.id))ids.add(record.id);else ids.delete(record.id);
+          if(had!==ids.has(record.id))await CLAPI.writeRecord('courses',{...course,instructorIds:[...ids]});
+        }
       }
       await audit('account.'+nextState,'account',record.id,nextRole+' · '+(reason.trim()||record.name));
       selected.delete(record.id); draw(); U.status('Đã lưu tài khoản.');
@@ -51,8 +53,8 @@
     function approve(record, role = record.role) {
       if(role!=='teacher')return change(record.id,'active','',role);
       dialog('Duyệt và phân công giảng viên',node=>{
-        const chosen=new Set(C.rows('courses').filter(row=>row.instructorIds?.includes(record.id)).map(row=>row.id));
-        for(const course of C.rows('courses').filter(row=>row.status!=='archived')) {
+        const chosen=new Set(C.rows('courses').filter(row=>CLStore.isActiveCourse(row.id)&&row.instructorIds?.includes(record.id)).map(row=>row.id));
+        for(const course of C.rows('courses').filter(row=>CLStore.isActiveCourse(row.id)&&row.status!=='archived')) {
           const toggle=field(node,course.title,chosen.has(course.id),{type:'checkbox'});
           toggle.onchange=()=>toggle.checked?chosen.add(course.id):chosen.delete(course.id);
         }
@@ -86,19 +88,29 @@
         }));
       });
     }
+    function removeAccount(record) {
+      const actor = admin();
+      if (record.id === actor.id) throw new Error('Không thể tự xóa tài khoản đang đăng nhập.');
+      if (record.role === 'admin' && active(record) && C.rows('accounts').filter(row => row.role === 'admin' && active(row)).length <= 1) {
+        throw new Error('Phải giữ ít nhất một quản trị viên hoạt động.');
+      }
+      dialog('Xóa tài khoản', node => {
+        node.append(el('p', 'Bạn sắp xóa tài khoản ' + record.name + '. Hành động này không thể hoàn tác.'));
+        const confirmation = field(node, 'Nhập DELETE để xác nhận', '');
+        node.append(button('Xóa vĩnh viễn', async () => {
+          if (confirmation.value.trim() !== 'DELETE') throw new Error('Nhập chính xác DELETE để xác nhận.');
+          await CLAPI.writeRecord('accounts', record, true);
+          await audit('account.delete', 'account', record.id, record.name);
+          node.close(); draw(); U.status('Đã xóa tài khoản.');
+        }, 'danger'));
+      });
+    }
     function shown() {
       const needle=search.value.trim().toLowerCase();
       return C.rows('accounts').filter(row=>(!role.value||row.role===role.value)&&(!state.value||(active(row)?'active':row.status)===state.value)&&[row.name,row.code,row.email].some(value=>String(value??'').toLowerCase().includes(needle)));
     }
     function draw() {
       const records=shown(); list.replaceChildren(el('h2',records.length+' tài khoản'));
-      if(!records.length) {
-        const empty=el('div',null,{class:'cl-subsection'});
-        empty.append(el('p','Không có tài khoản nào khớp bộ lọc hiện tại.'));
-        empty.append(button('Xóa bộ lọc',()=>{search.value='';role.value='';state.value='';draw();}));
-        list.append(empty);
-        return;
-      }
       for(const row of records) {
         const card=el('section',null,{class:'cl-subsection'});list.append(card);
         card.append(el('h3',row.name),el('p',[row.code,row.email,CL_AUTH.roleLabel(row.role),CL_AUTH.statusLabel(row.status)].join(' · ')));
@@ -108,6 +120,7 @@
         if(!active(row))buttons.push(button(row.status==='suspended'?'Mở khóa':'Duyệt',()=>approve(row)));
         if(active(row))buttons.push(button('Tạm khóa',()=>restrict(row,'suspended')));
         if(row.status!=='cancelled')buttons.push(button('Hủy tài khoản',()=>restrict(row,'cancelled')));
+        if(row.id !== CL_AUTH.currentUser()?.id) buttons.push(button('Xóa vĩnh viễn',()=>removeAccount(row),'danger'));
         actions(card,...buttons);
       }
     }
@@ -122,34 +135,27 @@
   }
   function courses(root) {
     const [list,panel]=U.columns(root);
-    let selection=new URLSearchParams(location.search).get('id');
+    const meta=new URLSearchParams(location.search);
+    let selection=meta.get('id');
+    if(selection&&!CLStore.isActiveCourse(selection))selection=null;
     function draw() {
-      list.replaceChildren(el('h2','Danh sách khóa học'));
-      const courseList=el('div',null,{class:'cl-select'});
-      for(const course of C.rows('courses')) {
-        const itemBtn=button(course.title+(course.status==='archived'?' · Đã lưu trữ':''),()=>{selection=course.id;draw();});
-        if(selection===course.id)itemBtn.setAttribute('aria-current','true');
-        courseList.append(itemBtn);
-      }
-      const newBtn=button('+ Tạo khóa học',()=>{selection='new';draw();},'primary');
-      if(selection==='new')newBtn.setAttribute('aria-current','true');
-      courseList.append(newBtn);
-      list.append(courseList);
+      list.replaceChildren(el('h2','Danh sách khóa học'),el('p','Danh mục đang mở gồm 3 nhóm môn: Giải tích 1, Giải tích 2 và Ôn tập Giải tích THPT.'));
+      for(const course of C.rows('courses').filter(row=>CLStore.isActiveCourse(row.id)))list.append(button(course.title+(course.status==='archived'?' · Đã lưu trữ':''),()=>{selection=course.id;draw();}));
       panel.replaceChildren();
       if(!selection){panel.append(el('p','Chọn khóa học để quản lý chương trình.'));return;}
       const current=C.find('courses',selection);
+      if(!current){selection=null;panel.append(el('p','Không tìm thấy khóa học trong danh mục đang mở.'));return;}
       const title=field(panel,'Tên khóa học',current?.title), code=field(panel,'Mã khóa',current?.code), short=field(panel,'Tên ngắn',current?.shortTitle), description=field(panel,'Mô tả',current?.description,{area:true});
       const instructors=new Set(current?.instructorIds||[]);
       for(const teacher of C.rows('accounts').filter(row=>row.role==='teacher'&&active(row)))field(panel,'Phụ trách: '+teacher.name,instructors.has(teacher.id),{type:'checkbox'}).onchange=e=>e.target.checked?instructors.add(teacher.id):instructors.delete(teacher.id);
       async function save(status) {
         admin(); if(!title.value.trim()||!code.value.trim())throw new Error('Cần tên và mã khóa học.');
-        if(C.rows('courses').some(row=>row.id!==current?.id&&row.code.toLowerCase()===code.value.trim().toLowerCase()))throw new Error('Mã khóa đã tồn tại.');
-        const record={...current,id:current?.id||C.id('course'),title:title.value.trim(),code:code.value.trim(),shortTitle:short.value.trim()||title.value.trim(),description:description.value,category:current?.category||title.value.trim(),status,instructorIds:[...instructors],updatedAt:C.time(),lessons:current?.lessons||0,students:current?.students||0,teacher:C.rows('accounts').filter(row=>instructors.has(row.id)).map(row=>row.name).join(', ')};
+        if(C.rows('courses').some(row=>row.id!==current.id&&row.code.toLowerCase()===code.value.trim().toLowerCase()))throw new Error('Mã khóa đã tồn tại.');
+        const record={...current,id:current.id,title:title.value.trim(),code:code.value.trim(),shortTitle:short.value.trim()||title.value.trim(),description:description.value,category:current.category||title.value.trim(),status,instructorIds:[...instructors],updatedAt:C.time(),lessons:current.lessons||0,students:current.students||0,teacher:C.rows('accounts').filter(row=>instructors.has(row.id)).map(row=>row.name).join(', ')};
         await CLAPI.writeRecord('courses',record);await audit('course.'+status,'course',record.id,record.title);selection=record.id;draw();U.status('Đã lưu khóa học.');
       }
-      panel.append(button('Lưu khóa học',()=>save(current?.status||'open'),'primary'));
-      if(!current)return;
-      panel.append(button(current.status==='archived'?'Mở lại khóa':'Lưu trữ khóa',()=>save(current.status==='archived'?'open':'archived')));
+      panel.append(button('Lưu khóa học',()=>save(current.status||'open'),'primary'));
+      panel.append(button(current.status==='archived'?'Mở lại khóa':'Lưu trữ khóa',()=>save(current.status==='archived'?'open':'archived'),current.status==='archived'?'primary':'outline'));
       const chapters=C.rows('chapters').filter(row=>row.courseId===current.id).sort((a,b)=>(a.orderIndex||a.order)-(b.orderIndex||b.order));
       const resources=['classLectures','assignments','exams','lessons'].flatMap(C.rows).filter(row=>row.courseId===current.id);
       panel.append(button('Xóa khóa học',async()=>{
@@ -170,11 +176,7 @@
         const name=field(item,'Chương '+(index+1),chapter.title);
         const desc=field(item,'Mô tả chương',chapter.description,{area:true});
         item.append(el('p',lectures.some(row=>row.chapterId===chapter.id)?'Có bài giảng':'Chưa có bài giảng'));
-        const upBtn=button('↑',()=>reorder(index,-1));
-        const downBtn=button('↓',()=>reorder(index,1));
-        upBtn.disabled=index===0;
-        downBtn.disabled=index===chapters.length-1;
-        actions(item,upBtn,downBtn,button('Lưu chương',async()=>{
+        actions(item,button('↑',()=>reorder(index,-1)),button('↓',()=>reorder(index,1)),button('Lưu chương',async()=>{
           if(!name.value.trim())throw new Error('Cần tên chương.');
           await CLAPI.writeRecord('chapters',{...chapter,title:name.value.trim(),description:desc.value});await audit('chapter.update','course',current.id,name.value);draw();
         }),button('Xóa chương',async()=>{
@@ -192,16 +194,120 @@
     draw();
   }
   function dashboard(root) {
-    const accounts=C.rows('accounts'), courses=C.rows('courses'), tasks=C.published('assignments');
-    const submissions=C.rows('assignmentSubmissions'), attempts=C.rows('examAttempts').filter(row=>row.autoGraded);
-    const scores=[...submissions.filter(row=>row.status==='graded').map(row=>row.score*10/(C.find('assignments',row.assignmentId)?.maxScore||10)),...attempts.filter(row=>row.maxScore>0).map(row=>row.score*10/row.maxScore)].filter(Number.isFinite);
-    const expected=accounts.filter(row=>row.role==='student'&&active(row)).reduce((sum,row)=>sum+tasks.filter(task=>row.targetCourseIds?.includes(task.courseId)||submissions.some(s=>s.assignmentId===task.id&&s.studentId===row.id)).length,0);
-    R.metrics(root,[['Tài khoản',accounts.length],...roles.map(([role,label])=>[label,accounts.filter(row=>row.role===role).length]),['Chờ duyệt',accounts.filter(row=>row.status==='pending').length],['Khóa học',courses.length],['Bài giảng đã đăng',C.published('classLectures').length],['Bài tập đã đăng',tasks.length],['Đề đã đăng',C.published('exams').length],['Tỉ lệ nộp (%)',expected?Math.min(100,100*submissions.filter(row=>tasks.some(task=>task.id===row.assignmentId)).length/expected):null],['Điểm TB / 10',R.average(scores)]]);
-    actions(root,U.link('Duyệt tài khoản chờ','admin-users.html?status=pending'));
-    const figures=el('div',null,{class:'cl-report-charts'});root.append(figures);
-    R.chart(figures,'Tài khoản theo vai trò và trạng thái',roles.flatMap(([key,label])=>states.map(([status,name])=>[label+' · '+name,accounts.filter(row=>row.role===key&&(active(row)?'active':row.status)===status).length])));
-    R.chart(figures,'Học liệu theo khóa',courses.map(row=>[row.title,['classLectures','assignments','exams'].flatMap(C.published).filter(item=>item.courseId===row.id).length]));
-    R.chart(figures,'Phổ điểm',R.distribution(scores));
+    const accounts=C.rows('accounts'), courses=C.rows('courses').filter(row=>CLStore.isActiveCourse(row.id));
+    const openCourses=courses.filter(row=>!['archived','cancelled'].includes(row.status));
+    const lectures=C.published('classLectures'), tasks=C.published('assignments'), exams=C.published('exams');
+    const submissions=C.rows('assignmentSubmissions'), attempts=C.rows('examAttempts');
+    const gradedAttempts=attempts.filter(row=>row.autoGraded&&exams.some(exam=>exam.id===row.examId));
+    const taskById=new Map(tasks.map(task=>[task.id,task]));
+    const examById=new Map(exams.map(exam=>[exam.id,exam]));
+    const activeStudents=accounts.filter(row=>row.role==='student'&&active(row));
+
+    // Submission rate: only active students and published assignments count.
+    const expectedPairs=new Set();
+    for(const student of activeStudents) for(const task of tasks) {
+      if((student.targetCourseIds||[]).includes(task.courseId)||submissions.some(row=>row.assignmentId===task.id&&row.studentId===student.id)) expectedPairs.add(task.id+'|'+student.id);
+    }
+    const submittedPairs=new Set(submissions.map(row=>row.assignmentId+'|'+row.studentId).filter(key=>expectedPairs.has(key)));
+    const submissionRate=R.percent(submittedPairs.size,expectedPairs.size);
+    const scores=[
+      ...submissions.filter(row=>row.status==='graded'&&taskById.has(row.assignmentId)).map(row=>{const task=taskById.get(row.assignmentId);return task.maxScore>0&&Number.isFinite(Number(row.score))?Number(row.score)*10/task.maxScore:null;}),
+      ...gradedAttempts.filter(row=>row.maxScore>0).map(row=>Number(row.score)*10/Number(row.maxScore))
+    ].filter(value=>Number.isFinite(value));
+    const pendingAccounts=accounts.filter(row=>row.status==='pending');
+
+    const roleCounts=roles.map(([role,label],index)=>({label,value:accounts.filter(row=>row.role===role).length,tone:['primary','teal','amber'][index]}));
+    R.metrics(root,[
+      {label:'Tài khoản',value:accounts.length,hint:roleCounts.map(item=>item.value+' '+item.label).join(' · '),tone:'primary'},
+      {label:'Chờ duyệt',value:pendingAccounts.length,hint:pendingAccounts.length?'Cần xem xét hồ sơ':'Không có hồ sơ chờ',tone:pendingAccounts.length?'amber':'teal'},
+      {label:'Khóa học đang mở',value:openCourses.length,hint:'Trong ' + CLStore.activeCourseIds().length + ' nhóm môn của danh mục',tone:'teal'},
+      {label:'Học liệu đã đăng',value:lectures.length+tasks.length+exams.length,hint:lectures.length+' bài giảng · '+tasks.length+' bài tập · '+exams.length+' đề',tone:'violet'},
+      {label:'Tỉ lệ nộp bài',value:submissionRate,formatted:R.formatPercent(submissionRate),hint:submittedPairs.size+'/'+expectedPairs.size+' lượt dự kiến',tone:'teal'},
+      {label:'Điểm TB / 10',value:R.average(scores),hint:scores.length+' điểm đã chấm',tone:'amber'}
+    ]);
+    actions(root,
+      U.link('Duyệt tài khoản chờ','admin-users.html?status=pending'),
+      U.link('Quản lý khóa học','admin-courses.html'),
+      U.link('Xem thống kê lớp','class-stats.html')
+    );
+
+    const figures=el('div',null,{class:'cl-dashboard-grid'});root.append(figures);
+    R.donut(figures,'Cơ cấu tài khoản theo vai trò',roleCounts,{
+      centerValue:String(accounts.length),centerLabel:'tài khoản',
+      emptyTitle:'Chưa có tài khoản',emptyDescription:'Tài khoản đăng ký hoặc được tạo sẽ xuất hiện tại đây.'
+    });
+    R.donut(figures,'Trạng thái tài khoản',states.map(([status,label],index)=>({
+      label,value:accounts.filter(row=>(active(row)?'active':row.status)===status).length,
+      tone:['amber','teal','muted','rose'][index]
+    })),{
+      centerValue:String(accounts.length),centerLabel:'tài khoản',
+      emptyTitle:'Chưa có tài khoản',emptyDescription:'Tài khoản đăng ký hoặc được tạo sẽ xuất hiện tại đây.'
+    });
+    R.columnChart(figures,'Phổ điểm tổng hợp (thang 10)',R.distribution(scores),{
+      emptyWhenZero:true,emptyTitle:'Chưa có điểm',
+      emptyDescription:'Chưa có bài nộp nào được chấm hoặc lượt kiểm tra tự động nào hoàn tất.'
+    });
+    R.stackedBars(figures,'Học liệu đã đăng theo khóa học',courses.map(course=>({
+      label:course.shortTitle||course.title,
+      parts:[
+        {label:'Bài giảng',value:lectures.filter(row=>row.courseId===course.id).length,tone:'primary'},
+        {label:'Bài tập',value:tasks.filter(row=>row.courseId===course.id).length,tone:'teal'},
+        {label:'Đề kiểm tra',value:exams.filter(row=>row.courseId===course.id).length,tone:'amber'}
+      ]
+    })),{
+      emptyTitle:'Chưa có học liệu',emptyDescription:'Bài giảng, bài tập và đề kiểm tra đã đăng sẽ xuất hiện theo từng khóa học.'
+    });
+
+    // Per-course health table built from live records, never hard-coded values.
+    const courseRows=courses.map(course=>{
+      const cLectures=lectures.filter(row=>row.courseId===course.id);
+      const cTasks=tasks.filter(row=>row.courseId===course.id);
+      const cExams=exams.filter(row=>row.courseId===course.id);
+      const cTaskIds=new Set(cTasks.map(row=>row.id)), cExamIds=new Set(cExams.map(row=>row.id));
+      const cSubs=submissions.filter(row=>cTaskIds.has(row.assignmentId));
+      const cAttempts=gradedAttempts.filter(row=>cExamIds.has(row.examId));
+      const cStudents=activeStudents.filter(student=>(student.targetCourseIds||[]).includes(course.id)||cSubs.some(row=>row.studentId===student.id)||cAttempts.some(row=>row.studentId===student.id));
+      const studentIds=new Set(cStudents.map(row=>row.id));
+      const cPairs=new Set(cSubs.map(row=>row.assignmentId+'|'+row.studentId).filter(key=>studentIds.has(key.split('|')[1])));
+      const expected=cStudents.length*cTasks.length;
+      const cScores=[
+        ...cSubs.filter(row=>row.status==='graded').map(row=>{const task=taskById.get(row.assignmentId);return task&&task.maxScore>0&&Number.isFinite(Number(row.score))?Number(row.score)*10/task.maxScore:null;}),
+        ...cAttempts.filter(row=>row.maxScore>0).map(row=>Number(row.score)*10/Number(row.maxScore))
+      ].filter(value=>Number.isFinite(value));
+      return {course,students:cStudents,lectures:cLectures,tasks:cTasks,exams:cExams,expected,submitted:cPairs.size,rate:R.percent(cPairs.size,expected),avg:R.average(cScores)};
+    });
+    const health=el('section',null,{class:'card cl-panel'});
+    root.append(health);
+    health.append(el('h2','Sức khỏe khóa học'),el('p','Chỉ số tính từ học liệu đã đăng, bài nộp và lượt kiểm tra tự động của từng nhóm môn.',{class:'cl-muted'}));
+    R.table(health,{
+      caption:'Sức khỏe khóa học theo nhóm môn',
+      columns:[
+        {label:'Khóa học',value:row=>{const box=el('div',null,{class:'cl-person'});box.append(el('a',row.course.shortTitle||row.course.title,{href:CLStore.syncUrl('admin-courses.html?id='+encodeURIComponent(row.course.id)),class:'cl-inline-link'}),el('span',row.course.code||row.course.id,{class:'cl-muted'}));return box;}},
+        {label:'Trạng thái',value:row=>row.course.status==='archived'?R.badge('Đã lưu trữ','muted'):R.badge(row.course.status==='open'?'Đang mở':String(row.course.status||'—'),row.course.status==='open'?'teal':'amber')},
+        {label:'Sinh viên',value:row=>row.students.length},
+        {label:'Học liệu đã đăng',value:row=>row.lectures.length+' giảng · '+row.tasks.length+' bài tập · '+row.exams.length+' đề'},
+        {label:'Tỉ lệ nộp',value:row=>row.expected?R.formatPercent(row.rate)+' ('+row.submitted+'/'+row.expected+')':'—'},
+        {label:'Điểm TB / 10',value:row=>R.number(row.avg)}
+      ],
+      rows:courseRows,
+      emptyTitle:'Chưa có khóa học trong danh mục đang mở',emptyDescription:'Kiểm tra lại dữ liệu courses hoặc khôi phục seed.'
+    });
+
+    const pendingPanel=el('section',null,{class:'card cl-panel'});
+    root.append(pendingPanel);
+    pendingPanel.append(el('h2','Tài khoản chờ duyệt'));
+    R.table(pendingPanel,{
+      caption:'Danh sách tài khoản đang chờ duyệt',
+      columns:[
+        {label:'Người dùng',value:row=>R.person(row.name,[row.code,row.email].filter(Boolean).join(' · '))},
+        {label:'Vai trò',value:row=>R.badge(CL_AUTH.roleLabel(row.role),row.role==='teacher'?'teal':row.role==='admin'?'amber':'primary')},
+        {label:'Trạng thái',value:row=>R.badge(CL_AUTH.statusLabel(row.status),'amber')},
+        {label:'Ngày tạo',value:row=>U.date(row.createdAt||row.joinedAt)},
+        {label:'Thao tác',value:row=>el('a','Xem hồ sơ',{href:CLStore.syncUrl('admin-users.html?q='+encodeURIComponent(row.code)),class:'cl-inline-link'})}
+      ],
+      rows:pendingAccounts.slice().sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||''))),
+      emptyTitle:'Không có tài khoản chờ duyệt',emptyDescription:'Mọi hồ sơ đăng ký hiện đã được xử lý.'
+    });
     const [settings,operations]=U.columns(root);
     settings.id='system-settings'; settings.append(el('h2','Cấu hình hệ thống'));
     const config=CLStore.getObject('systemConfig',CL_DATA.systemConfig);
@@ -271,26 +377,32 @@
     },'primary'));
     for(const row of C.rows('broadcasts').filter(row=>row.active))operations.append(button('Gỡ thông báo: '+row.title,async()=>{await CLAPI.writeRecord('broadcasts',{...row,active:false});await audit('broadcast.remove','broadcast',row.id,row.title);root.replaceChildren();dashboard(root);}));
     const logs=el('section',null,{class:'card cl-panel'});root.append(logs);logs.append(el('h2','Nhật ký hệ thống'));
-    const kind=field(logs,'Lọc hành động',''), actorRole=field(logs,'Vai trò','',{choices:[['','Tất cả'],...roles]});
+    const logFilters=el('div',null,{class:'cl-filter-grid'});logs.append(logFilters);
+    const kind=field(logFilters,'Lọc hành động',''), actorRole=field(logFilters,'Vai trò','',{choices:[['','Tất cả'],...roles]});
     const timeline=el('div');logs.append(timeline);
-    let logLimit=30;
     function showLogs(){
-      const items=C.rows('auditLogs').filter(row=>row.action.includes(kind.value)&&(!actorRole.value||actorRole.value===row.actorRole)).reverse();
-      timeline.replaceChildren(...items.slice(0,logLimit).map(row=>el('p',U.date(row.createdAt)+' · '+(C.find('accounts',row.actorId)?.name||row.actorId)+' · '+row.action+' · '+row.detail)));
-      if(!items.length){timeline.append(el('p','Chưa có nhật ký phù hợp.'));return;}
-      if(items.length>logLimit)timeline.append(button('Xem thêm ('+(items.length-logLimit)+' dòng)',()=>{logLimit+=30;showLogs();}));
+      const items=C.rows('auditLogs').filter(row=>row.action.includes(kind.value)&&(!actorRole.value||actorRole.value===row.actorRole)).slice().reverse();
+      timeline.replaceChildren();
+      R.table(timeline,{
+        caption:'Nhật ký thao tác hệ thống',
+        columns:[
+          {label:'Thời gian',value:row=>U.date(row.createdAt)},
+          {label:'Người thực hiện',value:row=>C.find('accounts',row.actorId)?.name||row.actorId},
+          {label:'Hành động',value:row=>row.action},
+          {label:'Chi tiết',value:row=>row.detail}
+        ],
+        rows:items,
+        emptyTitle:'Chưa có nhật ký phù hợp',emptyDescription:'Thử đổi từ khóa hành động hoặc vai trò để xem thêm.'
+      });
     }
-    kind.oninput=actorRole.onchange=()=>{logLimit=30;showLogs();};showLogs();
+    kind.oninput=actorRole.onchange=showLogs;showLogs();
     root.prepend(button('Bảng lệnh nhanh · Ctrl+K',()=>palette(exportBackup)));
-    if(!window.__clAdminPaletteBound){
-      window.__clAdminPaletteBound=true;
-      document.addEventListener('keydown',event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if(!document.querySelector('dialog[open]'))palette(exportBackup);}});
-    }
+    document.onkeydown=event=>{if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'){event.preventDefault();if(!document.querySelector('dialog[open]'))palette(exportBackup);}};
   }
   function palette(exportBackup) {
     dialog('Bảng lệnh nhanh',node=>{
       const query=field(node,'Tìm người dùng, khóa học hoặc tác vụ','');const list=el('div',null,{class:'cl-select'});node.append(list);
-      const commands=[['Duyệt tài khoản chờ',()=>location.assign(CLStore.syncUrl('admin-users.html?status=pending'))],['Cấu hình bảo trì',()=>{node.close();document.querySelector('#system-settings').scrollIntoView();}],['Xuất backup',exportBackup],...C.rows('accounts').map(row=>[row.name+' · '+row.code,()=>location.assign(CLStore.syncUrl('admin-users.html?q='+encodeURIComponent(row.code)))]),...C.rows('courses').map(row=>[row.title,()=>location.assign(CLStore.syncUrl('admin-courses.html?id='+encodeURIComponent(row.id)))])];
+      const commands=[['Duyệt tài khoản chờ',()=>location.assign(CLStore.syncUrl('admin-users.html?status=pending'))],['Cấu hình bảo trì',()=>{node.close();document.querySelector('#system-settings').scrollIntoView();}],['Xuất backup',exportBackup],...C.rows('accounts').map(row=>[row.name+' · '+row.code,()=>location.assign(CLStore.syncUrl('admin-users.html?q='+encodeURIComponent(row.code)))]),...C.rows('courses').filter(row=>CLStore.isActiveCourse(row.id)&&!['archived','cancelled'].includes(row.status)).map(row=>[row.title,()=>location.assign(CLStore.syncUrl('admin-courses.html?id='+encodeURIComponent(row.id)))])];
       function draw(){list.replaceChildren(...commands.filter(([name])=>name.toLowerCase().includes(query.value.toLowerCase())).slice(0,10).map(([name,run])=>button(name,run)));}
       query.oninput=draw;draw();query.focus();
     });

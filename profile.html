@@ -13,7 +13,10 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/math-render.css">
+  <link rel="stylesheet" href="css/math-toolbar.css">
+  <link rel="stylesheet" href="css/floating-graph.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -161,7 +164,7 @@
         document.getElementById("profile-role").textContent = CL_AUTH.roleLabel(account.role);
         const status = document.getElementById("profile-status");
         status.textContent = CL_AUTH.statusLabel(account.status);
-        status.className = "badge " + (account.status === "approved" ? "badge-success" : account.status === "pending" ? "badge-warning" : "badge-danger");
+        status.className = "badge " + (["active", "approved"].includes(account.status) ? "badge-success" : account.status === "pending" ? "badge-warning" : "badge-danger");
         document.getElementById("profile-code").textContent = account.code;
         document.getElementById("profile-joined").textContent = CLUI.formatDate(account.joinedAt);
         const studentRow = document.getElementById("profile-student-row");
@@ -239,18 +242,24 @@
           const account = accounts.find(function (item) {
             return item.id === user.id;
           });
-          if (account) {
-            account.name = nameInput.value.trim();
-            account.email = emailInput.value.trim();
-            CLStore.setCollection("accounts", accounts);
-            fillSummary(account);
+          if (!account) {
+            return null;
           }
+          const updated = Object.assign({}, account, {
+            name: nameInput.value.trim(),
+            email: emailInput.value.trim(),
+            updatedAt: new Date().toISOString()
+          });
+          // Ghi qua CLAPI để máy chủ dùng chung nhận thay đổi (đăng nhập máy khác vẫn đúng).
+          return CLAPI.writeRecord("accounts", updated).then(function (saved) {
+            fillSummary(saved);
+            CLUI.resetButton(saveProfileButton);
+            CL_NAV.render();
+            CLUI.toast("Đã cập nhật thông tin cá nhân.", "success");
+          });
+        }).catch(function (error) {
           CLUI.resetButton(saveProfileButton);
-          CL_NAV.render();
-          CLUI.toast("Đã cập nhật thông tin cá nhân.", "success");
-        }).catch(function () {
-          CLUI.resetButton(saveProfileButton);
-          CLUI.toast("Không lưu được thông tin. Vui lòng thử lại.", "error");
+          CLUI.toast("Không lưu được thông tin. " + (error && error.message ? error.message : "Vui lòng thử lại."), "error");
         });
       }
 
@@ -305,16 +314,21 @@
           const account = accounts.find(function (item) {
             return item.id === user.id;
           });
-          if (account) {
-            account.password = document.getElementById("password-new").value;
-            CLStore.setCollection("accounts", accounts);
+          if (!account) {
+            return null;
           }
-          passwordForm.reset();
+          const updated = Object.assign({}, account, {
+            password: document.getElementById("password-new").value,
+            updatedAt: new Date().toISOString()
+          });
+          return CLAPI.writeRecord("accounts", updated).then(function () {
+            passwordForm.reset();
+            CLUI.resetButton(savePasswordButton);
+            CLUI.toast("Đã cập nhật mật khẩu. Hãy dùng mật khẩu mới ở lần đăng nhập sau.", "success");
+          });
+        }).catch(function (error) {
           CLUI.resetButton(savePasswordButton);
-          CLUI.toast("Đã cập nhật mật khẩu. Hãy dùng mật khẩu mới ở lần đăng nhập sau.", "success");
-        }).catch(function () {
-          CLUI.resetButton(savePasswordButton);
-          CLUI.toast("Không cập nhật được mật khẩu. Vui lòng thử lại.", "error");
+          CLUI.toast("Không cập nhật được mật khẩu. " + (error && error.message ? error.message : "Vui lòng thử lại."), "error");
         });
       }
 
@@ -343,8 +357,14 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
-  <script defer src="js/math-render.js"></script>
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="js/modules/math-render.js"></script>
+  <script defer src="js/viz/math.js"></script>
+  <script defer src="js/viz/graph2d.js"></script>
+  <script defer src="js/viz/graph3d.js"></script>
+  <script defer src="js/modules/graph-engine.js"></script>
+  <script defer src="js/modules/math-toolbar.js"></script>
+  <script defer src="js/modules/floating-graph.js"></script>
 </body>
 </html>
