@@ -5,22 +5,43 @@ window.CLModules.dataSource = (function () {
   const COLLECTION_NAMES = [
     "accounts", "courses", "chapters", "lessons", "practiceQuestions", "exams", "assignments",
     "submissions", "lectures", "questionBank", "flashcards", "progress",
-    "notifications", "analytics", "systemConfig", "demoAccounts"
+    "notifications", "analytics", "systemConfig", "demoAccounts", "classLectures", "assignmentSubmissions", "examAttempts", "lectureQuestions", "auditLogs", "broadcasts"
   ];
+  const SERVER_MARKER = "calculuslab-server";
+  const POLL_INTERVAL = 2000;
+  const WAIT_TIMEOUT = 7000;
+  const PROBE_TIMEOUT = 2500;
+  const DB_TIMEOUT = 15000;
 
   const listeners = [];
+  const changeListeners = [];
   let pendingConnection = null;
+  let connectKey = "";
   let status = {
     mode: "pending",
     connected: false,
     label: "Đang kiểm tra nguồn dữ liệu",
     detail: "",
     base: "",
-    lastSync: null
+    lastSync: null,
+    rev: 0,
+    server: false,
+    online: true
   };
+  // Revision máy chủ đã biết (đã áp dụng hoặc vừa ghi lên máy chủ).
+  // Dùng để bỏ qua các phản hồi cũ và tránh tải lại db khi chính máy này vừa ghi.
+  let knownRev = 0;
+  let generation = 0;
+  let pollTimer = 0;
+  let pollBusy = false;
+  let pollHooked = false;
 
   function copy(value) {
     return JSON.parse(JSON.stringify(value));
+  }
+
+  function isoNow() {
+    return new Date().toISOString();
   }
 
   function setStatus(next) {
@@ -58,6 +79,38 @@ window.CLModules.dataSource = (function () {
         listeners.splice(index, 1);
       }
     };
+  }
+
+  // Lắng nghe khi dữ liệu dùng chung được cập nhật từ máy khác (không gồm lần tải đầu).
+  function onChange(listener) {
+    if (typeof listener !== "function") {
+      return function () {};
+    }
+    changeListeners.push(listener);
+    return function () {
+      const index = changeListeners.indexOf(listener);
+      if (index !== -1) {
+        changeListeners.splice(index, 1);
+      }
+    };
+  }
+
+  function emitChange(info) {
+    const detail = copy(Object.assign({ origin: "remote", rev: knownRev, at: isoNow() }, info || {}));
+    changeListeners.slice().forEach(function (listener) {
+      try {
+        listener(detail);
+      } catch (error) {
+        return;
+      }
+    });
+    if (typeof document !== "undefined" && typeof CustomEvent === "function") {
+      try {
+        document.dispatchEvent(new CustomEvent("cl:data-changed", { detail: detail }));
+      } catch (error) {
+        return;
+      }
+    }
   }
 
   function normalizeBase(value) {
@@ -101,102 +154,182 @@ window.CLModules.dataSource = (function () {
     });
   }
 
-  function loadJson(url) {
-    return new Promise(function (resolve, reject) {
-      let settled = false;
-      const controller = typeof AbortController === "function" ? new AbortController() : null;
-      const timer = window.setTimeout(function () {
-        if (settled) {
-          return;
-        }
-        settled = true;
+  function requestJson(url, options) {
+    const settings = options || {};
+    const timeout = typeof settings.timeout === "number" ? settings.timeout : WAIT_TIMEOUT;
+    const controller = typeof AbortController === "function" ? new AbortController() : null;
+    let timer = 0;
+    const timeoutPromise = new Promise(function (resolve, reject) {
+      timer = window.setTimeout(function () {
         if (controller) {
-          controller.abort();
+          try {
+            controller.abort();
+          } catch (error) {
+            return;
+          }
         }
         reject(new Error("Hết thời gian kết nối dữ liệu."));
-      }, 4500);
-
-      fetch(url, {
-        cache: "no-store",
-        headers: { Accept: "application/json" },
-        signal: controller ? controller.signal : undefined
-      }).then(function (response) {
-        if (!response.ok) {
-          throw new Error("HTTP " + response.status);
+      }, timeout);
+    });
+    const headers = Object.assign({ Accept: "application/json" }, settings.headers || {});
+    const init = {
+      method: settings.method || "GET",
+      cache: "no-store",
+      headers: headers,
+      signal: controller ? controller.signal : undefined
+    };
+    if (settings.body !== undefined) {
+      headers["Content-Type"] = headers["Content-Type"] || "application/json";
+      init.body = typeof settings.body === "string" ? settings.body : JSON.stringify(settings.body);
+    }
+    const work = fetch(url, init).then(function (response) {
+      return response.text().then(function (text) {
+        let data = null;
+        if (text) {
+          try {
+            data = JSON.parse(text);
+          } catch (error) {
+            data = null;
+          }
         }
-        return response.json();
-      }).then(function (data) {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        window.clearTimeout(timer);
-        resolve(data);
-      }).catch(function (error) {
-        if (settled) {
-          return;
-        }
-        settled = true;
-        window.clearTimeout(timer);
-        reject(error);
+        const rev = Number(response.headers.get("X-CL-Rev"));
+        return {
+          ok: response.ok,
+          status: response.status,
+          data: data,
+          rev: Number.isFinite(rev) ? rev : 0
+        };
       });
+    });
+    return Promise.race([work, timeoutPromise]).then(function (result) {
+      window.clearTimeout(timer);
+      return result;
+    }, function (error) {
+      window.clearTimeout(timer);
+      throw error;
     });
   }
 
-  function applyRemote(data, label, base) {
-    if (base && Array.isArray(data.lessons)) {
-      const seed = CL_DATA.lessons || [];
-      const current = CLStore.getCollection("lessons", seed);
-      const remoteById = new Map(data.lessons.filter(function (lesson) {
-        return lesson && typeof lesson === "object";
-      }).map(function (lesson) {
-        return [String(lesson.id), lesson];
-      }));
-      const next = current.map(function (lesson) {
-        const remote = remoteById.get(String(lesson.id));
-        const original = seed.find(function (item) { return item.id === lesson.id; });
-        return remote && original && JSON.stringify(lesson) === JSON.stringify(original) ?
-          Object.assign({}, lesson, remote, { id: lesson.id }) : lesson;
+  // ---------- tài khoản: giữ tài khoản chỉ tạo cục bộ, tôn trọng xóa trên máy chủ ----------
+  function remoteAccountIdSet() {
+    const stored = CLStore.read("remote-account-ids", []);
+    return new Set(Array.isArray(stored) ? stored.map(String) : []);
+  }
+
+  function applyAccounts(rows, previousRemoteIds) {
+    const remoteList = Array.isArray(rows) ? rows : [];
+    const remoteIds = new Set(remoteList.map(function (row) { return String(row && row.id); }));
+    const localOnly = CLStore.getCollection("accounts", CL_DATA.accounts || []).filter(function (row) {
+      if (!row || remoteIds.has(String(row.id))) {
+        return false;
+      }
+      // Tài khoản từng đến từ máy chủ mà nay không còn trên máy chủ = đã bị xóa.
+      return !previousRemoteIds.has(String(row.id));
+    });
+    const merged = remoteList.concat(localOnly).map(function (row) {
+      return row && row.status === "approved" ? Object.assign({}, row, { status: "active" }) : row;
+    });
+    CLStore.setCollection("accounts", merged);
+    CLStore.write("remote-account-ids", remoteList.map(function (row) { return String(row && row.id); }));
+  }
+
+  function applySystemConfig(rows) {
+    const fallback = (window.CL_DATA && CL_DATA.systemConfig) || {};
+    CLStore.write("systemConfig", Object.assign({}, fallback, rows || {}));
+  }
+
+  /**
+   * Áp dụng dữ liệu vừa tải.
+   * - base rỗng (db.json tĩnh): giữ nguyên hành vi cũ, chỉ bổ sung dữ liệu mẫu còn thiếu.
+   * - base khác rỗng (máy chủ dùng chung): máy chủ là nguồn chuẩn cho mọi collection,
+   *   riêng tài khoản chỉ có trên trình duyệt vẫn được giữ lại.
+   */
+  function applyRemote(data, label, base, info) {
+    const options = info || {};
+    const shared = Boolean(base);
+    const time = isoNow();
+    if (shared) {
+      const previousRemoteIds = remoteAccountIdSet();
+      Object.keys(data).forEach(function (name) {
+        const rows = data[name];
+        if (name === "accounts" && Array.isArray(rows)) {
+          applyAccounts(rows, previousRemoteIds);
+        } else if (name === "systemConfig" && rows && typeof rows === "object" && !Array.isArray(rows)) {
+          applySystemConfig(rows);
+        } else if (Array.isArray(rows)) {
+          CLStore.setCollection(name, rows);
+        }
       });
-      CLStore.setCollection("lessons", next);
     }
     CLStore.migrate(data);
-    const time = new Date().toISOString();
+    const rev = Number.isFinite(Number(options.rev)) ? Number(options.rev) : 0;
+    const mode = shared ? (options.server ? "server" : "json-server") : "db.json";
     try {
       CLStore.write("data-source-meta", {
-        mode: "db.json",
+        mode: mode,
         label: label,
         base: base,
         lastSync: time
       });
     } catch (error) {
-      return setStatus({});
+      // bỏ qua lỗi lưu trữ cục bộ (chế độ riêng tư đầy bộ nhớ)
     }
     return setStatus({
-      mode: "db.json",
+      mode: mode,
       connected: true,
       label: label,
-      detail: "Đã đồng bộ dữ liệu mẫu từ " + label + " và gộp vào LocalStorage mà không ghi đè dữ liệu người dùng.",
+      detail: options.detail || (shared
+        ? (options.server
+          ? "Đã kết nối máy chủ dùng chung. Thay đổi từ máy khác được tự động cập nhật sau ~2 giây."
+          : "Đã đồng bộ dữ liệu từ máy chủ, giữ tài khoản chỉ có trên trình duyệt.")
+        : "Đã bổ sung dữ liệu mẫu mà không thay đổi dữ liệu đã lưu."),
       base: base,
-      lastSync: time
+      lastSync: time,
+      rev: rev,
+      server: Boolean(options.server),
+      online: true
     });
   }
 
   function localFallback(reason) {
-    const time = new Date().toISOString();
+    const time = isoNow();
     return setStatus({
       mode: "local",
       connected: false,
       label: "LocalStorage + mock-data.js",
       detail: reason,
-      lastSync: time
+      base: "",
+      lastSync: time,
+      rev: 0,
+      server: false,
+      online: true
     });
   }
 
+  // ---------- tải dữ liệu ----------
+  function fetchServerDb(base) {
+    return requestJson(base + "/db", { timeout: DB_TIMEOUT }).then(function (result) {
+      if (!result.ok || !validatePayload(result.data)) {
+        throw new Error("Máy chủ chưa trả về đủ accounts, courses, exams.");
+      }
+      return { data: result.data, rev: result.rev };
+    });
+  }
+
+  function fetchServerMeta(base) {
+    return requestJson(base + "/meta", { timeout: 4500 }).then(function (result) {
+      if (!result.ok || !result.data || typeof result.data.rev !== "number") {
+        throw new Error("Không đọc được phiên bản dữ liệu máy chủ.");
+      }
+      return { rev: result.data.rev, updatedAt: result.data.updatedAt || null };
+    });
+  }
+
+  // JSON Server chính thức (không có /db, /meta): đọc từng collection như trước đây.
   function fromJsonServer(base) {
     return Promise.all(COLLECTION_NAMES.map(function (name) {
-      return loadJson(base + "/" + name).then(function (value) {
-        return { name: name, value: value };
+      return requestJson(base + "/" + name, { timeout: 6000 }).then(function (result) {
+        return { name: name, value: result.ok ? result.data : null };
       }).catch(function () {
         return { name: name, value: null };
       });
@@ -216,26 +349,256 @@ window.CLModules.dataSource = (function () {
     });
   }
 
-  function tryRemote(base, source) {
+  function probeAutoServer() {
+    // HEAD db.json: web server tĩnh thuần trả 200 (không sinh lỗi 404 trong console),
+    // còn server.py kèm header X-CL-Server trên mọi phản hồi. Chỉ khi thấy header này
+    // mới chuyển sang gọi API cùng nguồn; nếu không, đọc db.json như chế độ tĩnh cũ.
+    return new Promise(function (resolve, reject) {
+      const controller = typeof AbortController === "function" ? new AbortController() : null;
+      const timer = window.setTimeout(function () {
+        if (controller) {
+          try {
+            controller.abort();
+          } catch (error) {
+            return;
+          }
+        }
+        reject(new Error("Không có máy chủ CalculusLab cùng nguồn (hết thời gian chờ)."));
+      }, PROBE_TIMEOUT);
+      fetch("db.json", {
+        method: "HEAD",
+        cache: "no-store",
+        signal: controller ? controller.signal : undefined
+      }).then(function (response) {
+        window.clearTimeout(timer);
+        const marker = response.headers.get("X-CL-Server");
+        if (!response.ok || marker !== SERVER_MARKER) {
+          reject(new Error("Không có máy chủ CalculusLab cùng nguồn."));
+          return;
+        }
+        resolve({ name: marker });
+      }, function (error) {
+        window.clearTimeout(timer);
+        reject(error || new Error("Không có máy chủ CalculusLab cùng nguồn."));
+      });
+    });
+  }
+
+  // ---------- polling nhận thay đổi từ máy khác ----------
+  function startPolling(gen) {
+    if (pollTimer) {
+      window.clearTimeout(pollTimer);
+      pollTimer = 0;
+    }
+    if (!pollHooked && typeof window !== "undefined" && typeof document !== "undefined") {
+      pollHooked = true;
+      const wake = function () {
+        if (!status.server || !status.connected) {
+          return;
+        }
+        pollOnce(generation, false);
+      };
+      window.addEventListener("focus", wake);
+      window.addEventListener("online", wake);
+      document.addEventListener("visibilitychange", function () {
+        if (!document.hidden) {
+          wake();
+        }
+      });
+    }
+    schedulePoll(gen);
+  }
+
+  function schedulePoll(gen) {
+    if (pollTimer) {
+      window.clearTimeout(pollTimer);
+      pollTimer = 0;
+    }
+    if (gen !== generation || !status.server || !status.connected) {
+      return;
+    }
+    pollTimer = window.setTimeout(function () {
+      pollTimer = 0;
+      pollOnce(gen, false);
+    }, POLL_INTERVAL);
+  }
+
+  function serverDetail() {
+    return "Đã kết nối máy chủ dùng chung. Thay đổi từ máy khác được tự động cập nhật sau ~2 giây.";
+  }
+
+  function markOffline(error) {
+    if (status.online === false) {
+      return;
+    }
+    const reason = error && error.message ? error.message : "lỗi mạng";
+    setStatus({
+      online: false,
+      detail: "Mất kết nối tới máy chủ (" + reason + "). Dữ liệu trên màn hình có thể chưa phải bản mới nhất; đang tự thử lại…"
+    });
+  }
+
+  function markOnline() {
+    if (status.online !== false) {
+      return;
+    }
+    setStatus({ online: true, detail: serverDetail() });
+  }
+
+  async function pollOnce(gen, force) {
+    if (gen !== generation || !status.server || !status.connected) {
+      if (gen === generation) {
+        schedulePoll(gen);
+      }
+      return;
+    }
+    if (pollBusy) {
+      return;
+    }
+    pollBusy = true;
+    try {
+      if (!force) {
+        let meta;
+        try {
+          meta = await fetchServerMeta(status.base);
+        } catch (error) {
+          markOffline(error);
+          return;
+        }
+        markOnline();
+        if (!(meta.rev > knownRev)) {
+          return;
+        }
+      }
+      let snapshot;
+      try {
+        snapshot = await fetchServerDb(status.base);
+      } catch (error) {
+        markOffline(error);
+        return;
+      }
+      if (gen !== generation) {
+        return;
+      }
+      if (!(snapshot.rev > knownRev)) {
+        // Phản hồi đến muộn sau khi máy này vừa ghi hoặc vừa áp dụng bản mới hơn.
+        return;
+      }
+      applyRemote(snapshot.data, status.label, status.base, {
+        rev: snapshot.rev,
+        server: true,
+        detail: status.online === false ? serverDetail() : undefined
+      });
+      knownRev = snapshot.rev;
+      emitChange({ origin: "remote", rev: snapshot.rev });
+    } finally {
+      pollBusy = false;
+      if (gen === generation) {
+        schedulePoll(gen);
+      }
+    }
+  }
+
+  function refresh() {
+    if (!status.server || !status.connected) {
+      return Promise.resolve(copy(status));
+    }
+    return pollOnce(generation, true).then(function () {
+      return copy(status);
+    });
+  }
+
+  /**
+   * Gọi ngay sau khi máy này ghi thành công lên máy chủ (kèm header X-CL-Rev).
+   * Cập nhật mốc rev để vòng polling không tải lại db do chính thay đổi của mình.
+   */
+  function noteWrite(revValue) {
+    const rev = Number(revValue);
+    if (Number.isFinite(rev) && rev > knownRev) {
+      knownRev = rev;
+      status.rev = rev;
+      status.lastSync = isoNow();
+    }
+    return knownRev;
+  }
+
+  // ---------- kết nối ----------
+  function tryRemote(base, source, gen) {
     if (source) {
       return Promise.resolve(localFallback("Chế độ ?source=" + source + " — dùng LocalStorage + mock-data.js."));
     }
     if (location.protocol === "file:") {
       return Promise.resolve(localFallback("Trang đang chạy bằng file:// — dùng seed mock-data.js và LocalStorage, không gọi mạng."));
     }
-    function fromFile() {
-      return loadJson("db.json").then(function (data) {
-        if (!validatePayload(data)) {
+    const active = function () {
+      return gen === generation;
+    };
+    const fromFile = function () {
+      return requestJson("db.json", { timeout: 9000 }).then(function (result) {
+        if (!result.ok || !validatePayload(result.data)) {
           throw new Error("db.json thiếu collection bắt buộc.");
         }
-        return applyRemote(data, "db.json", "");
+        if (!active()) {
+          return copy(status);
+        }
+        knownRev = 0;
+        return applyRemote(result.data, "db.json", "", {});
       });
+    };
+    const fromLocal = function (message) {
+      return fromFile().catch(function (error) {
+        return localFallback(message + " (" + (error && error.message ? error.message : "lỗi mạng") + "). Đã chuyển sang LocalStorage + mock-data.js.");
+      });
+    };
+    const fromShared = function (apiBase, label) {
+      return fetchServerDb(apiBase).then(function (snapshot) {
+        if (!active()) {
+          return copy(status);
+        }
+        knownRev = 0;
+        const applied = applyRemote(snapshot.data, label, apiBase, {
+          rev: snapshot.rev,
+          server: true
+        });
+        if (snapshot.rev > knownRev) {
+          knownRev = snapshot.rev;
+        }
+        startPolling(gen);
+        return applied;
+      });
+    };
+
+    if (base) {
+      // ?api=... hoặc window.CL_API_BASE / calculuslab:api-base
+      return fromShared(base, "Máy chủ CalculusLab (" + base + ")")
+        .catch(function () {
+          return fromJsonServer(base).then(function (data) {
+            if (!active()) {
+              return copy(status);
+            }
+            knownRev = 0;
+            return applyRemote(data, "JSON Server (" + base + ")", base, { rev: 0, server: false });
+          });
+        })
+        .catch(function () {
+          return fromLocal("Không kết nối được máy chủ " + base + ". Đã thử đọc db.json");
+        });
     }
-    const request = base ? fromJsonServer(base).then(function (data) {
-      return applyRemote(data, "JSON Server (" + base + ")", base);
-    }).catch(fromFile) : fromFile();
-    return request.catch(function (error) {
-      return localFallback("Không kết nối được db.json (" + (error && error.message ? error.message : "lỗi mạng") + "). Đã chuyển sang LocalStorage + mock-data.js.");
+
+    // Tự nhận diện máy chủ CalculusLab cùng nguồn (khi mở website qua server.py).
+    return probeAutoServer().then(function () {
+      if (!active()) {
+        return copy(status);
+      }
+      return fromShared("api", "Máy chủ CalculusLab (" + (location.host || "cùng máy") + ")");
+    }, function () {
+      // Không phải server.py (ví dụ chỉ chạy http.server tĩnh) -> đọc db.json như cũ.
+      if (!active()) {
+        return copy(status);
+      }
+      return fromFile();
+    }).catch(function (error) {
+      return fromLocal("Không kết nối được dữ liệu máy chủ (" + (error && error.message ? error.message : "lỗi mạng") + "). Đã thử đọc db.json");
     });
   }
 
@@ -245,29 +608,61 @@ window.CLModules.dataSource = (function () {
     const base = settings.hasOwnProperty("base") ? normalizeBase(settings.base) :
       (query.hasBase ? query.base : configuredBase());
     const source = settings.hasOwnProperty("source") ? String(settings.source || "").toLowerCase() : query.source;
+    const key = JSON.stringify([base, source, settings.hasOwnProperty("base") === true]);
+    if (pendingConnection && key === connectKey) {
+      return pendingConnection;
+    }
+    connectKey = key;
+    if (query.hasBase) {
+      CLStore.write("api-base", base);
+    }
+    if (pollTimer) {
+      window.clearTimeout(pollTimer);
+      pollTimer = 0;
+    }
+    generation += 1;
+    const gen = generation;
     setStatus({
       mode: "loading",
       connected: false,
       label: "Đang kết nối dữ liệu...",
       detail: "",
-      base: base
+      base: base,
+      rev: 0,
+      server: false,
+      online: true
     });
-    pendingConnection = tryRemote(base, source);
+    pendingConnection = tryRemote(base, source, gen).catch(function (error) {
+      return localFallback("Không kết nối được nguồn dữ liệu (" + (error && error.message ? error.message : "lỗi mạng") + "). Đã chuyển sang LocalStorage + mock-data.js.");
+    });
     return pendingConnection;
+  }
+
+  function ready() {
+    // Một số trang gọi ready() trước khi main.js kịp gọi connect() -> tự khởi động kết nối.
+    if (!pendingConnection) {
+      connect();
+    }
+    return pendingConnection || Promise.resolve(copy(status));
   }
 
   function setBase(value) {
     const base = normalizeBase(value);
     CLStore.write("api-base", base);
+    connectKey = "";
     return connect({ base: base });
   }
 
   return {
     connect: connect,
-    ready: function () {
-      return pendingConnection || Promise.resolve(copy(status));
-    },
+    ready: ready,
+    refresh: refresh,
     subscribe: subscribe,
+    onChange: onChange,
+    noteWrite: noteWrite,
+    revision: function () {
+      return knownRev;
+    },
     status: function () {
       return copy(status);
     },

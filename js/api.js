@@ -82,13 +82,19 @@ window.CLAPI = (function () {
     if (!user || (user.role !== "teacher" && user.role !== "admin")) {
       return false;
     }
-    if (user.role === "admin") {
-      return true;
+    if (!CLStore.isActiveCourse(courseId)) {
+      return false;
     }
     const course = getCourses().find(function (item) {
       return item.id === courseId;
     });
-    return Boolean(course) && Array.isArray(course.instructorIds) &&
+    if (!course || ["archived", "cancelled"].includes(course.status)) {
+      return false;
+    }
+    if (user.role === "admin") {
+      return true;
+    }
+    return Array.isArray(course.instructorIds) &&
       course.instructorIds.indexOf(user.id) !== -1;
   }
 
@@ -113,8 +119,12 @@ window.CLAPI = (function () {
 
   function coursesForCurrentInstructor() {
     const user = currentUser();
+    if (!user) {
+      return [];
+    }
+    const activeIds = new Set(CLStore.activeCourseIds());
     return getCourses().filter(function (course) {
-      if (!user) {
+      if (!activeIds.has(course.id) || ["archived", "cancelled"].includes(course.status)) {
         return false;
       }
       if (user.role === "admin") {
@@ -135,6 +145,28 @@ window.CLAPI = (function () {
     return source ? source.ready() : Promise.resolve(null);
   }
 
+  // Ghi nhận rev máy chủ trả về (header X-CL-Rev) để vòng polling không tải lại
+  // dữ liệu do chính máy này vừa ghi.
+  function noteServerWrite(source, response) {
+    // Lưu ý: source ở đây là bản chụp trạng thái (ready() trả về status), không có noteWrite;
+    // phải gọi qua đối tượng dataSource sống.
+    const live = window.CLModules && window.CLModules.dataSource;
+    if (live && typeof live.noteWrite === "function" && response && response.headers) {
+      const rev = Number(response.headers.get("X-CL-Rev"));
+      if (Number.isFinite(rev) && rev > 0) {
+        live.noteWrite(rev);
+      }
+    }
+  }
+
+  async function serverFetch(url, init, actionLabel) {
+    try {
+      return await fetch(url, init);
+    } catch (error) {
+      throw new Error("Không kết nối được máy chủ để " + actionLabel + ". Kiểm tra mạng rồi thử lại.");
+    }
+  }
+
   function saveLesson(updated) {
     return run(function () {
       return lessonsSource().then(function (source) {
@@ -145,14 +177,15 @@ window.CLAPI = (function () {
         }
         requireInstructor([current.courseId, updated.courseId]);
         const endpoint = source && source.connected && source.base;
-        const saved = endpoint ? fetch(endpoint + "/lessons/" + encodeURIComponent(current.id), {
+        const saved = endpoint ? serverFetch(endpoint + "/lessons/" + encodeURIComponent(current.id), {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify(updated)
-        }).then(function (response) {
+        }, "lưu bài học").then(function (response) {
           if (!response.ok) {
-            throw new Error("JSON Server không lưu được bài học.");
+            throw new Error("Máy chủ không lưu được bài học (HTTP " + response.status + ").");
           }
+          noteServerWrite(source, response);
         }) : Promise.resolve();
         return saved.then(function () {
           const latest = CLStore.getCollection("lessons", CL_DATA.lessons || []);
@@ -314,7 +347,7 @@ window.CLAPI = (function () {
     let score = 0;
     let totalPoints = 0;
     const rows = (exam.questions || []).map(function (question, position) {
-      const points = typeof question.points === "number" ? question.points : exam.scorePerQuestion;
+      const points = Number(question.points ?? exam.scorePerQuestion) || 1;
       const chosen = answers && typeof answers[question.id] === "number" ? answers[question.id] : null;
       const correct = chosen !== null && chosen === question.correctIndex;
       totalPoints += points;
@@ -334,6 +367,7 @@ window.CLAPI = (function () {
         chosen: chosen,
         correctIndex: question.correctIndex,
         correct: correct,
+        explanation: question.explanation,
         points: points
       };
     });
@@ -347,6 +381,78 @@ window.CLAPI = (function () {
       answered: answered,
       rows: rows
     };
+  }
+
+  async function writeRecord(name, record, remove = false) {
+    const source = await lessonsSource();
+    const shared = Boolean(source && source.connected && source.base);
+    const list = CLStore.getCollection(name, CL_DATA[name] || []);
+    const exists = name === 'accounts' && shared
+      ? CLStore.read('remote-account-ids', []).map(String).includes(String(record.id))
+      : list.some(item => item.id === record.id);
+    let saved = record;
+    if (shared) {
+      // Ghi lên máy chủ trước; nếu máy chủ không nhận thì báo lỗi luôn, KHÔNG lưu cục bộ giả.
+      const url = source.base + '/' + name + (remove || exists ? '/' + encodeURIComponent(record.id) : '');
+      const response = await serverFetch(url, {
+        method: remove ? 'DELETE' : exists ? 'PATCH' : 'POST',
+        headers: remove ? { Accept: 'application/json' } : { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: remove ? undefined : JSON.stringify(record)
+      }, remove ? 'xóa dữ liệu' : 'lưu dữ liệu');
+      // DELETE idempotent: bản ghi đã bị máy khác xóa (404) vẫn coi như thành công.
+      if (!response.ok && !(remove && response.status === 404)) {
+        throw new Error('Máy chủ không lưu được dữ liệu (HTTP ' + response.status + ').');
+      }
+      if (!remove) {
+        const payload = await response.json().catch(() => null);
+        if (payload && typeof payload === 'object' && !Array.isArray(payload)) saved = payload;
+      }
+      noteServerWrite(source, response);
+      if (name === 'accounts') {
+        const ids = new Set(CLStore.read('remote-account-ids', []).map(String));
+        if (remove) ids.delete(String(record.id));
+        else ids.add(String(saved.id));
+        CLStore.write('remote-account-ids', [...ids]);
+      }
+    }
+    const current = CLStore.getCollection(name, CL_DATA[name] || []);
+    let next;
+    if (remove) {
+      next = current.filter(item => item.id !== saved.id);
+    } else if (current.some(item => item.id === saved.id)) {
+      // Replace in place and collapse any accidental duplicate IDs into one row.
+      let replaced = false;
+      next = current.reduce((list, item) => {
+        if (item.id === saved.id) {
+          if (!replaced) {
+            list.push(saved);
+            replaced = true;
+          }
+        } else {
+          list.push(item);
+        }
+        return list;
+      }, []);
+    } else {
+      next = [...current, saved];
+    }
+    if (!CLStore.setCollection(name, next)) throw new Error('Không thể lưu dữ liệu trong trình duyệt.');
+    return saved;
+  }
+
+  async function updateSystemConfig(patch) {
+    const source = await lessonsSource();
+    if (CL_AUTH.currentUser()?.role !== 'admin') throw new Error('Chỉ quản trị viên được lưu cấu hình hệ thống.');
+    if (source?.base && source.connected) {
+      const response = await serverFetch(source.base + '/systemConfig', {
+        method: 'PATCH', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(patch)
+      }, 'lưu cấu hình');
+      if (!response.ok) throw new Error('Không lưu được cấu hình trên máy chủ (HTTP ' + response.status + ').');
+      noteServerWrite(source, response);
+    }
+    const latest = CLStore.getObject('systemConfig', CL_DATA.systemConfig);
+    if (!CLStore.write('systemConfig', { ...latest, ...patch })) throw new Error('Không lưu được cấu hình.');
+    return { ...latest, ...patch };
   }
 
   return {
@@ -365,6 +471,8 @@ window.CLAPI = (function () {
     coursesForCurrentInstructor: coursesForCurrentInstructor,
     saveOwnedCollection: saveOwnedCollection,
     saveLesson: saveLesson,
+    writeRecord: writeRecord,
+    updateSystemConfig: updateSystemConfig,
     practiceQuestionsForStudent: practiceQuestionsForStudent,
     checkPracticeAnswer: checkPracticeAnswer,
     examsCollection: examsCollection,

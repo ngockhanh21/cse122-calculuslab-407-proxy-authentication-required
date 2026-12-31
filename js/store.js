@@ -1,6 +1,31 @@
 window.CLStore = (function () {
   const PREFIX = "calculuslab:";
-  const SCHEMA_VERSION = 4;
+  const SCHEMA_VERSION = 5;
+  // Single source of truth for the three active course groups (Giải tích 1,
+  // Giải tích 2, Ôn tập Giải tích THPT). Every catalog, classroom, admin and
+  // teacher view filters by this list instead of hard-coding course titles.
+  const COURSE_CATALOG = [
+    { id: "c1", key: "calculus1", label: "Giải tích 1", shortLabel: "Giải tích 1", order: 1, tone: "violet" },
+    { id: "c2", key: "calculus2", label: "Giải tích 2", shortLabel: "Giải tích 2", order: 2, tone: "teal" },
+    { id: "c6", key: "review", label: "Ôn tập Giải tích THPT", shortLabel: "Ôn tập", order: 3, tone: "amber" }
+  ];
+  const COURSE_IDS = COURSE_CATALOG.map(function (item) { return item.id; });
+  // Previous Giải tích 2 seed rows. Only replace rows that still match the old seed.
+  const previousCalculus2Seed = {
+    'c2-ch1': '10970:7ac2eaac',
+    'c2-ch2': '10537:eb282846',
+    'c2-ch3': '11327:c4fed7e1',
+    'c2-ch4': '11424:0455f173',
+    'c2-ch5': '12572:e009970f',
+    'c2-ch6': '12137:fbcaaa4b',
+    'lesson-c2-1': '28589:c677597e',
+    'lesson-c2-2': '29476:97e53567',
+    'lesson-c2-3': '29514:4cdddb52',
+    'lesson-c2-4': '32704:fc9ed816',
+    'lesson-c2-5': '31809:18afc9a9',
+    'lesson-c2-6': '34251:84db4c02'
+  };
+  const authoritative = new Set(['accounts','courses','chapters','classLectures','assignments','assignmentSubmissions','exams','examAttempts','lectureQuestions','auditLogs','broadcasts','notifications']);
   const SYNC_HASH = "#cl=";
   const STAMP_NAME = "__stamp";
   const MAX_SYNC_URL_LENGTH = 200000;
@@ -765,9 +790,10 @@ window.CLStore = (function () {
     return fallback;
   }
 
-  function getCollection(name, seed) {
+  function getCollection(name, seed, merge = false) {
     const existing = read(name, null);
     if (Array.isArray(existing)) {
+      if (authoritative.has(name) && !merge) return existing;
       const before = JSON.stringify(existing);
       const changed = { value: false };
       const list = Array.isArray(seed) ? seed : [];
@@ -809,6 +835,56 @@ window.CLStore = (function () {
     return write(name, items);
   }
 
+  function courseCatalog() {
+    return COURSE_CATALOG.map(function (item) { return Object.assign({}, item); });
+  }
+
+  function activeCourseIds() {
+    return COURSE_IDS.slice();
+  }
+
+  function isActiveCourse(courseId) {
+    return COURSE_IDS.indexOf(String(courseId || "")) !== -1;
+  }
+
+  function courseLabel(courseId) {
+    const group = COURSE_CATALOG.find(function (item) { return item.id === courseId; });
+    if (group) {
+      return group.label;
+    }
+    const course = getCollection("courses", (window.CL_DATA && window.CL_DATA.courses) || [])
+      .find(function (row) { return row.id === courseId; });
+    return course ? (course.shortTitle || course.title || courseId) : String(courseId || "");
+  }
+
+  function activeCourses() {
+    const rows = getCollection("courses", (window.CL_DATA && window.CL_DATA.courses) || []);
+    const byId = new Map(rows.map(function (row) { return [row.id, row]; }));
+    return COURSE_CATALOG.map(function (group) { return byId.get(group.id); })
+      .filter(function (row) { return row && !["archived", "cancelled"].includes(row.status); });
+  }
+
+  function refreshCalculus2Seed(seedData) {
+    for (const collection of ['lessons', 'chapters']) {
+      const stored = read(collection, null);
+      if (!Array.isArray(stored) || !Array.isArray(seedData[collection])) continue;
+      const replacements = new Map(seedData[collection].filter(row => row.courseId === 'c2').map(row => [row.id, row]));
+      let changed = false;
+      const updated = stored.map(row => {
+        if (!row || row.courseId !== 'c2' || !replacements.has(row.id)) return row;
+        const previous = previousCalculus2Seed[row.id];
+        const text = canonical(row);
+        if (!previous || !previous.startsWith(text.length + ':')) return row;
+        let hash = 2166136261;
+        for (let i = 0; i < text.length; i += 1) hash = Math.imul(hash ^ text.charCodeAt(i), 16777619);
+        if (previous !== text.length + ':' + (hash >>> 0).toString(16).padStart(8, '0')) return row;
+        changed = true;
+        return replacements.get(row.id);
+      });
+      if (changed) write(collection, updated);
+    }
+  }
+
   function migrate(seedData) {
     if (!seedData || typeof seedData !== "object") {
       return false;
@@ -816,12 +892,18 @@ window.CLStore = (function () {
     if (fileTransport && !baselineReady) {
       buildBaseline(seedData);
     }
+    if (seedData === window.CL_DATA) refreshCalculus2Seed(seedData);
+    const upgrading = Number(read('schemaVersion', 0)) < SCHEMA_VERSION;
     Object.keys(seedData).forEach(function (name) {
       const seedValue = seedData[name];
       const existing = read(name, null);
       if (Array.isArray(seedValue)) {
         if (Array.isArray(existing)) {
-          getCollection(name, seedValue);
+          if (upgrading && ['assignments','exams'].includes(name)) {
+            const byId = new Map(seedValue.map(item => [item.id, item]));
+            write(name, existing.map(item => Object.assign({}, byId.get(item.id), item)));
+          }
+          getCollection(name, seedValue, upgrading);
         } else if (seedValue.length && isPlainObject(seedValue[0]) && seedValue[0].id !== undefined) {
           write(name, clone(seedValue));
         }
@@ -838,6 +920,25 @@ window.CLStore = (function () {
           write("lessons", stored);
         }
       }
+    }
+    if (upgrading) {
+      const accounts = read('accounts', []);
+      if (accounts.some(account => account.status === 'approved')) {
+        write('accounts', accounts.map(account => account.status === 'approved' ? { ...account, status: 'active' } : account));
+      }
+      const courses = read('courses', []);
+      const authorFor = row => row.authorId || courses.find(course => course.id === row.courseId)?.instructorIds?.[0] || '';
+      const publishedSeeds = new Set((seedData.assignments || []).filter(row => row.status === 'published').map(row => row.id));
+      write('assignments', read('assignments', []).map(row => ({
+        ...row, authorId: authorFor(row), instructions: row.instructions ?? row.description ?? row.title,
+        maxScore: row.maxScore ?? 10, maxFileSizeMb: row.maxFileSizeMb ?? 10,
+        status: row.status === 'open' && publishedSeeds.has(row.id) ? 'published' : row.status === 'published' ? 'published' : 'draft'
+      })));
+      write('exams', read('exams', []).map(row => ({
+        ...row, authorId: authorFor(row), durationMinutes: row.durationMinutes ?? Math.max(1, Math.ceil((row.durationSec || 1800) / 60)),
+        maxAttempts: row.maxAttempts ?? 1, status: row.status === 'published' ? 'published' : 'draft'
+      })));
+      write('chapters', read('chapters', []).map(row => ({ ...row, orderIndex: row.orderIndex ?? row.order ?? 1 })));
     }
     write("schemaVersion", SCHEMA_VERSION);
     return true;
@@ -889,6 +990,11 @@ window.CLStore = (function () {
     getObject: getObject,
     getCollection: getCollection,
     setCollection: setCollection,
+    courseCatalog: courseCatalog,
+    activeCourseIds: activeCourseIds,
+    isActiveCourse: isActiveCourse,
+    courseLabel: courseLabel,
+    activeCourses: activeCourses,
     migrate: migrate,
     resetAll: resetAll,
     syncUrl: syncUrl
