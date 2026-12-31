@@ -13,7 +13,10 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/math-render.css">
+  <link rel="stylesheet" href="css/math-toolbar.css">
+  <link rel="stylesheet" href="css/floating-graph.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -25,20 +28,47 @@
         <div>
           <p class="eyebrow">Khám phá trực quan</p>
           <h1 class="page-title">THƯ VIỆN ĐỒ THỊ</h1>
-          <p class="page-sub">Rê chuột để xem giá trị tại từng điểm, bấm vào đồ thị để phóng to; với hình 3D hãy kéo để xoay.</p>
+          <p class="page-sub">62 đồ thị 2D/3D tương tác, phân theo 12 dạng và 3 cấp độ từ cơ bản đến nâng cao. Rê chuột để xem giá trị tại từng điểm, bấm vào đồ thị để phóng to; với hình 3D hãy kéo để xoay.</p>
         </div>
         <div class="gallery-search">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <input class="input" id="gallery-search" type="search" placeholder="Tìm theo tên hoặc công thức..." aria-label="Tìm kiếm đồ thị">
+          <input class="input" id="gallery-search" type="search" placeholder="Tìm theo tên, công thức hoặc dạng..." aria-label="Tìm kiếm đồ thị">
         </div>
       </div>
 
-      <div class="chip-row" role="group" aria-label="Lọc theo loại hàm">
-        <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
-        <button class="chip" type="button" data-filter="one" aria-pressed="false">Hàm một biến</button>
-        <button class="chip" type="button" data-filter="multi" aria-pressed="false">Hàm nhiều biến</button>
-        <button class="chip" type="button" data-filter="viz2d" aria-pressed="false">Tương tác 2D</button>
-        <button class="chip" type="button" data-filter="three" aria-pressed="false">Không gian 3D</button>
+      <div class="gallery-filters">
+        <div class="chip-row" role="group" aria-label="Lọc theo loại hàm">
+          <span class="chip-row-label" aria-hidden="true">Loại</span>
+          <button class="chip is-active" type="button" data-filter="all" aria-pressed="true">Tất cả</button>
+          <button class="chip" type="button" data-filter="one" aria-pressed="false">Hàm một biến</button>
+          <button class="chip" type="button" data-filter="multi" aria-pressed="false">Hàm nhiều biến</button>
+          <button class="chip" type="button" data-filter="viz2d" aria-pressed="false">Tương tác 2D</button>
+          <button class="chip" type="button" data-filter="three" aria-pressed="false">Không gian 3D</button>
+        </div>
+        <div class="chip-row" role="group" aria-label="Lọc theo cấp độ">
+          <span class="chip-row-label" aria-hidden="true">Cấp độ</span>
+          <button class="chip is-active" type="button" data-level="all" aria-pressed="true">Tất cả</button>
+          <button class="chip" type="button" data-level="basic" aria-pressed="false">Cơ bản</button>
+          <button class="chip" type="button" data-level="intermediate" aria-pressed="false">Trung bình</button>
+          <button class="chip" type="button" data-level="advanced" aria-pressed="false">Nâng cao</button>
+        </div>
+        <div class="chip-row" role="group" aria-label="Lọc theo dạng đồ thị">
+          <span class="chip-row-label" aria-hidden="true">Dạng</span>
+          <button class="chip is-active" type="button" data-type="all" aria-pressed="true">Tất cả</button>
+          <button class="chip" type="button" data-type="polynomial" aria-pressed="false">Đa thức</button>
+          <button class="chip" type="button" data-type="rational" aria-pressed="false">Phân thức</button>
+          <button class="chip" type="button" data-type="radical" aria-pressed="false">Căn &amp; trị tuyệt đối</button>
+          <button class="chip" type="button" data-type="trig" aria-pressed="false">Lượng giác</button>
+          <button class="chip" type="button" data-type="explog" aria-pressed="false">Mũ &amp; logarit</button>
+          <button class="chip" type="button" data-type="integral" aria-pressed="false">Tích phân</button>
+          <button class="chip" type="button" data-type="polar-param" aria-pressed="false">Cực &amp; tham số</button>
+          <button class="chip" type="button" data-type="sequence" aria-pressed="false">Dãy số</button>
+          <button class="chip" type="button" data-type="multivar" aria-pressed="false">Hàm nhiều biến</button>
+          <button class="chip" type="button" data-type="surface3d" aria-pressed="false">Mặt không gian</button>
+          <button class="chip" type="button" data-type="curve3d" aria-pressed="false">Đường cong 3D</button>
+          <button class="chip" type="button" data-type="vectorfield" aria-pressed="false">Trường vectơ</button>
+        </div>
+        <p class="gallery-count" id="gallery-count" role="status" aria-live="polite"></p>
       </div>
 
       <div class="error-state" id="gallery-error" role="alert" hidden>
@@ -56,6 +86,7 @@
         </div>
         <h3>Không tìm thấy đồ thị phù hợp</h3>
         <p>Thử từ khóa khác hoặc chọn lại bộ lọc để xem toàn bộ thư viện.</p>
+        <button class="btn btn-outline btn-sm" type="button" id="gallery-reset">Xóa bộ lọc</button>
       </div>
     </div>
   </main>
@@ -68,6 +99,7 @@
         <div>
           <h2 id="gallery-modal-title"></h2>
           <p class="gallery-modal-formula" id="gallery-modal-formula"></p>
+          <div class="gallery-badges gallery-modal-badges" id="gallery-modal-badges"></div>
         </div>
         <button class="icon-btn" type="button" id="gallery-modal-close" aria-label="Đóng hộp thoại">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -118,7 +150,55 @@
         { id: "revolution", category: "three", viz: "3d", name: "Vật thể tròn xoay", formula: "y = √x quay quanh Ox", config: { kind: "revolution", expression: "sqrt(x)", xMin: 0, xMax: 4, axis: "x", thetaSlices: 56, xSlices: 40, camera: { yaw: -0.8, pitch: 0.42, zoom: 1 }, animation: { type: "rotate", duration: 9000 } }, description: "Quay đường cong $y = \\sqrt{x}$ quanh trục $Ox$ tạo thành vật thể có tiết diện tròn bán kính $\\sqrt{x}$; thể tích bằng $\\pi\\int_0^4 x\\,dx = 8\\pi$." },
         { id: "helix3d", category: "three", viz: "3d", name: "Đường đinh ốc", formula: "r(t) = (2cos t; 2sin t; 0,5t)", config: { kind: "spacecurve", xExpr: "2*cos(t)", yExpr: "2*sin(t)", zExpr: "0.5*t", tMin: 0, tMax: 12.5664, params: { t: 2 }, sliders: [{ name: "t", label: "Tham số t", min: 0, max: 12.5664, step: 0.05, default: 2, digits: 2 }], animation: { type: "trace", duration: 8000 }, camera: { yaw: -0.8, pitch: 0.42, zoom: 1 } }, description: "Một đường cong trong không gian ba chiều: hình chiếu xuống mặt xy là đường tròn, còn độ cao tăng đều theo tham số t." },
         { id: "sphere3d", category: "three", viz: "3d", name: "Mặt cầu tham số", formula: "r(u; v) = (2sin u cos v; 2sin u sin v; 2cos u)", config: { kind: "parametricSurface", xExpr: "2*sin(u)*cos(v)", yExpr: "2*sin(u)*sin(v)", zExpr: "2*cos(u)", uMin: 0, uMax: 3.1416, vMin: 0, vMax: 6.2832, uN: 30, vN: 40, camera: { yaw: -0.85, pitch: 0.38, zoom: 1 } }, description: "Hai tham số u (vĩ độ) và v (kinh độ) quét nên mặt cầu bán kính 2 — ví dụ chuẩn để tính diện tích mặt và thông lượng." },
-        { id: "vectorfield3d", category: "three", viz: "3d", name: "Trường xoáy phẳng", formula: "F = (−y; x; 0)", config: { kind: "vectorfield", P: "-y", Q: "x", R: "0", box: { xMin: -2, xMax: 2, yMin: -2, yMax: 2, zMin: 0, zMax: 0 }, density: 8, planeOnly: true, camera: { yaw: -1.5708, pitch: 1.5, zoom: 1 }, showGrid: false }, description: "Các mũi tên quay quanh gốc theo chiều ngược kim đồng hồ. $\\operatorname{curl} F = (0, 0, 2)$ đo mật độ xoáy của trường." }
+        { id: "vectorfield3d", category: "three", viz: "3d", name: "Trường xoáy phẳng", formula: "F = (−y; x; 0)", config: { kind: "vectorfield", P: "-y", Q: "x", R: "0", box: { xMin: -2, xMax: 2, yMin: -2, yMax: 2, zMin: 0, zMax: 0 }, density: 8, planeOnly: true, camera: { yaw: -1.5708, pitch: 1.5, zoom: 1 }, showGrid: false }, description: "Các mũi tên quay quanh gốc theo chiều ngược kim đồng hồ. $\\operatorname{curl} F = (0, 0, 2)$ đo mật độ xoáy của trường." },
+        /* ===== 40 đồ thị bổ sung: phân theo 12 dạng và 3 cấp độ ===== */
+        /* --- Hàm một biến (14) --- */
+        { id: "linear", category: "one", type: "polynomial", level: "basic", name: "Đường thẳng", formula: "y = 2x − 1", tex: "$y = 2x - 1$", expression: "2*x - 1", xMin: -3, xMax: 4, yMin: -8, yMax: 8, description: "Đồ thị hàm bậc nhất là một đường thẳng có hệ số góc $a = 2$, cắt trục tung tại $(0; -1)$ và cắt trục hoành tại $x = \\frac{1}{2}$." },
+        { id: "reciprocal-sq", category: "one", type: "rational", level: "basic", name: "Nghịch đảo bình phương", formula: "y = 1/x²", tex: "$y = \\dfrac{1}{x^2}$", expression: "1/(x^2)", xMin: -4, xMax: 4, yMin: -0.8, yMax: 8, description: "Hàm số dương với mọi $x \\ne 0$, nhận trục tung làm tiệm cận đứng và trục hoành làm tiệm cận ngang." },
+        { id: "cosine", category: "one", type: "trig", level: "basic", name: "Hàm cosin", formula: "y = cos(x)", tex: "$y = \\cos x$", expression: "cos(x)", xMin: -6.28, xMax: 6.28, yMin: -1.6, yMax: 1.6, description: "Hàm tuần hoàn chu kỳ $2\\pi$, đạt giá trị $1$ tại $x = 0$ và $-1$ tại $x = \\pi$." },
+        { id: "tangent-fn", category: "one", type: "trig", level: "basic", name: "Hàm tang", formula: "y = tan(x)", tex: "$y = \\tan x$", expression: "tan(x)", xMin: -4.6, xMax: 4.6, yMin: -4, yMax: 4, description: "Hàm tuần hoàn chu kỳ $\\pi$, có các đường tiệm cận đứng tại $x = \\frac{\\pi}{2} + k\\pi$." },
+        { id: "semicircle", category: "one", type: "radical", level: "basic", name: "Nửa đường tròn", formula: "y = √(4 − x²)", tex: "$y = \\sqrt{4 - x^2}$", expression: "sqrt(4 - x^2)", xMin: -2.2, xMax: 2.2, yMin: -0.4, yMax: 2.4, description: "Phần đồ thị nằm phía trên trục hoành của đường tròn $x^2 + y^2 = 4$ tâm $O$, bán kính $2$." },
+        { id: "quartic", category: "one", type: "polynomial", level: "intermediate", name: "Hàm trùng phương", formula: "y = x⁴ − 4x² + 3", tex: "$y = x^4 - 4x^2 + 3$", expression: "x^4 - 4*x^2 + 3", xMin: -2.2, xMax: 2.2, yMin: -2, yMax: 8, description: "Đồ thị đối xứng qua trục tung, có ba điểm cực trị: cực đại tại $(0; 3)$ và hai cực tiểu tại $(\\pm\\sqrt{2}; -1)$." },
+        { id: "rational-linear", category: "one", type: "rational", level: "intermediate", name: "Phân thức bậc nhất", formula: "y = (x + 1)/(x − 2)", tex: "$y = \\dfrac{x + 1}{x - 2}$", expression: "(x + 1)/(x - 2)", xMin: -5, xMax: 8, yMin: -6, yMax: 8, description: "Có tiệm cận đứng $x = 2$, tiệm cận ngang $y = 1$, cắt trục hoành tại $x = -1$ và trục tung tại $y = -\\frac{1}{2}$." },
+        { id: "rational-symmetric", category: "one", type: "rational", level: "intermediate", name: "Hữu tỉ đối xứng", formula: "y = x/(x² + 1)", tex: "$y = \\dfrac{x}{x^2 + 1}$", expression: "x/(x^2 + 1)", xMin: -6, xMax: 6, yMin: -0.8, yMax: 0.8, description: "Hàm lẻ, nhận trục hoành làm tiệm cận ngang; đạt giá trị lớn nhất $\\frac{1}{2}$ tại $x = 1$ và nhỏ nhất $-\\frac{1}{2}$ tại $x = -1$." },
+        { id: "abs-sine", category: "one", type: "trig", level: "intermediate", name: "Trị tuyệt đối của sin", formula: "y = |sin x|", tex: "$y = |\\sin x|$", expression: "abs(sin(x))", xMin: -6.28, xMax: 6.28, yMin: -0.2, yMax: 1.3, description: "Lấy phần nằm trên trục hoành của đồ thị $y = \\sin x$, tạo thành hàm tuần hoàn chu kỳ $\\pi$." },
+        { id: "abs-parabola", category: "one", type: "radical", level: "intermediate", name: "Trị tuyệt đối của parabol", formula: "y = |x² − 4|", tex: "$y = |x^2 - 4|$", expression: "abs(x^2 - 4)", xMin: -3.2, xMax: 3.2, yMin: -0.6, yMax: 8, description: "Phần parabol $y = x^2 - 4$ nằm dưới trục hoành được lật lên trên, tạo hai đỉnh nhọn tại $x = \\pm 2$." },
+        { id: "sqrt-quad", category: "one", type: "radical", level: "intermediate", name: "Căn của tam thức", formula: "y = √(x² − 1)", tex: "$y = \\sqrt{x^2 - 1}$", expression: "sqrt(x^2 - 1)", xMin: -3.5, xMax: 3.5, yMin: -0.4, yMax: 3.6, description: "Tập xác định $|x| \\ge 1$; đồ thị gồm hai nhánh nằm trên trục hoành và có tiệm cận xiên $y = |x|$." },
+        { id: "logistic", category: "one", type: "explog", level: "intermediate", name: "Đường cong logistic", formula: "y = 4/(1 + e⁻ˣ)", tex: "$y = \\dfrac{4}{1 + e^{-x}}$", expression: "4/(1 + exp(-x))", xMin: -6, xMax: 6, yMin: -0.5, yMax: 4.5, description: "Đường cong chữ S nhận hai đường tiệm cận ngang $y = 0$ và $y = 4$; tâm đối xứng tại $(0; 2)$." },
+        { id: "cosh", category: "one", type: "explog", level: "advanced", name: "Đường dây xích (cosh)", formula: "y = (eˣ + e⁻ˣ)/2", tex: "$y = \\dfrac{e^x + e^{-x}}{2}$", expression: "(exp(x) + exp(-x))/2", xMin: -3, xMax: 3, yMin: -0.5, yMax: 10.5, description: "Hàm chẵn, có giá trị nhỏ nhất bằng $1$ tại $x = 0$; đồ thị mô tả hình dáng dây xích treo dưới hai điểm tựa." },
+        { id: "sinh", category: "one", type: "explog", level: "advanced", name: "Hàm sinh", formula: "y = (eˣ − e⁻ˣ)/2", tex: "$y = \\dfrac{e^x - e^{-x}}{2}$", expression: "(exp(x) - exp(-x))/2", xMin: -3, xMax: 3, yMin: -10.5, yMax: 10.5, description: "Hàm lẻ, đi qua gốc tọa độ; khi $|x|$ lớn, đồ thị tiến sát đường cong $y = \\frac{1}{2}e^{|x|}$." },
+
+        /* --- Hàm nhiều biến: đường đồng mức (4) --- */
+        { id: "monkey", category: "multi", type: "multivar", level: "advanced", name: "Yên khỉ – đồng mức", formula: "z = x³ − 3xy²", tex: "$z = x^3 - 3xy^2$", fn: function (x, y) { return x * x * x - 3 * x * y * y; }, description: "Mặt yên khỉ có ba hướng tăng và ba hướng giảm xen kẽ quanh gốc; các đường đồng mức tạo hình ba múi đối xứng." },
+        { id: "ripple", category: "multi", type: "multivar", level: "intermediate", name: "Gợn sóng tròn", formula: "z = sin(√(x² + y²))", tex: "$z = \\sin\\sqrt{x^2 + y^2}$", fn: function (x, y) { return Math.sin(Math.sqrt(x * x + y * y)); }, description: "Hàm chỉ phụ thuộc khoảng cách $r = \\sqrt{x^2 + y^2}$ tới gốc nên các đường đồng mức là những vòng tròn đồng tâm." },
+        { id: "sinc-ripple", category: "multi", type: "multivar", level: "advanced", name: "Sóng lan tỏa tắt dần", formula: "z = sin(r)/r, r = √(x² + y²)", tex: "$z = \\dfrac{\\sin r}{r},\\ r = \\sqrt{x^2 + y^2}$", fn: function (x, y) { const r = Math.sqrt(x * x + y * y); return r < 1e-9 ? 1 : Math.sin(r) / r; }, description: "Biên độ giảm dần khi ra xa gốc theo nhân tử $1/r$ — mô hình sóng tròn lan trên mặt nước; giá trị tại gốc lấy theo giới hạn bằng $1$." },
+        { id: "rational-hill", category: "multi", type: "multivar", level: "advanced", name: "Đồi hữu tỉ", formula: "z = (x² − y²)/(x² + y² + 1)", tex: "$z = \\dfrac{x^2 - y^2}{x^2 + y^2 + 1}$", fn: function (x, y) { return (x * x - y * y) / (x * x + y * y + 1); }, description: "Hàm bị chặn trong $(-1; 1)$, tăng dần về $1$ khi $|x|$ lớn và giảm dần về $-1$ khi $|y|$ lớn; các đường đồng mức là hyperbol." },
+
+        /* --- Tương tác 2D (12) --- */
+        { id: "area-parabola", category: "viz2d", viz: "2d", type: "integral", level: "basic", name: "Diện tích dưới parabol", formula: "∫₀² x² dx = 8/3", tex: "$\\int_0^2 x^2\\,dx = \\dfrac{8}{3}$", config: { mode: "area", expression: "x^2", a: 0, b: 2, xMin: -0.6, xMax: 2.5, yMin: -0.6, yMax: 4.6, color: "#5B3DE0" }, description: "Miền tô màu nằm dưới parabol $y = x^2$, trên trục hoành và giữa hai đường $x = 0$, $x = 2$; diện tích bằng $\\int_0^2 x^2\\,dx = \\frac{8}{3}$." },
+        { id: "riemann-sine", category: "viz2d", viz: "2d", type: "integral", level: "intermediate", name: "Tổng Riemann của sin x", formula: "∫₀^π sin x dx = 2", tex: "$\\int_0^{\\pi} \\sin x\\,dx = 2$", config: { mode: "riemann", expression: "sin(x)", a: 0, b: 3.1416, n: 6, riemannMode: "mid", xMin: -0.3, xMax: 3.5, yMin: -0.3, yMax: 1.35, color: "#5B3DE0", animation: { duration: 9000 } }, description: "Các hình chữ nhật lấy mẫu tại trung điểm mỗi dải; khi số dải $n$ tăng, tổng diện tích tiến về $2$." },
+        { id: "riemann-reciprocal", category: "viz2d", viz: "2d", type: "integral", level: "advanced", name: "Tổng Riemann của 1/x", formula: "∫₁³ dx/x = ln 3", tex: "$\\int_1^3 \\dfrac{dx}{x} = \\ln 3$", config: { mode: "riemann", expression: "1/x", a: 1, b: 3, n: 5, riemannMode: "right", xMin: 0.4, xMax: 3.4, yMin: -0.1, yMax: 1.25, color: "#0F9D8A", animation: { duration: 9000 } }, description: "Với $f(x) = \\frac{1}{x}$ liên tục và dương trên $[1; 3]$, tổng Riemann tiến về $\\ln 3 \\approx 1,0986$." },
+        { id: "area-between", category: "viz2d", viz: "2d", type: "integral", level: "intermediate", name: "Diện tích giữa hai đường", formula: "∫₋₁² (x + 2 − x²) dx = 9/2", tex: "$\\int_{-1}^{2} (x + 2 - x^2)\\,dx = \\dfrac{9}{2}$", config: { mode: "area", curves: [{ expression: "x^2", color: "#5B3DE0" }, { expression: "x + 2", color: "#F97316" }], a: -1, b: 2, xMin: -2, xMax: 3, yMin: -1.2, yMax: 5.2 }, description: "Miền tô màu nằm giữa parabol $y = x^2$ và đường thẳng $y = x + 2$; hai đồ thị cắt nhau tại $x = -1$ và $x = 2$." },
+        { id: "rose4", category: "viz2d", viz: "2d", type: "polar-param", level: "intermediate", name: "Hoa hồng bốn cánh", formula: "r = 2cos(2θ)", tex: "$r = 2\\cos(2\\theta)$", config: { mode: "polar", expression: "2*cos(2*t)", tMin: 0, tMax: 6.2832, params: { t: 0.6 }, sliders: [{ name: "t", label: "Góc θ (rad)", min: 0, max: 6.2832, step: 0.02, default: 0.6, digits: 2 }], animation: { param: "t", from: 0, to: 6.2832, duration: 7000 }, xMin: -2.4, xMax: 2.4, yMin: -2.4, yMax: 2.4, color: "#D9468F" }, description: "Với $k = 2$ chẵn, đường hoa hồng $r = 2\\cos(2\\theta)$ có $2k = 4$ cánh, mỗi cánh dài $2$ đơn vị." },
+        { id: "limacon", category: "viz2d", viz: "2d", type: "polar-param", level: "advanced", name: "Limaçon có vòng trong", formula: "r = 1 + 2cos θ", tex: "$r = 1 + 2\\cos\\theta$", config: { mode: "polar", expression: "1 + 2*cos(t)", tMin: 0, tMax: 6.2832, params: { t: 0.6 }, sliders: [{ name: "t", label: "Góc θ (rad)", min: 0, max: 6.2832, step: 0.02, default: 0.6, digits: 2 }], animation: { param: "t", from: 0, to: 6.2832, duration: 7000 }, xMin: -3.4, xMax: 3.4, yMin: -2.9, yMax: 2.9, color: "#5B3DE0" }, description: "Vì tỉ số $\\frac{b}{a} = 2 > 1$ với $r = 1 + 2\\cos\\theta$, đường cong có thêm một vòng trong nhỏ nằm bên phải gốc tọa độ." },
+        { id: "spiral", category: "viz2d", viz: "2d", type: "polar-param", level: "intermediate", name: "Xoắn ốc Archimedes", formula: "r = 0.35θ", tex: "$r = 0{,}35\\theta$", config: { mode: "polar", expression: "0.35*t", tMin: 0, tMax: 12.5664, params: { t: 2 }, sliders: [{ name: "t", label: "Góc θ (rad)", min: 0, max: 12.5664, step: 0.05, default: 2, digits: 2 }], animation: { param: "t", from: 0, to: 12.5664, duration: 8000 }, xMin: -4.8, xMax: 4.8, yMin: -4.8, yMax: 4.8, color: "#0F9D8A" }, description: "Bán kính tỉ lệ thuận với góc quay; sau hai vòng ($\\theta = 4\\pi$), bán kính đạt $0{,}35 \\cdot 4\\pi \\approx 4{,}4$." },
+        { id: "astroid", category: "viz2d", viz: "2d", type: "polar-param", level: "intermediate", name: "Đường Astroid", formula: "x = 2cos³t, y = 2sin³t", tex: "$x = 2\\cos^3 t,\\ y = 2\\sin^3 t$", config: { mode: "parametric", xExpr: "2*cos(t)^3", yExpr: "2*sin(t)^3", tMin: 0, tMax: 6.2832, params: { t: 0.6 }, sliders: [{ name: "t", label: "Tham số t", min: 0, max: 6.2832, step: 0.02, default: 0.6, digits: 2 }], animation: { param: "t", from: 0, to: 6.2832, duration: 6000 }, xMin: -2.4, xMax: 2.4, yMin: -2.4, yMax: 2.4, color: "#D9468F" }, description: "Đường cong có bốn đỉnh nhọn tại $(\\pm 2; 0)$ và $(0; \\pm 2)$; dạng phương trình Descartes: $x^{2/3} + y^{2/3} = 2^{2/3}$." },
+        { id: "lissajous", category: "viz2d", viz: "2d", type: "polar-param", level: "advanced", name: "Đường Lissajous", formula: "x = 3sin(2t), y = 2sin(3t)", tex: "$x = 3\\sin 2t,\\ y = 2\\sin 3t$", config: { mode: "parametric", xExpr: "3*sin(2*t)", yExpr: "2*sin(3*t)", tMin: 0, tMax: 6.2832, params: { t: 0.6 }, sliders: [{ name: "t", label: "Tham số t", min: 0, max: 6.2832, step: 0.02, default: 0.6, digits: 2 }], animation: { param: "t", from: 0, to: 6.2832, duration: 7000 }, xMin: -3.4, xMax: 3.4, yMin: -2.4, yMax: 2.4, color: "#F97316" }, description: "Tỉ số tần số $\\frac{2}{3}$ tạo đường cong đóng nằm trong hình chữ nhật $[-3; 3] \\times [-2; 2]$." },
+        { id: "cycloid", category: "viz2d", viz: "2d", type: "polar-param", level: "advanced", name: "Đường Cycloid", formula: "x = 1,2(t − sin t), y = 1,2(1 − cos t)", tex: "$x = 1{,}2(t - \\sin t),\\ y = 1{,}2(1 - \\cos t)$", config: { mode: "parametric", xExpr: "1.2*(t - sin(t))", yExpr: "1.2*(1 - cos(t))", tMin: 0, tMax: 6.2832, params: { t: 0.6 }, sliders: [{ name: "t", label: "Tham số t", min: 0, max: 6.2832, step: 0.02, default: 0.6, digits: 2 }], animation: { param: "t", from: 0, to: 6.2832, duration: 6000 }, xMin: -0.5, xMax: 8.1, yMin: -0.5, yMax: 2.9, color: "#0F9D8A" }, description: "Quỹ đạo của một điểm trên vành bánh xe bán kính $1{,}2$ lăn không trượt trên đường thẳng; một vòng cho một vòm cao $2{,}4$." },
+        { id: "sequence-recip", category: "viz2d", viz: "2d", type: "sequence", level: "basic", name: "Dãy số 1/n", formula: "aₙ = 1/n", tex: "$a_n = \\dfrac{1}{n}$", config: { mode: "sequence", curves: [{ expression: "1/n", color: "#0F9D8A" }], nMax: 20, xMin: 0, xMax: 21, yMin: -0.05, yMax: 1.15, limit: 0 }, description: "Dãy giảm và bị chặn dưới bởi $0$; càng về sau các số hạng càng tiến sát đường tiệm cận $y = 0$." },
+        { id: "sequence-e", category: "viz2d", viz: "2d", type: "sequence", level: "advanced", name: "Dãy (1 + 1/n)ⁿ", formula: "(1 + 1/n)ⁿ → e", tex: "$\\left(1 + \\dfrac{1}{n}\\right)^n \\to e$", config: { mode: "sequence", curves: [{ expression: "(1 + 1/n)^n", color: "#5B3DE0" }], nMax: 30, xMin: 0, xMax: 31, yMin: 1.8, yMax: 2.9, limit: 2.71828 }, description: "Dãy tăng và bị chặn trên, hội tụ về số $e \\approx 2{,}71828$ (đường nét đứt)." },
+
+        /* --- Không gian 3D (10) --- */
+        { id: "cone3d", category: "three", viz: "3d", type: "surface3d", level: "basic", name: "Mặt nón", formula: "z = √(x² + y²)", tex: "$z = \\sqrt{x^2 + y^2}$", config: { kind: "surface", expression: "sqrt(x^2 + y^2)", xMin: -2, xMax: 2, yMin: -2, yMax: 2, gridN: 28, camera: { yaw: -0.85, pitch: 0.45, zoom: 1 } }, description: "Mặt nón tròn xoay đỉnh tại gốc tọa độ, nhận trục $Oz$ làm trục đối xứng; mọi lát cắt ngang $z = c > 0$ là đường tròn bán kính $c$." },
+        { id: "ripple3d", category: "three", viz: "3d", type: "surface3d", level: "intermediate", name: "Mặt gợn sóng", formula: "z = sin(√(x² + y²))", tex: "$z = \\sin\\sqrt{x^2 + y^2}$", config: { kind: "surface", expression: "sin(sqrt(x^2 + y^2))", xMin: -6, xMax: 6, yMin: -6, yMax: 6, gridN: 38, camera: { yaw: -0.85, pitch: 0.55, zoom: 1 } }, description: "Mặt sóng tròn đồng tâm: các gợn cao thấp xen kẽ theo bán kính, càng ra xa càng có nhiều vòng." },
+        { id: "rev-sine", category: "three", viz: "3d", type: "surface3d", level: "intermediate", name: "Tròn xoay của sin x", formula: "y = sin x quay quanh Ox, x ∈ [0; π]", tex: "$y = \\sin x,\\ x \\in [0; \\pi]$", config: { kind: "revolution", expression: "sin(x)", xMin: 0, xMax: 3.1416, axis: "x", thetaSlices: 56, xSlices: 40, camera: { yaw: -0.8, pitch: 0.42, zoom: 1 }, animation: { type: "rotate", duration: 9000 } }, description: "Quay một vòm $y = \\sin x$ ($0 \\le x \\le \\pi$) quanh trục $Ox$ tạo vật thể dạng bình hoa; thể tích $\\pi\\int_0^{\\pi} \\sin^2 x\\,dx = \\frac{\\pi^2}{2}$." },
+        { id: "gabriel", category: "three", viz: "3d", type: "surface3d", level: "advanced", name: "Kèn Gabriel (một đoạn)", formula: "y = 1/x quay quanh Ox, x ∈ [1; 4]", tex: "$y = \\dfrac{1}{x},\\ x \\in [1; 4]$", config: { kind: "revolution", expression: "1/x", xMin: 1, xMax: 4, axis: "x", thetaSlices: 56, xSlices: 40, camera: { yaw: -0.8, pitch: 0.42, zoom: 1 } }, description: "Đoạn vật thể tròn xoay của $y = \\frac{1}{x}$ trên $[1; 4]$: miệng phễu bán kính $1$ thu nhỏ dần về $\\frac{1}{4}$." },
+        { id: "monkey3d", category: "three", viz: "3d", type: "surface3d", level: "advanced", name: "Mặt yên khỉ", formula: "z = x³ − 3xy²", tex: "$z = x^3 - 3xy^2$", config: { kind: "surface", expression: "x^3 - 3*x*y^2", xMin: -1.8, xMax: 1.8, yMin: -1.8, yMax: 1.8, gridN: 32, camera: { yaw: -0.85, pitch: 0.45, zoom: 1 } }, description: "Mặt yên khỉ có ba hướng tăng và ba hướng giảm xen kẽ quanh gốc — điểm yên ngựa bậc ba, khác với yên ngựa bậc hai $z = x^2 - y^2$." },
+        { id: "torus3d", category: "three", viz: "3d", type: "surface3d", level: "advanced", name: "Mặt xuyến (torus)", formula: "r(u; v) = ((2 + 0,7cos v)cos u; (2 + 0,7cos v)sin u; 0,7sin v)", tex: "$\\mathbf{r}(u,v) = ((2 + 0{,}7\\cos v)\\cos u,\\ (2 + 0{,}7\\cos v)\\sin u,\\ 0{,}7\\sin v)$", config: { kind: "parametricSurface", xExpr: "(2 + 0.7*cos(v))*cos(u)", yExpr: "(2 + 0.7*cos(v))*sin(u)", zExpr: "0.7*sin(v)", uMin: 0, uMax: 6.2832, vMin: 0, vMax: 6.2832, uN: 36, vN: 18, camera: { yaw: -0.85, pitch: 0.5, zoom: 1 } }, description: "Mặt bánh rán tạo bởi hai tham số: $u$ chạy dọc vòng tròn lớn bán kính $2$, $v$ chạy quanh ống tròn bán kính $0{,}7$." },
+        { id: "mobius3d", category: "three", viz: "3d", type: "surface3d", level: "advanced", name: "Dải Möbius", formula: "r(u; v) = ((1 + 0,5v cos(u/2))cos u; (1 + 0,5v cos(u/2))sin u; 0,5v sin(u/2))", tex: "$\\mathbf{r}(u,v) = ((1 + 0{,}5v\\cos\\frac{u}{2})\\cos u,\\ (1 + 0{,}5v\\cos\\frac{u}{2})\\sin u,\\ 0{,}5v\\sin\\frac{u}{2})$", config: { kind: "parametricSurface", xExpr: "(1 + 0.5*v*cos(u/2))*cos(u)", yExpr: "(1 + 0.5*v*cos(u/2))*sin(u)", zExpr: "0.5*v*sin(u/2)", uMin: 0, uMax: 6.2832, vMin: -0.6, vMax: 0.6, uN: 56, vN: 7, camera: { yaw: -0.85, pitch: 0.45, zoom: 1 } }, description: "Mặt chỉ có một phía và một biên: sau một vòng $u$ tăng thêm $2\\pi$, dải bị lật mặt nên điểm $(u, v)$ trùng với $(u + 2\\pi, -v)$." },
+        { id: "conical-helix", category: "three", viz: "3d", type: "curve3d", level: "intermediate", name: "Đinh ốc trên mặt nón", formula: "r(t) = (0,25t·cos t; 0,25t·sin t; 0,25t)", tex: "$\\mathbf{r}(t) = (0{,}25t\\cos t,\\ 0{,}25t\\sin t,\\ 0{,}25t)$", config: { kind: "spacecurve", xExpr: "0.25*t*cos(t)", yExpr: "0.25*t*sin(t)", zExpr: "0.25*t", tMin: 0, tMax: 12.5664, samples: 360, params: { t: 2 }, sliders: [{ name: "t", label: "Tham số t", min: 0, max: 12.5664, step: 0.05, default: 2, digits: 2 }], animation: { type: "trace", duration: 8000 }, camera: { yaw: -0.8, pitch: 0.42, zoom: 1 } }, description: "Đường cong nằm trên mặt nón $z = \\sqrt{x^2 + y^2}$ vì bán kính $\\sqrt{x^2 + y^2} = 0{,}25t = z$; càng lên cao bán kính càng lớn." },
+        { id: "trefoil3d", category: "three", viz: "3d", type: "curve3d", level: "advanced", name: "Nút ba lá (trefoil)", formula: "r(t) = (sin t + 2sin 2t; cos t − 2cos 2t; −sin 3t)", tex: "$\\mathbf{r}(t) = (\\sin t + 2\\sin 2t,\\ \\cos t - 2\\cos 2t,\\ -\\sin 3t)$", config: { kind: "spacecurve", xExpr: "sin(t) + 2*sin(2*t)", yExpr: "cos(t) - 2*cos(2*t)", zExpr: "-sin(3*t)", tMin: 0, tMax: 6.2832, samples: 380, params: { t: 0.5 }, sliders: [{ name: "t", label: "Tham số t", min: 0, max: 6.2832, step: 0.02, default: 0.5, digits: 2 }], animation: { type: "trace", duration: 8000 }, camera: { yaw: -0.8, pitch: 0.5, zoom: 1 } }, description: "Một nút thắt ba lá cổ điển trong không gian ba chiều: đường cong đóng, không tự cắt, quấn quanh tâm ba lần." },
+        { id: "vectorfield-radial", category: "three", viz: "3d", type: "vectorfield", level: "advanced", name: "Trường hướng tâm", formula: "F(x; y; z) = (x; y; z)", tex: "$\\mathbf{F}(x,y,z) = (x,\\ y,\\ z)$", config: { kind: "vectorfield", P: "x", Q: "y", R: "z", box: { xMin: -2, xMax: 2, yMin: -2, yMax: 2, zMin: -2, zMax: 2 }, density: 4, layers: 3, camera: { yaw: -0.85, pitch: 0.45, zoom: 1 } }, description: "Trường tỏa đều ra xa gốc theo mọi hướng; $\\operatorname{div} \\mathbf{F} = 3 > 0$ nên gốc là nguồn phát, và $\\operatorname{curl} \\mathbf{F} = \\mathbf{0}$ (trường không xoáy)." }
       ];
       const formulaDisplay = {
         parabola: "$y = x^2$",
@@ -140,18 +220,91 @@
         revolution: "$y = \\sqrt{x}$",
         helix3d: "$r(t) = (2\\cos t,\\ 2\\sin t,\\ 0.5t)$",
         sphere3d: "$r(u,v) = (2\\sin u\\cos v,\\ 2\\sin u\\sin v,\\ 2\\cos u)$",
-        vectorfield3d: "$\\mathbf{F} = (-y, x, 0)$"
+        vectorfield3d: "$\\mathbf{F} = (-y, x, 0)$",
+        surface: "$z = x^2 - y^2$",
+        paraboloid3d: "$z = x^2 + y^2$"
       };
+
+      const LEVEL_LABEL = { basic: "Cơ bản", intermediate: "Trung bình", advanced: "Nâng cao" };
+      const LEVEL_ORDER = { basic: 1, intermediate: 2, advanced: 3 };
+      const TYPES = [
+        { key: "polynomial", label: "Đa thức" },
+        { key: "rational", label: "Phân thức" },
+        { key: "radical", label: "Căn & trị tuyệt đối" },
+        { key: "trig", label: "Lượng giác" },
+        { key: "explog", label: "Mũ & logarit" },
+        { key: "integral", label: "Tích phân" },
+        { key: "polar-param", label: "Cực & tham số" },
+        { key: "sequence", label: "Dãy số" },
+        { key: "multivar", label: "Hàm nhiều biến" },
+        { key: "surface3d", label: "Mặt không gian" },
+        { key: "curve3d", label: "Đường cong 3D" },
+        { key: "vectorfield", label: "Trường vectơ" }
+      ];
+      const TYPE_LABEL = {};
+      const TYPE_ORDER = {};
+      TYPES.forEach(function (entry, index) {
+        TYPE_LABEL[entry.key] = entry.label;
+        TYPE_ORDER[entry.key] = index;
+      });
+      const CATEGORY_ORDER = { one: 0, multi: 1, viz2d: 2, three: 3 };
+      /* Phân loại 22 đồ thị gốc; 40 đồ thị mới đã khai báo type/level ngay trong từng mục. */
+      const LEGACY_META = {
+        parabola: ["polynomial", "basic"],
+        sine: ["trig", "basic"],
+        exp: ["explog", "basic"],
+        ln: ["explog", "basic"],
+        rational: ["rational", "basic"],
+        cubic: ["polynomial", "intermediate"],
+        sqrt: ["radical", "basic"],
+        abs: ["radical", "basic"],
+        paraboloid: ["multivar", "basic"],
+        saddle: ["multivar", "intermediate"],
+        waves: ["multivar", "intermediate"],
+        gaussian: ["multivar", "intermediate"],
+        riemann: ["integral", "intermediate"],
+        polar: ["polar-param", "intermediate"],
+        cardioid: ["polar-param", "intermediate"],
+        tangent: ["trig", "intermediate"],
+        surface: ["surface3d", "intermediate"],
+        paraboloid3d: ["surface3d", "basic"],
+        revolution: ["surface3d", "intermediate"],
+        helix3d: ["curve3d", "intermediate"],
+        sphere3d: ["surface3d", "advanced"],
+        vectorfield3d: ["vectorfield", "advanced"]
+      };
+      GRAPHS.forEach(function (item, index) {
+        const meta = LEGACY_META[item.id];
+        if (meta) {
+          item.type = meta[0];
+          item.level = meta[1];
+        }
+        item._order = index;
+      });
+      /* Thứ tự hiển thị: cơ bản → trung bình → nâng cao; cùng cấp theo nhóm, dạng rồi thứ tự gốc. */
+      GRAPHS.sort(function (a, b) {
+        return (LEVEL_ORDER[a.level] - LEVEL_ORDER[b.level]) ||
+          (CATEGORY_ORDER[a.category] - CATEGORY_ORDER[b.category]) ||
+          (TYPE_ORDER[a.type] - TYPE_ORDER[b.type]) ||
+          (a._order - b._order);
+      });
+      GRAPHS.forEach(function (item) { delete item._order; });
+      const TOTAL_GRAPHS = GRAPHS.length;
 
       const grid = document.getElementById("gallery-grid");
       const emptyState = document.getElementById("gallery-empty");
       const errorBox = document.getElementById("gallery-error");
       const retryButton = document.getElementById("gallery-retry");
+      const resetButton = document.getElementById("gallery-reset");
+      const countEl = document.getElementById("gallery-count");
       const searchInput = document.getElementById("gallery-search");
-      const chips = Array.prototype.slice.call(document.querySelectorAll(".chip-row .chip"));
+      const chips = Array.prototype.slice.call(document.querySelectorAll(".chip-row .chip[data-filter]"));
+      const levelChips = Array.prototype.slice.call(document.querySelectorAll(".chip-row .chip[data-level]"));
+      const typeChips = Array.prototype.slice.call(document.querySelectorAll(".chip-row .chip[data-type]"));
       const modal = document.getElementById("gallery-modal");
       const modalTitle = document.getElementById("gallery-modal-title");
       const modalFormula = document.getElementById("gallery-modal-formula");
+      const modalBadges = document.getElementById("gallery-modal-badges");
       const modalDesc = document.getElementById("gallery-modal-desc");
       const modalHint = document.getElementById("gallery-modal-hint");
       const modalCanvas = document.getElementById("gallery-modal-canvas");
@@ -160,10 +313,22 @@
       const instances = [];
       let modalGraph = null;
       let activeFilter = "all";
+      let activeLevel = "all";
+      let activeType = "all";
       let loaded = false;
 
       function skeletonCount() {
         return activeFilter === "three" || activeFilter === "viz2d" ? 5 : 9;
+      }
+
+      function texOf(item) {
+        return item.tex || formulaDisplay[item.id] || item.formula;
+      }
+
+      function badgeMarkup(item) {
+        return '<span class="gallery-badge gallery-badge-level is-' + item.level + '">' +
+          LEVEL_LABEL[item.level] + '</span>' +
+          '<span class="gallery-badge gallery-badge-type">' + TYPE_LABEL[item.type] + '</span>';
       }
 
       GRAPHS.forEach(function (item) {
@@ -183,14 +348,16 @@
       }
 
       function cardMarkup(item) {
-        const formula = formulaDisplay[item.id] || item.formula;
+        const formula = texOf(item);
         const art = item.viz || item.category === "one" ?
           '<canvas class="gallery-canvas" data-viz="' + item.id + '"></canvas>' :
           '<canvas class="gallery-canvas" data-contour="' + item.id + '"></canvas>';
         return '<article class="gallery-card" role="button" tabindex="0" data-id="' + item.id +
-          '" aria-label="Mở đồ thị ' + CLUI.escapeHtml(item.name) + '">' +
+          '" data-level="' + item.level + '" data-type="' + item.type +
+          '" aria-label="Mở đồ thị ' + CLUI.escapeHtml(item.name) + ' (' + LEVEL_LABEL[item.level] + ' – ' + TYPE_LABEL[item.type] + ')">' +
           '<div class="gallery-canvas-wrap">' + art + '<span class="gallery-tooltip" hidden></span></div>' +
-          '<div class="gallery-card-body"><h3>' + CLUI.escapeHtml(item.name) + "</h3>" +
+          '<div class="gallery-card-body"><div class="gallery-badges">' + badgeMarkup(item) + '</div>' +
+          '<h3>' + CLUI.escapeHtml(item.name) + "</h3>" +
           '<p class="gallery-formula">' + CLUI.escapeHtml(formula) + "</p></div></article>";
       }
 
@@ -420,7 +587,8 @@
 
       function openModal(item) {
         modalTitle.textContent = item.name;
-        modalFormula.textContent = formulaDisplay[item.id] || item.formula;
+        modalFormula.textContent = texOf(item);
+        modalBadges.innerHTML = badgeMarkup(item);
         modalDesc.textContent = item.description;
         modal.showModal();
         if (window.renderMath) window.renderMath(modal);
@@ -484,15 +652,25 @@
             return;
           }
           const categoryOk = activeFilter === "all" || item.category === activeFilter;
-          const textOk = !query || item.name.toLowerCase().indexOf(query) !== -1 ||
-            item.formula.toLowerCase().indexOf(query) !== -1;
-          const show = categoryOk && textOk;
+          const levelOk = activeLevel === "all" || item.level === activeLevel;
+          const typeOk = activeType === "all" || item.type === activeType;
+          const haystack = [item.name, item.formula, LEVEL_LABEL[item.level], TYPE_LABEL[item.type]].join(" ").toLowerCase();
+          const textOk = !query || haystack.indexOf(query) !== -1;
+          const show = categoryOk && levelOk && typeOk && textOk;
           card.hidden = !show;
           if (show) {
             visible += 1;
           }
         });
         emptyState.hidden = visible > 0;
+        const parts = ["Hiển thị " + visible + " / " + TOTAL_GRAPHS + " đồ thị"];
+        if (activeLevel !== "all") {
+          parts.push("cấp độ: " + LEVEL_LABEL[activeLevel]);
+        }
+        if (activeType !== "all") {
+          parts.push("dạng: " + TYPE_LABEL[activeType]);
+        }
+        countEl.textContent = parts.join(" · ");
       }
 
       function render() {
@@ -521,18 +699,45 @@
         });
       }
 
-      chips.forEach(function (chip) {
-        chip.addEventListener("click", function () {
-          activeFilter = chip.dataset.filter;
-          chips.forEach(function (item) {
-            const active = item === chip;
-            item.classList.toggle("is-active", active);
-            item.setAttribute("aria-pressed", active ? "true" : "false");
+      function bindChips(nodes, dataKey, setValue) {
+        nodes.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            setValue(chip.dataset[dataKey]);
+            nodes.forEach(function (item) {
+              const active = item === chip;
+              item.classList.toggle("is-active", active);
+              item.setAttribute("aria-pressed", active ? "true" : "false");
+            });
+            if (loaded) {
+              applyFilter();
+            }
           });
-          if (loaded) {
-            applyFilter();
-          }
         });
+      }
+
+      function markChipGroup(nodes, value) {
+        nodes.forEach(function (item) {
+          const active = item.dataset.filter === value || item.dataset.level === value || item.dataset.type === value;
+          item.classList.toggle("is-active", active);
+          item.setAttribute("aria-pressed", active ? "true" : "false");
+        });
+      }
+
+      bindChips(chips, "filter", function (value) { activeFilter = value; });
+      bindChips(levelChips, "level", function (value) { activeLevel = value; });
+      bindChips(typeChips, "type", function (value) { activeType = value; });
+
+      resetButton.addEventListener("click", function () {
+        activeFilter = "all";
+        activeLevel = "all";
+        activeType = "all";
+        searchInput.value = "";
+        markChipGroup(chips, "all");
+        markChipGroup(levelChips, "all");
+        markChipGroup(typeChips, "all");
+        if (loaded) {
+          applyFilter();
+        }
       });
 
       searchInput.addEventListener("input", CLUI.debounce(function () {
@@ -584,8 +789,11 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
-  <script defer src="js/math-render.js"></script>
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="js/modules/math-render.js"></script>
+  <script defer src="js/modules/graph-engine.js"></script>
+  <script defer src="js/modules/math-toolbar.js"></script>
+  <script defer src="js/modules/floating-graph.js"></script>
 </body>
 </html>

@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <title>Đăng nhập · CalculusLab</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -144,10 +145,13 @@
 
           <div class="divider">hoặc</div>
 
-          <button class="btn btn-outline btn-block google-btn" type="button" id="google-login">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.4 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24Z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10 0 12s.4 3.8 1.2 5.4l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9Z"/></svg>
-            Đăng nhập bằng Google
-          </button>
+          <div class="google-btn-wrap">
+            <button class="btn btn-outline btn-block google-btn" type="button" tabindex="-1" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.4 1.2-4.1 1.2-3.2 0-5.9-2.1-6.8-5H1.2v3.1C3.2 21.3 7.3 24 12 24Z"/><path fill="#FBBC05" d="M5.2 14.3c-.2-.7-.4-1.5-.4-2.3s.1-1.6.4-2.3V6.6H1.2C.4 8.2 0 10 0 12s.4 3.8 1.2 5.4l4-3.1Z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4C18 1.2 15.2 0 12 0 7.3 0 3.2 2.7 1.2 6.6l4 3.1c.9-2.9 3.6-4.9 6.8-4.9Z"/></svg>
+              Đăng nhập bằng Google
+            </button>
+            <div id="google-btn-container" class="google-btn-container"></div>
+          </div>
 
           <div class="demo-login">
             <p class="demo-login-title">Đăng nhập nhanh bằng tài khoản demo</p>
@@ -173,8 +177,11 @@
   <script defer src="js/auth.js"></script>
   <script defer src="js/ui.js"></script>
   <script defer src="js/validate.js"></script>
+  <script defer src="js/api.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
+      const GOOGLE_CLIENT_ID = "47677460212-m85lbhgov1dekvo0huimf79dtso0qkev.apps.googleusercontent.com";
+
       function showBootAlert(message) {
         const box = document.getElementById("login-alert");
         const text = document.getElementById("login-alert-text");
@@ -360,10 +367,6 @@
         }
       });
 
-      document.getElementById("google-login").addEventListener("click", function () {
-        CLUI.toast("Đăng nhập bằng Google đang ở chế độ demo. Vui lòng dùng tài khoản mẫu.", "info", 5000);
-      });
-
       function goToWorkPage(role, next) {
         if (CLStore.storageMode === "memory") {
           CLUI.resetButton(submitButton);
@@ -377,7 +380,132 @@
         window.location.assign(CLStore.syncUrl(target));
       }
 
-      function attemptLogin(roleOverride) {
+      function decodeGoogleCredential(credential) {
+        const parts = String(credential || "").split(".");
+        if (parts.length !== 3 || !parts[1]) {
+          throw new Error("Không đọc được thông tin xác thực Google. Vui lòng thử lại.");
+        }
+        const encodedPayload = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+        const paddedPayload = encodedPayload + "=".repeat((4 - encodedPayload.length % 4) % 4);
+        const binaryPayload = atob(paddedPayload);
+        const encodedUtf8 = Array.prototype.map.call(binaryPayload, function (character) {
+          return "%" + ("0" + character.charCodeAt(0).toString(16)).slice(-2);
+        }).join("");
+        return JSON.parse(decodeURIComponent(encodedUtf8));
+      }
+
+      async function handleGoogleCredential(response) {
+        hideAlert();
+        try {
+          const payload = decodeGoogleCredential(response && response.credential);
+          const email = String(payload.email || "").trim().toLowerCase();
+          const name = String(payload.name || "").trim();
+          if (!email) {
+            showAlert("Tài khoản Google không cung cấp email. Vui lòng chọn tài khoản khác hoặc đăng nhập bằng email và mật khẩu.");
+            return;
+          }
+
+          if (window.CLModules && CLModules.dataSource) {
+            await CLModules.dataSource.ready();
+          }
+
+          let account = CL_AUTH.findAccount(email);
+          if (account) {
+            if (account.status === "pending") {
+              showAlert("Tài khoản đang chờ quản trị viên phê duyệt. Vui lòng thử lại sau.");
+              return;
+            }
+            if (account.status === "suspended") {
+              const reason = account.cancelledReason ? " Lý do: " + account.cancelledReason : "";
+              showAlert("Tài khoản đang bị tạm khóa." + reason + " Vui lòng liên hệ quản trị viên.");
+              return;
+            }
+            if (!["active", "approved"].includes(account.status)) {
+              const reason = account.cancelledReason ? " Lý do: " + account.cancelledReason : "";
+              showAlert("Tài khoản đã bị hủy hoặc từ chối phê duyệt." + reason + " Vui lòng liên hệ quản trị viên.");
+              return;
+            }
+          } else {
+            const now = new Date();
+            const timestamp = now.toISOString();
+            const accountName = name || email.split("@")[0];
+            const newAccount = {
+              id: "acc-gg-" + Date.now(),
+              code: "gg." + email.split("@")[0].replace(/[^a-z0-9._-]/g, ""),
+              name: accountName,
+              email: email,
+              password: "",
+              role: "student",
+              status: "active",
+              joinedAt: timestamp.slice(0, 10),
+              createdAt: timestamp,
+              approvedAt: timestamp
+            };
+            if (window.CLAPI && typeof CLAPI.writeRecord === "function") {
+              account = await CLAPI.writeRecord("accounts", newAccount);
+            } else {
+              const accounts = CL_AUTH.getAccounts();
+              accounts.push(newAccount);
+              if (!CLStore.setCollection("accounts", accounts)) {
+                throw new Error("Không thể lưu tài khoản Google trong trình duyệt.");
+              }
+              account = newAccount;
+            }
+          }
+
+          const session = {
+            userId: account.id,
+            role: account.role,
+            loginAt: new Date().toISOString(),
+            provider: "google"
+          };
+          if (!CLStore.write("session", session)) {
+            throw new Error("Không thể lưu phiên đăng nhập. Vui lòng kiểm tra cài đặt lưu trữ của trình duyệt.");
+          }
+          const next = new URLSearchParams(location.search).get("next");
+          goToWorkPage(account.role, next);
+        } catch (error) {
+          showAlert(error && error.message
+            ? "Đăng nhập bằng Google không thành công: " + error.message
+            : "Đăng nhập bằng Google không thành công. Vui lòng thử lại.");
+        }
+      }
+
+      function initGoogleSignIn() {
+        const startedAt = Date.now();
+        const container = document.getElementById("google-btn-container");
+        function tryInitialize() {
+          if (window.google && google.accounts && google.accounts.id) {
+            try {
+              google.accounts.id.initialize({
+                client_id: GOOGLE_CLIENT_ID,
+                callback: handleGoogleCredential,
+                auto_select: false
+              });
+              google.accounts.id.renderButton(container, {
+                type: "standard",
+                theme: "outline",
+                size: "large",
+                shape: "rectangular",
+                text: "signin_with",
+                locale: "vi",
+                width: Math.min(container.clientWidth || 380, 400)
+              });
+            } catch (error) {
+              showAlert("Không thể khởi tạo đăng nhập Google. Vui lòng tải lại trang hoặc thử lại sau.");
+            }
+            return;
+          }
+          if (Date.now() - startedAt >= 8000) {
+            showAlert("Không tải được dịch vụ đăng nhập Google. Vui lòng kiểm tra kết nối mạng rồi tải lại trang.");
+            return;
+          }
+          window.setTimeout(tryInitialize, 100);
+        }
+        tryInitialize();
+      }
+
+      async function attemptLogin(roleOverride) {
         hideAlert();
         const identifierOk = validateIdentifier();
         const passwordOk = validatePassword();
@@ -391,6 +519,14 @@
         }
         const role = ROLE_LABELS[roleOverride] ? roleOverride : activeRole;
         CLUI.setButtonLoading(submitButton, "Đang đăng nhập…");
+        // Chờ tải danh sách tài khoản mới nhất từ máy chủ dùng chung (nếu có) trước khi kiểm tra.
+        try {
+          if (window.CLModules && CLModules.dataSource) {
+            await CLModules.dataSource.ready();
+          }
+        } catch (error) {
+          // mất mạng: vẫn thử đăng nhập bằng dữ liệu đang có trên máy
+        }
         const result = CL_AUTH.login({
           identifier: identifierInput.value.trim(),
           password: passwordInput.value,
@@ -423,12 +559,19 @@
       });
 
       Array.prototype.slice.call(document.querySelectorAll("[data-demo-login]")).forEach(function (button) {
-        button.addEventListener("click", function () {
+        button.addEventListener("click", async function () {
           const role = button.dataset.demoLogin;
           if (!ROLE_LABELS[role]) {
             return;
           }
           selectRole(role, false);
+          try {
+            if (window.CLModules && CLModules.dataSource) {
+              await CLModules.dataSource.ready();
+            }
+          } catch (error) {
+            // dùng dữ liệu đang có
+          }
           const result = CL_AUTH.login({ identifier: DEMO_CODES[role], password: DEMO_PASSWORD, role: role });
           if (!result.ok) {
             showAlert(result.message);
@@ -482,6 +625,10 @@
       const requestedRole = (new URLSearchParams(location.search).get("role") || "").toLowerCase();
       selectRole(ROLE_LABELS[requestedRole] ? requestedRole : "student", false);
       renderSessionNotice();
+      initGoogleSignIn();
+      if (window.CLModules && CLModules.dataSource) {
+        Promise.resolve(CLModules.dataSource.ready()).then(renderSessionNotice, function () {});
+      }
     });
   </script>
   <script defer src="js/modules/data-source.js"></script>
