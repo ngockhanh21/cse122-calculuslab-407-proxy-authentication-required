@@ -238,10 +238,8 @@
       });
       document.getElementById("save-settings").addEventListener("click", save);
       document.getElementById("reset-settings").addEventListener("click", function () {
-        const defaults = Object.assign({}, DEFAULTS);
-        fill(defaults);
-        CLStore.write(storageKey, defaults);
-        CLUI.toast("Đã khôi phục và lưu cài đặt mặc định.", "success");
+        fill(Object.assign({}, DEFAULTS));
+        CLUI.toast("Đã khôi phục cài đặt mặc định. Bấm Lưu cài đặt để áp dụng.", "info");
       });
       fill(readSettings());
       if (user.role === 'admin') {
