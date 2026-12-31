@@ -392,6 +392,42 @@ create trigger trg_assignment_submissions_guard
   before update on public.assignment_submissions
   for each row execute function public.guard_assignment_submission();
 
+-- Người nhận thông báo chỉ được bật/tắt cờ read; mọi cột khác do người tạo
+-- (created_by) hoặc admin quản lý.
+create or replace function public.guard_notification_update()
+returns trigger
+language plpgsql set search_path = public
+as $$
+begin
+  if current_user in ('postgres', 'supabase_admin', 'service_role') or auth.uid() is null then
+    return new;
+  end if;
+  if public.is_admin() or old.created_by = public.current_profile_id() then
+    return new;
+  end if;
+  if old.user_id is distinct from public.current_profile_id() then
+    raise exception 'Bạn không có quyền sửa thông báo này.';
+  end if;
+  if new.id is distinct from old.id
+     or new.user_id is distinct from old.user_id
+     or new.role is distinct from old.role
+     or new.title is distinct from old.title
+     or new.description is distinct from old.description
+     or new.course_id is distinct from old.course_id
+     or new.created_by is distinct from old.created_by
+     or new.created_at is distinct from old.created_at
+     or new.time_label is distinct from old.time_label then
+    raise exception 'Bạn chỉ có thể đánh dấu đã đọc thông báo.';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists trg_notifications_guard_update on public.notifications;
+create trigger trg_notifications_guard_update
+  before update on public.notifications
+  for each row execute function public.guard_notification_update();
+
 -- ---------------------------------------------------------------------------
 -- 5. Row Level Security cho toàn bộ bảng
 -- ---------------------------------------------------------------------------
@@ -726,8 +762,16 @@ create policy notifications_insert on public.notifications for insert to authent
 );
 drop policy if exists notifications_update on public.notifications;
 create policy notifications_update on public.notifications for update to authenticated
-  using (public.is_admin() or created_by = public.current_profile_id())
-  with check (public.is_admin() or created_by = public.current_profile_id());
+  using (
+    public.is_admin()
+    or created_by = public.current_profile_id()
+    or (user_id = public.current_profile_id() and public.is_active_user())
+  )
+  with check (
+    public.is_admin()
+    or created_by = public.current_profile_id()
+    or (user_id = public.current_profile_id() and public.is_active_user())
+  );
 drop policy if exists notifications_delete on public.notifications;
 create policy notifications_delete on public.notifications for delete to authenticated
   using (public.is_admin() or created_by = public.current_profile_id());
