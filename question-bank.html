@@ -13,7 +13,10 @@
   <link rel="stylesheet" href="css/layout.css">
   <link rel="stylesheet" href="css/responsive.css">
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.css">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="css/math-render.css">
+  <link rel="stylesheet" href="css/math-toolbar.css">
+  <link rel="stylesheet" href="css/floating-graph.css">
 </head>
 <body>
   <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
@@ -253,7 +256,7 @@
   <script defer src="js/api.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", function () {
-      const user = CL_AUTH.requireRole("teacher");
+      const user = CL_AUTH.requireRole(["teacher", "admin"]);
       if (!user) {
         return;
       }
@@ -566,30 +569,40 @@
             options: options,
             correctIndex: type === "mcq" && correct ? Number(correct.value) : -1
           };
-          if (editingId) {
-            const item = questions.find(function (entry) {
-              return entry.id === editingId;
-            });
-            if (item) {
-              Object.assign(item, data);
+          const editingItem = editingId ? questions.find(function (entry) {
+            return entry.id === editingId;
+          }) : null;
+          const record = editingItem
+            ? Object.assign({}, editingItem, data)
+            : Object.assign({ id: "q" + Date.now(), usage: 0, status: "active", archivedAt: null }, data);
+          // Ghi qua CLAPI để lưu lên máy chủ dùng chung (máy khác nhận được) và cập nhật LocalStorage.
+          return CLAPI.writeRecord("questionBank", record).then(function (saved) {
+            if (editingItem) {
+              const index = questions.findIndex(function (entry) {
+                return entry.id === editingId;
+              });
+              if (index !== -1) {
+                questions[index] = saved;
+              } else {
+                questions.unshift(saved);
+              }
+              CLUI.toast("Đã cập nhật câu hỏi.", "success");
+            } else {
+              questions.unshift(saved);
+              page = 1;
+              CLUI.toast("Đã thêm câu hỏi vào ngân hàng.", "success");
             }
-            CLUI.toast("Đã cập nhật câu hỏi.", "success");
-          } else {
-            questions.unshift(Object.assign({ id: "q" + Date.now(), usage: 0, status: "active", archivedAt: null }, data));
-            page = 1;
-            CLUI.toast("Đã thêm câu hỏi vào ngân hàng.", "success");
-          }
-          CLStore.setCollection("questionBank", questions);
+            CLUI.resetButton(button);
+            modal.close();
+            renderAll();
+          });
+        }).catch(function (error) {
           CLUI.resetButton(button);
-          modal.close();
-          renderAll();
-        }).catch(function () {
-          CLUI.resetButton(button);
-          CLUI.toast("Không lưu được câu hỏi. Vui lòng thử lại.", "error");
+          CLUI.toast("Không lưu được câu hỏi. " + (error && error.message ? error.message : "Vui lòng thử lại."), "error");
         });
       }
 
-      function duplicateQuestion(id) {
+      async function duplicateQuestion(id) {
         const source = questions.find(function (item) {
           return item.id === id;
         });
@@ -604,15 +617,19 @@
           status: "active",
           archivedAt: null
         });
-        questions.unshift(copy);
-        CLStore.setCollection("questionBank", questions);
-        statusFilter = "all";
-        document.querySelectorAll(".bank-tabs .tab").forEach(function (tab) {
-          tab.setAttribute("aria-selected", tab.getAttribute("data-status") === "all" ? "true" : "false");
-        });
-        page = 1;
-        renderAll();
-        CLUI.toast("Đã nhân bản câu hỏi.", "success");
+        try {
+          const saved = await CLAPI.writeRecord("questionBank", copy);
+          questions.unshift(saved);
+          statusFilter = "all";
+          document.querySelectorAll(".bank-tabs .tab").forEach(function (tab) {
+            tab.setAttribute("aria-selected", tab.getAttribute("data-status") === "all" ? "true" : "false");
+          });
+          page = 1;
+          renderAll();
+          CLUI.toast("Đã nhân bản câu hỏi.", "success");
+        } catch (error) {
+          CLUI.toast("Không nhân bản được câu hỏi. " + (error && error.message ? error.message : "Vui lòng thử lại."), "error");
+        }
       }
 
       async function toggleArchive(id) {
@@ -622,7 +639,8 @@
         if (!item) {
           return;
         }
-        if (!isArchived(item)) {
+        const archived = !isArchived(item);
+        if (archived) {
           const confirmed = await CLUI.confirmDialog({
             title: "Lưu trữ câu hỏi?",
             message: "Câu hỏi sẽ được ẩn khỏi danh sách đang sử dụng nhưng vẫn được giữ lại trong ngân hàng.",
@@ -633,18 +651,24 @@
           if (!confirmed) {
             return;
           }
-          item.status = "archived";
-          item.archivedAt = new Date().toISOString();
-          delete item.archived;
-          CLUI.toast("Đã lưu trữ câu hỏi.", "success");
-        } else {
-          item.status = "active";
-          item.archivedAt = null;
-          delete item.archived;
-          CLUI.toast("Đã khôi phục câu hỏi vào danh sách đang sử dụng.", "success");
         }
-        CLStore.setCollection("questionBank", questions);
-        renderAll();
+        const updated = Object.assign({}, item, archived
+          ? { status: "archived", archivedAt: new Date().toISOString() }
+          : { status: "active", archivedAt: null });
+        delete updated.archived;
+        try {
+          const saved = await CLAPI.writeRecord("questionBank", updated);
+          const index = questions.findIndex(function (entry) {
+            return entry.id === id;
+          });
+          if (index !== -1) {
+            questions[index] = saved;
+          }
+          CLUI.toast(archived ? "Đã lưu trữ câu hỏi." : "Đã khôi phục câu hỏi vào danh sách đang sử dụng.", "success");
+          renderAll();
+        } catch (error) {
+          CLUI.toast("Không cập nhật được câu hỏi. " + (error && error.message ? error.message : "Vui lòng thử lại."), "error");
+        }
       }
 
       function clearFilters() {
@@ -770,8 +794,14 @@
   <script defer src="js/modules/mini-quiz.js"></script>
   <script defer src="js/modules/tutor.js"></script>
   <script defer src="js/main.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/katex.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.2/dist/contrib/auto-render.min.js"></script>
-  <script defer src="js/math-render.js"></script>
+  <script defer src="assets/vendor/katex/katex.min.js"></script>
+  <script defer src="assets/vendor/katex/contrib/auto-render.min.js"></script>
+  <script defer src="js/modules/math-render.js"></script>
+  <script defer src="js/viz/math.js"></script>
+  <script defer src="js/viz/graph2d.js"></script>
+  <script defer src="js/viz/graph3d.js"></script>
+  <script defer src="js/modules/graph-engine.js"></script>
+  <script defer src="js/modules/math-toolbar.js"></script>
+  <script defer src="js/modules/floating-graph.js"></script>
 </body>
 </html>
