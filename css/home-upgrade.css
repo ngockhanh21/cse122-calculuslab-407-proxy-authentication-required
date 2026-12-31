@@ -608,6 +608,12 @@ html[data-theme="dark"] .weakness-blue {
     var(--surface);
 }
 
+.roadmap-amber {
+  background:
+    linear-gradient(160deg, rgba(217, 119, 6, 0.09), rgba(217, 119, 6, 0.02) 58%, transparent),
+    var(--surface);
+}
+
 html[data-theme="dark"] .roadmap-violet {
   background:
     linear-gradient(160deg, rgba(99, 102, 241, 0.18), rgba(124, 58, 237, 0.05) 58%, transparent),
@@ -617,6 +623,12 @@ html[data-theme="dark"] .roadmap-violet {
 html[data-theme="dark"] .roadmap-teal {
   background:
     linear-gradient(160deg, rgba(45, 212, 191, 0.13), rgba(13, 148, 136, 0.03) 58%, transparent),
+    var(--surface);
+}
+
+html[data-theme="dark"] .roadmap-amber {
+  background:
+    linear-gradient(160deg, rgba(251, 191, 36, 0.13), rgba(217, 119, 6, 0.03) 58%, transparent),
     var(--surface);
 }
 
@@ -655,6 +667,11 @@ html[data-theme="dark"] .roadmap-teal {
   box-shadow: 0 10px 22px -12px rgba(13, 148, 136, 0.55);
 }
 
+.roadmap-amber .roadmap-num {
+  background: linear-gradient(135deg, #B45309, #F59E0B);
+  box-shadow: 0 10px 22px -12px rgba(217, 119, 6, 0.55);
+}
+
 .roadmap-kicker {
   color: var(--primary);
   font-size: 11.5px;
@@ -667,6 +684,11 @@ html[data-theme="dark"] .roadmap-teal {
   color: var(--teal);
 }
 
+.roadmap-amber .roadmap-kicker,
+.roadmap-amber .roadmap-link {
+  color: var(--warning);
+}
+
 .roadmap-title h2 {
   margin-top: 1px;
   color: var(--ink);
@@ -677,6 +699,9 @@ html[data-theme="dark"] .roadmap-teal {
 }
 
 .roadmap-sub {
+  word-spacing: .06em;
+  text-shadow: none;
+  white-space: normal;
   margin-top: 3px;
   color: var(--muted);
   font-size: 13px;
@@ -748,6 +773,11 @@ html[data-theme="dark"] .roadmap-teal {
   box-shadow: 0 18px 36px -22px rgba(13, 148, 136, 0.45), var(--shadow-hover);
 }
 
+.roadmap-amber .chapter-card:hover {
+  border-color: rgba(217, 119, 6, 0.45);
+  box-shadow: 0 18px 36px -22px rgba(217, 119, 6, 0.45), var(--shadow-hover);
+}
+
 .roadmap-band .chapter-card:not(:last-child)::after {
   content: none;
   display: none;
@@ -773,6 +803,11 @@ html[data-theme="dark"] .roadmap-teal {
 .roadmap-teal .chapter-index {
   background: var(--teal-soft);
   color: var(--teal);
+}
+
+.roadmap-amber .chapter-index {
+  background: var(--warning-soft);
+  color: var(--warning);
 }
 
 .chapter-formula {

@@ -78,6 +78,7 @@ window.CLViz2D = (function () {
     let height = 0;
     let controlsEl = null;
     let readoutEl = null;
+    let lastReadout = null;
     let playButton = null;
     let destroyed = false;
     let sliderOutputs = {};
@@ -310,7 +311,8 @@ window.CLViz2D = (function () {
         const head = document.createElement("span");
         head.className = "viz-slider-head";
         const name = document.createElement("span");
-        name.textContent = slider.label || slider.name;
+        const caption = slider.label || slider.name;
+        name.textContent = config.mathReadout && window.CLMath ? caption.replace("α", "$\\alpha$") : caption;
         const output = document.createElement("output");
         output.textContent = M.format(params[slider.name], slider.digits !== undefined ? slider.digits : 2);
         sliderOutputs[slider.name] = output;
@@ -357,7 +359,15 @@ window.CLViz2D = (function () {
     }
 
     function setReadout(text) {
-      if (readoutEl) {
+      if (!readoutEl || text === lastReadout) return;
+      lastReadout = text;
+      if (config.mathReadout && window.CLMath && !compileError) {
+        const formatted = text.replace("f′(x₀) ≈", "$f'(x_0)\\approx$")
+          .replace("f′(x) ≈", "$f'(x)\\approx$")
+          .replace("Sₙ =", "$S_n=$").replace("Δx =", "$\\Delta x=$")
+          .replace("θ =", "$\\theta=$");
+        CLMath.text(readoutEl, formatted);
+      } else {
         readoutEl.textContent = text;
       }
     }
@@ -799,7 +809,7 @@ window.CLViz2D = (function () {
     function drawArea() {
       if (!fnList.length || compileError) return;
       const fn = fnList[0];
-      const fn2 = fnList[1] || null;
+      const fn2 = config.shadeIntegral ? null : fnList[1] || null;
       const lower = Math.min(bounds.a, bounds.b);
       const upper = Math.max(bounds.a, bounds.b);
       const area = plotRect();
@@ -1083,6 +1093,7 @@ window.CLViz2D = (function () {
         setReadout(describeDefault());
         return;
       } else {
+        if (config.shadeIntegral) drawArea();
         fnList.forEach(function (fn, index) {
           if (config.mode === "function" && curves[index].fill) {
             const area = plotRect();
