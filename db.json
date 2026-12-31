@@ -267,15 +267,16 @@
       "teacher": "Nguyễn Hoàng Nam",
       "students": 84,
       "lessons": 20,
-      "status": "open",
+      "status": "archived",
       "updatedAt": "2026-06-15",
       "semester": "Học kỳ II · 2025–2026",
       "description": "Ma trận, hệ phương trình tuyến tính và không gian vectơ.",
       "instructorIds": [
         "u-108"
       ],
-      "archivedAt": null,
-      "closedAt": null
+      "archivedAt": "2026-12-30T00:00:00.000Z",
+      "closedAt": null,
+      "archiveReason": "Lưu trữ theo danh mục 3 nhóm môn: Giải tích 1, Giải tích 2 và Ôn tập Giải tích THPT."
     },
     {
       "id": "c4",
@@ -286,15 +287,16 @@
       "teacher": "Vũ Phương Mai",
       "students": 0,
       "lessons": 18,
-      "status": "pending",
+      "status": "archived",
       "updatedAt": "2026-06-14",
       "semester": "Học kỳ I · 2026–2027",
       "description": "Biến cố, biến ngẫu nhiên và các phương pháp thống kê ứng dụng.",
       "instructorIds": [
         "u-106"
       ],
-      "archivedAt": null,
-      "closedAt": null
+      "archivedAt": "2026-12-30T00:00:00.000Z",
+      "closedAt": null,
+      "archiveReason": "Lưu trữ theo danh mục 3 nhóm môn: Giải tích 1, Giải tích 2 và Ôn tập Giải tích THPT."
     },
     {
       "id": "c5",
@@ -305,15 +307,16 @@
       "teacher": "Trần Khánh Linh",
       "students": 0,
       "lessons": 16,
-      "status": "draft",
+      "status": "archived",
       "updatedAt": "2026-06-12",
       "semester": "Học kỳ I · 2026–2027",
       "description": "Phương trình vi phân cấp một, cấp hai và ứng dụng mô hình hóa.",
       "instructorIds": [
         "u-102"
       ],
-      "archivedAt": null,
-      "closedAt": null
+      "archivedAt": "2026-12-30T00:00:00.000Z",
+      "closedAt": null,
+      "archiveReason": "Lưu trữ theo danh mục 3 nhóm môn: Giải tích 1, Giải tích 2 và Ôn tập Giải tích THPT."
     },
     {
       "id": "c6",
