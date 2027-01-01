@@ -17,9 +17,9 @@
  * "calculuslab:supabase-config" (tiện test nhanh trên một trình duyệt).
  */
 window.CL_SUPABASE_CONFIG = window.CL_SUPABASE_CONFIG || {
-  enabled: false,
-  url: "",
-  anonKey: "", // CHỈ dùng public anon / publishable key, TUYỆT ĐỐI KHÔNG dùng service_role
+  enabled: true,
+url: "https://rzhtfhvoapuwuklyuavl.supabase.co",
+anonKey: "sb_publishable_O2yMmy0mkt3tE698yK9V1A_TfM6wkVp",
   bucket: "calculuslab-files",
   usernameEmailDomain: "calculuslab.edu.vn"
 };
