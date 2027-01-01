@@ -5,6 +5,13 @@ window.CLMathToolbar = (function () {
     'Hàm số': 'sin cos tan cot arcsin arccos arctan sinh cosh tanh ln log'.split(' ').map(name => [name, '\\' + name + '(?)', name.replace(/^arc/, 'a') + '(?)']),
     'Biến': 'π e x y z t r θ φ α β λ Δx dx dy dz'.split(' ')
   };
+  const GRAPH_SKIPPED_GROUPS = ['Giải tích'];
+  const GRAPH_SKIPPED_KEYS = new Set(['dx', 'dy', 'dz', 'Δx', 'Δ']);
+  function groupsFor(options) {
+    return Object.keys(groups).filter(function (key) {
+      return !(options.graph && GRAPH_SKIPPED_GROUPS.indexOf(key) !== -1);
+    });
+  }
   function mount(input, options = {}) {
     const bar = document.createElement('details');
     bar.className = 'math-toolbar';
@@ -13,7 +20,7 @@ window.CLMathToolbar = (function () {
     summary.textContent = 'Bảng ký hiệu toán';
     const tabs = document.createElement('select');
     tabs.setAttribute('aria-label', 'Nhóm ký hiệu');
-    for (const key of Object.keys(groups)) tabs.add(new Option(key, key));
+    groupsFor(options).forEach(function (key) { tabs.add(new Option(key, key)); });
     const keys = document.createElement('div');
     const controls = document.createElement('div');
     const preview = document.createElement('div');
@@ -36,6 +43,7 @@ window.CLMathToolbar = (function () {
       keys.replaceChildren();
       for (const item of groups[tabs.value]) {
         const [label, source = label, graph = source] = Array.isArray(item) ? item : [item];
+        if (options.graph && GRAPH_SKIPPED_KEYS.has(label)) continue;
         if (options.graph && options.shortcuts?.[label]) {
           button(keys, label, options.shortcuts[label], 'Khảo sát ' + label);
           continue;
