@@ -129,31 +129,80 @@ Các danh sách chính khác cũng có trạng thái tải, rỗng, lỗi và th
 
 ```text
 calculuslab/
-  index.html, courses.html, gallery.html
-  login.html, register.html, forgot-password.html
-  lesson-view.html, practice.html, exam-taking.html
-  my-progress.html, flashcards.html
-  lesson-editor.html, assignment-manager.html
-  question-bank.html, grading.html, class-stats.html
-  admin-users.html, admin-courses.html, admin-dashboard.html
-  profile.html, settings.html, notifications.html
-  403.html, 404.html
-  css/base.css, css/components.css, css/layout.css, css/responsive.css, css/lesson-toc.css
-  assets/favicon.svg
-  js/mock-data.js, js/api.js, js/store.js, js/auth.js, js/nav.js
-  js/ui.js, js/validate.js, js/graph.js, js/expr.js, js/steps.js
-  js/flashcards.js, js/exam.js, js/grading.js, js/stats.js, js/admin.js
-  js/main.js
-  js/modules/data-source.js, js/modules/mini-quiz.js, js/modules/tutor.js
-  js/modules/modern-lesson.js, js/lesson-toc.js
-  js/viz/math.js, js/viz/graph2d.js, js/viz/graph3d.js
-  docs/screen-list.md, docs/data-schema.md, docs/ban-giao.md
-  docs/chay-qua-mang-lan.md
-  data-schema.md
-  db.json
-  server.py
-  start-server.bat
-  README.md
+├── assets/
+│   └── favicon.svg
+├── css/
+│   ├── base.css
+│   ├── components.css
+│   ├── layout.css
+│   ├── lesson-toc.css
+│   └── responsive.css
+├── docs/
+│   ├── ban-giao.md
+│   ├── chay-qua-mang-lan.md
+│   ├── data-schema.md
+│   └── screen-list.md
+├── js/
+│   ├── modules/
+│   │   ├── data-source.js
+│   │   ├── mini-quiz.js
+│   │   ├── modern-lesson.js
+│   │   └── tutor.js
+│   ├── viz/
+│   │   ├── graph2d.js
+│   │   ├── graph3d.js
+│   │   └── math.js
+│   ├── admin.js
+│   ├── api.js
+│   ├── auth.js
+│   ├── exam.js
+│   ├── expr.js
+│   ├── flashcards.js
+│   ├── grading.js
+│   ├── graph.js
+│   ├── lesson-toc.js
+│   ├── main.js
+│   ├── mock-data.js
+│   ├── nav.js
+│   ├── stats.js
+│   ├── steps.js
+│   ├── store.js
+│   ├── ui.js
+│   └── validate.js
+├── # Trang chung & Xác thực
+├── index.html
+├── courses.html
+├── gallery.html
+├── login.html
+├── register.html
+├── forgot-password.html
+├── profile.html
+├── settings.html
+├── notifications.html
+├── 403.html
+├── 404.html
+├── # Học tập (Học sinh)
+├── lesson-view.html
+├── practice.html
+├── exam-taking.html
+├── my-progress.html
+├── flashcards.html
+├── # Giảng dạy (Giáo viên)
+├── lesson-editor.html
+├── assignment-manager.html
+├── question-bank.html
+├── grading.html
+├── class-stats.html
+├── # Quản trị (Admin)
+├── admin-dashboard.html
+├── admin-users.html
+├── admin-courses.html
+├── # Dữ liệu, Server & Tài liệu
+├── data-schema.md
+├── db.json
+├── server.py
+├── start-server.bat
+└── README.md
 ```
 
 ## Dữ liệu và localStorage
