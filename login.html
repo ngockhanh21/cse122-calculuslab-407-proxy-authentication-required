@@ -172,6 +172,9 @@
 
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
 
+  <script defer src="js/supabase-config.js"></script>
+  <script defer src="js/modules/supabase-client.js"></script>
+  <script defer src="js/modules/supabase-adapter.js"></script>
   <script defer src="js/mock-data.js"></script>
   <script defer src="js/store.js"></script>
   <script defer src="js/auth.js"></script>
@@ -396,6 +399,10 @@
 
       async function handleGoogleCredential(response) {
         hideAlert();
+        if (window.CLSupabase && typeof CLSupabase.enabled === "function" && CLSupabase.enabled()) {
+          showAlert("Đăng nhập Google chưa được hỗ trợ ở chế độ Supabase. Vui lòng đăng nhập bằng tên đăng nhập/email và mật khẩu.");
+          return;
+        }
         try {
           const payload = decodeGoogleCredential(response && response.credential);
           const email = String(payload.email || "").trim().toLowerCase();
@@ -527,12 +534,13 @@
         } catch (error) {
           // mất mạng: vẫn thử đăng nhập bằng dữ liệu đang có trên máy
         }
-        const result = CL_AUTH.login({
+        // Ở chế độ Supabase, CL_AUTH.login là async (gọi Supabase Auth + nạp lại dữ liệu theo RLS).
+        const result = await CL_AUTH.login({
           identifier: identifierInput.value.trim(),
           password: passwordInput.value,
           role: role
         });
-        if (!result.ok) {
+        if (!result || !result.ok) {
           CLUI.resetButton(submitButton);
           showAlert(result.message);
           if (result.code === "role" && result.accountRole) {
@@ -572,9 +580,9 @@
           } catch (error) {
             // dùng dữ liệu đang có
           }
-          const result = CL_AUTH.login({ identifier: DEMO_CODES[role], password: DEMO_PASSWORD, role: role });
-          if (!result.ok) {
-            showAlert(result.message);
+          const result = await CL_AUTH.login({ identifier: DEMO_CODES[role], password: DEMO_PASSWORD, role: role });
+          if (!result || !result.ok) {
+            showAlert(result && result.message ? result.message : "Không đăng nhập được bằng tài khoản demo.");
             return;
           }
           goToWorkPage(result.account.role, "");
@@ -593,8 +601,8 @@
         sessionNotice.hidden = false;
       }
 
-      sessionLogout.addEventListener("click", function () {
-        CL_AUTH.logout();
+      sessionLogout.addEventListener("click", async function () {
+        await CL_AUTH.logout();
         CLUI.toast("Đã đăng xuất. Bạn có thể đăng nhập bằng tài khoản khác.", "info", 3200);
         renderSessionNotice();
       });

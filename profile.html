@@ -136,6 +136,9 @@
 
   <footer id="app-footer" class="site-footer"></footer>
 
+  <script defer src="js/supabase-config.js"></script>
+  <script defer src="js/modules/supabase-client.js"></script>
+  <script defer src="js/modules/supabase-adapter.js"></script>
   <script defer src="js/mock-data.js"></script>
   <script defer src="js/store.js"></script>
   <script defer src="js/auth.js"></script>
@@ -156,6 +159,18 @@
       const passwordForm = document.getElementById("password-form");
       const saveProfileButton = document.getElementById("save-profile");
       const savePasswordButton = document.getElementById("save-password");
+
+      function supabaseAdapter() {
+        try {
+          if (window.CLSupabase && typeof CLSupabase.enabled === "function" && CLSupabase.enabled() &&
+            window.CLSupabaseAdapter && typeof CLSupabaseAdapter.enabled === "function" && CLSupabaseAdapter.enabled()) {
+            return CLSupabaseAdapter;
+          }
+        } catch (error) {
+          // bỏ qua, dùng luồng cục bộ
+        }
+        return null;
+      }
 
       function fillSummary(account) {
         document.getElementById("profile-avatar").textContent = (account.name.split(/\s+/).pop() || "?").charAt(0).toUpperCase();
@@ -217,6 +232,12 @@
         } else if (!CLValidate.emailPattern.test(email)) {
           showError(emailInput, "profile-email-error", "Email chưa đúng định dạng.");
           ok = false;
+        } else if (supabaseAdapter()) {
+          // Ở chế độ Supabase, email là định danh đăng nhập (auth.users) nên chưa đổi trực tiếp tại trang hồ sơ.
+          if (String(email).trim().toLowerCase() !== String(user.email || "").trim().toLowerCase()) {
+            showError(emailInput, "profile-email-error", "Chế độ Supabase chưa hỗ trợ đổi email đăng nhập tại đây. Vui lòng giữ nguyên email hiện tại.");
+            ok = false;
+          }
         } else {
           const accounts = CL_AUTH.getAccounts();
           const duplicate = accounts.some(function (item) {
@@ -247,7 +268,8 @@
           }
           const updated = Object.assign({}, account, {
             name: nameInput.value.trim(),
-            email: emailInput.value.trim(),
+            // Supabase không cho đổi email qua bảng profiles; giữ nguyên email hiện tại.
+            email: supabaseAdapter() ? account.email : emailInput.value.trim(),
             updatedAt: new Date().toISOString()
           });
           // Ghi qua CLAPI để máy chủ dùng chung nhận thay đổi (đăng nhập máy khác vẫn đúng).
@@ -271,16 +293,20 @@
           clearError(document.getElementById(item[0]), item[1]);
         });
         let ok = true;
+        const supabaseOn = Boolean(supabaseAdapter());
         const accounts = CL_AUTH.getAccounts();
         const account = accounts.find(function (item) {
           return item.id === user.id;
         });
-        if (!currentInput.value) {
-          showError(currentInput, "password-current-error", "Vui lòng nhập mật khẩu hiện tại.");
-          ok = false;
-        } else if (!account || account.password !== currentInput.value) {
-          showError(currentInput, "password-current-error", "Mật khẩu hiện tại chưa đúng.");
-          ok = false;
+        // Supabase Auth xác thực bằng phiên đăng nhập hiện tại; không có mật khẩu cục bộ để đối chiếu.
+        if (!supabaseOn) {
+          if (!currentInput.value) {
+            showError(currentInput, "password-current-error", "Vui lòng nhập mật khẩu hiện tại.");
+            ok = false;
+          } else if (!account || account.password !== currentInput.value) {
+            showError(currentInput, "password-current-error", "Mật khẩu hiện tại chưa đúng.");
+            ok = false;
+          }
         }
         if (!newInput.value) {
           showError(newInput, "password-new-error", "Vui lòng nhập mật khẩu mới.");
@@ -288,7 +314,7 @@
         } else if (newInput.value.length < 6) {
           showError(newInput, "password-new-error", "Mật khẩu mới cần tối thiểu 6 ký tự.");
           ok = false;
-        } else if (account && newInput.value === account.password) {
+        } else if (!supabaseOn && account && newInput.value === account.password) {
           showError(newInput, "password-new-error", "Mật khẩu mới cần khác mật khẩu hiện tại.");
           ok = false;
         }
@@ -309,7 +335,15 @@
         CLUI.setButtonLoading(savePasswordButton, "Đang cập nhật…");
         CLAPI.run(function () {
           return true;
-        }, { min: 260, max: 520 }).then(function () {
+        }, { min: 260, max: 520 }).then(async function () {
+          const adapter = supabaseAdapter();
+          if (adapter) {
+            await adapter.updatePassword(document.getElementById("password-new").value);
+            passwordForm.reset();
+            CLUI.resetButton(savePasswordButton);
+            CLUI.toast("Đã cập nhật mật khẩu trên Supabase. Hãy dùng mật khẩu mới ở lần đăng nhập sau.", "success");
+            return;
+          }
           const accounts = CL_AUTH.getAccounts();
           const account = accounts.find(function (item) {
             return item.id === user.id;

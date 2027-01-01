@@ -360,7 +360,7 @@ window.CLGrading = (function () {
       CLUI.setButtonLoading(saveButton, "Đang lưu…");
       CLAPI.run(function () {
         return true;
-      }, { min: 280, max: 520 }).then(function () {
+      }, { min: 280, max: 520 }).then(async function () {
         item.score = score;
         item.feedback = commentInput.value.trim();
         item.warning = warning;
@@ -368,7 +368,8 @@ window.CLGrading = (function () {
         item.disabledAt = null;
         item.disabledReason = "";
         item.status = warning ? "weak" : "graded";
-        CLAPI.saveOwnedCollection(STORAGE_KEY, submissions, courseId);
+        // Chờ lưu xong (Supabase/HTTP) rồi mới báo thành công; lỗi sẽ nhảy vào .catch bên dưới.
+        await CLAPI.saveOwnedCollection(STORAGE_KEY, submissions, courseId);
         saving = false;
         CLUI.resetButton(saveButton);
         const savedName = item.name;
@@ -387,10 +388,11 @@ window.CLGrading = (function () {
         }
         renderAll();
         CLUI.toast("Đã lưu và trả bài cho " + savedName + ".", "success");
-      }).catch(function () {
+      }).catch(function (error) {
         saving = false;
         CLUI.resetButton(saveButton);
-        CLUI.toast("Không lưu được điểm. Vui lòng thử lại.", "error");
+        const reason = error && error.message ? " (" + error.message + ")" : "";
+        CLUI.toast("Không lưu được điểm" + reason + ". Vui lòng thử lại.", "error");
       });
     }
 
@@ -432,7 +434,13 @@ window.CLGrading = (function () {
         item.disabledAt = new Date().toISOString();
         item.disabledReason = reason.trim();
       }
-      CLAPI.saveOwnedCollection(STORAGE_KEY, submissions, courseId);
+      try {
+        await CLAPI.saveOwnedCollection(STORAGE_KEY, submissions, courseId);
+      } catch (error) {
+        const detail = error && error.message ? " (" + error.message + ")" : "";
+        CLUI.toast("Không lưu được thay đổi" + detail + ". Vui lòng thử lại.", "error");
+        return;
+      }
       renderAll();
       CLUI.toast(item.status === "disabled" ? "Đã vô hiệu hóa bài nộp." : "Đã kích hoạt lại bài nộp.", "success");
     }

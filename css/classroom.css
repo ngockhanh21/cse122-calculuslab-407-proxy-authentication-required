@@ -18,11 +18,13 @@
 .cl-field .input, .cl-field .textarea { width: 100%; min-width: 0; }
 .cl-field input[type=checkbox] { width: 1.3rem; height: 1.3rem; }
 .cl-actions { display: flex; flex-wrap: wrap; gap: .45rem; align-items: center; }
-.cl-actions .btn, .cl-select .btn { white-space: normal; text-align: left; height: auto; min-height: 40px; overflow-wrap: anywhere; }
+.cl-actions .btn, .cl-select .btn { white-space: normal; text-align: left; justify-content: flex-start; height: auto; min-height: 40px; padding-block: 8px; line-height: 1.35; overflow-wrap: anywhere; }
+.cl-panel > .btn { white-space: normal; height: auto; min-height: 40px; padding-block: 8px; line-height: 1.35; overflow-wrap: anywhere; }
 .cl-select { display: grid; align-items: start; gap: .45rem; }
 .cl-select .btn[aria-current=true] { border-color: var(--primary); background: var(--primary-soft); }
-.cl-rich { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; line-height: 1.75; }
-.cl-rich .katex { white-space: nowrap; }
+.cl-rich { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; max-width: 100%; overflow-x: auto; line-height: 1.75; }
+.cl-rich .katex { white-space: normal; }
+.cl-rich .katex-display { max-width: 100%; overflow-x: auto; overflow-y: hidden; }
 .cl-drop { display: grid; gap: .5rem; padding: .85rem; border: 1px dashed var(--primary); border-radius: .5rem; }
 .cl-drop input { max-width: 100%; }
 .cl-files { display: grid; gap: .35rem; overflow-wrap: anywhere; }

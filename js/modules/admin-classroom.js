@@ -4,6 +4,10 @@
   const roles = [['student','Sinh viên'],['teacher','Giảng viên'],['admin','Quản trị viên']];
   const states = [['pending','Chờ duyệt'],['active','Hoạt động'],['suspended','Tạm khóa'],['cancelled','Đã hủy']];
   const active = row => ['active','approved'].includes(row.status);
+  function supabaseSource() {
+    const state=CLModules.dataSource.status();
+    return Boolean(state&&state.mode==='supabase'&&window.CLSupabaseAdapter&&typeof CLSupabaseAdapter.enabled==='function'&&CLSupabaseAdapter.enabled());
+  }
   function admin() {
     const actor = CL_AUTH.currentUser();
     if (actor?.role !== 'admin') throw new Error('Chỉ quản trị viên được thực hiện.');
@@ -80,12 +84,17 @@
           if(pick.value==='teacher'&&active(record)){node.close();return approve(record,'teacher');}
           await change(record.id,active(record)?'active':record.status,record.cancelledReason,pick.value);node.close();
         }));
-        const temporary=field(node,'Mật khẩu tạm','',{type:'password'});
-        node.append(button('Cấp lại mật khẩu tạm',async()=>{
-          admin(); if(temporary.value.length<8)throw new Error('Mật khẩu tạm ít nhất 8 ký tự.');
-          await CLAPI.writeRecord('accounts',{...C.find('accounts',record.id),password:temporary.value,updatedAt:C.time()});
-          temporary.value=''; await audit('account.temporary_password','account',record.id,'Đã cấp lại'); U.status('Đã cập nhật mật khẩu tạm.');
-        }));
+        if (supabaseSource()) {
+          // Supabase Auth quản lý mật khẩu: trình duyệt không thể và không được đặt mật khẩu thay người dùng.
+          node.append(el('p','Chế độ Supabase: mật khẩu do Supabase Auth quản lý. Người dùng tự đổi mật khẩu trong trang Hồ sơ; quản trị viên không đặt mật khẩu trực tiếp tại đây.'));
+        } else {
+          const temporary=field(node,'Mật khẩu tạm','',{type:'password'});
+          node.append(button('Cấp lại mật khẩu tạm',async()=>{
+            admin(); if(temporary.value.length<8)throw new Error('Mật khẩu tạm ít nhất 8 ký tự.');
+            await CLAPI.writeRecord('accounts',{...C.find('accounts',record.id),password:temporary.value,updatedAt:C.time()});
+            temporary.value=''; await audit('account.temporary_password','account',record.id,'Đã cấp lại'); U.status('Đã cập nhật mật khẩu tạm.');
+          }));
+        }
       });
     }
     function removeAccount(record) {
@@ -312,7 +321,9 @@
     settings.id='system-settings'; settings.append(el('h2','Cấu hình hệ thống'));
     const config=CLStore.getObject('systemConfig',CL_DATA.systemConfig);
     const defs=[['systemName','Tên hệ thống'],['supportEmail','Email hỗ trợ','email'],['timezone','Múi giờ'],['adminInviteCode','Mã mời Admin'],['allowRegistration','Cho phép đăng ký','checkbox'],['requireApproval','Duyệt thủ công','checkbox'],['maintenanceMode','Chế độ bảo trì','checkbox'],['weakStudentScoreThreshold','Ngưỡng điểm yếu','number',0,10],['weakStudentMissingLimit','Ngưỡng thiếu bài','number',1,100],['inactiveDaysAlert','Số ngày ít hoạt động','number',1,365],['maxUploadSizeMb','Dung lượng tải tệp (MB)','number',1,100],['allowFileUpload','Cho phép tải tệp','checkbox']];
-    const inputs=defs.map(([key,label,type,min,max])=>[key,field(settings,label,config[key],{type,min,max,step:'any'}),type,min,max]);
+    const visibleDefs=supabaseSource()?defs.filter(([key])=>key!=='adminInviteCode'):defs;
+    if (supabaseSource()) settings.append(el('p','Mã mời Admin được quản lý riêng trong bảng private_config trên Supabase (RPC set_admin_invite_code), không hiển thị công khai.'));
+    const inputs=visibleDefs.map(([key,label,type,min,max])=>[key,field(settings,label,config[key],{type,min,max,step:'any'}),type,min,max]);
     settings.append(button('Lưu cấu hình',async()=>{
       const patch={};
       for(const [key,input,type,min,max] of inputs) {
@@ -336,7 +347,7 @@
     async function replaceData(data, action) {
       const actor=admin();
       if(!data.accounts.some(row=>row.id===actor.id&&row.role==='admin'&&active(row)))throw new Error('Bản sao phải giữ quản trị viên hiện tại hoạt động.');
-      if(CLModules.dataSource.status().base&&CLModules.dataSource.status().connected)throw new Error('Khôi phục toàn bộ chỉ hỗ trợ chế độ cục bộ.');
+      if((CLModules.dataSource.status().base&&CLModules.dataSource.status().connected)||supabaseSource())throw new Error('Khôi phục toàn bộ chỉ hỗ trợ chế độ cục bộ.');
       const previous=snapshot().data;
       const completed=[];
       try { for(const key of Object.keys(CL_DATA)){if(!CLStore.write(key,data[key]))throw new Error('Không đủ dung lượng để khôi phục.');completed.push(key);} }

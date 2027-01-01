@@ -1826,6 +1826,7 @@ window.CLModules.tutor = (function () {
           '<button type="button" class="cl-tutor-settings-toggle" id="clTutorSettingsToggle" aria-label="Cài đặt AI" aria-controls="clTutorSettings" aria-expanded="false">' +
             '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z" stroke="currentColor" stroke-width="1.8"/><path d="m19.4 13.5 1.1.9-1.6 2.8-1.4-.5a7.7 7.7 0 0 1-1.5.9l-.2 1.5h-3.2l-.2-1.5a7.7 7.7 0 0 1-1.5-.9l-1.4.5-1.6-2.8 1.1-.9a7.7 7.7 0 0 1 0-1.8l-1.1-.9 1.6-2.8 1.4.5a7.7 7.7 0 0 1 1.5-.9l.2-1.5h3.2l.2 1.5a7.7 7.7 0 0 1 1.5.9l1.4-.5 1.6 2.8-1.1.9a7.7 7.7 0 0 1 0 1.8Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" transform="translate(-1.5 -1.5)"/></svg>' +
           '</button>' +
+          '<button type="button" class="cl-tutor-minimize" id="clTutorMinimize" aria-label="Thu nhỏ gia sư AI">−</button>' +
           '<button type="button" class="cl-tutor-close" aria-label="Đóng gia sư AI">×</button>' +
         '</div>' +
       '</div>' +
@@ -1918,6 +1919,180 @@ window.CLModules.tutor = (function () {
     document.body.appendChild(launcher);
     document.body.appendChild(panel);
 
+    const TUTOR_POSITION_KEY = "calculuslab:tutor-position";
+    let tutorPosition = readTutorPosition();
+    let launcherDragged = false;
+
+    function readTutorPosition() {
+      try {
+        const raw = window.localStorage.getItem(TUTOR_POSITION_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      } catch (error) {
+        return {};
+      }
+    }
+
+    function writeTutorPosition() {
+      try {
+        window.localStorage.setItem(TUTOR_POSITION_KEY, JSON.stringify(tutorPosition));
+      } catch (error) {
+        // Không lưu được vị trí thì bỏ qua, giao diện vẫn dùng bình thường.
+      }
+    }
+
+    function isCompactTutorViewport() {
+      return window.innerWidth <= 520;
+    }
+
+    // Áp dụng vị trí đã kéo cho launcher/panel. Trên màn hình rất hẹp, panel
+    // quay về bố cục mặc định (trải hết chiều ngang) để không tràn khỏi màn hình.
+    function placeTutorElement(element, key) {
+      const saved = tutorPosition[key];
+      const ignore = !saved || element.hidden || (key === "panel" && isCompactTutorViewport());
+      if (ignore) {
+        element.style.left = "";
+        element.style.right = "";
+        element.style.top = "";
+        return;
+      }
+      const width = element.offsetWidth || 0;
+      const height = element.offsetHeight || 0;
+      const maxX = Math.max(0, window.innerWidth - width);
+      const maxY = Math.max(0, window.innerHeight - height);
+      const x = Math.min(Math.max(0, Number(saved.x) || 0), maxX);
+      const y = Math.min(Math.max(0, Number(saved.y) || 0), maxY);
+      saved.x = Math.round(x);
+      saved.y = Math.round(y);
+      element.style.left = saved.x + "px";
+      element.style.right = "auto";
+      element.style.top = saved.y + "px";
+    }
+
+    function enableTutorDrag(handle, target, key, ignoreSelector) {
+      let pointerId = null;
+      let originX = 0;
+      let originY = 0;
+      let startX = 0;
+      let startY = 0;
+      let moved = false;
+
+      function finish(event) {
+        if (pointerId === null || event.pointerId !== pointerId) {
+          return;
+        }
+        pointerId = null;
+        handle.classList.remove("is-dragging");
+        if (event.type === "pointercancel" && target === launcher) {
+          launcherDragged = false;
+        }
+        if (!moved) {
+          return;
+        }
+        if (key === "panel" && isCompactTutorViewport()) {
+          delete tutorPosition.panel;
+          placeTutorElement(target, key);
+          writeTutorPosition();
+          return;
+        }
+        const rect = target.getBoundingClientRect();
+        tutorPosition[key] = { x: rect.left, y: rect.top };
+        placeTutorElement(target, key);
+        writeTutorPosition();
+      }
+
+      handle.addEventListener("pointerdown", function (event) {
+        if (event.button !== 0) {
+          return;
+        }
+        if (ignoreSelector && event.target.closest && event.target.closest(ignoreSelector)) {
+          return;
+        }
+        pointerId = event.pointerId;
+        originX = event.clientX;
+        originY = event.clientY;
+        const rect = target.getBoundingClientRect();
+        startX = rect.left;
+        startY = rect.top;
+        moved = false;
+        if (target === launcher) {
+          launcherDragged = false;
+        }
+        try {
+          handle.setPointerCapture(pointerId);
+        } catch (error) {
+          // Trình duyệt cũ không hỗ trợ pointer capture vẫn kéo được bình thường.
+        }
+      });
+
+      handle.addEventListener("pointermove", function (event) {
+        if (pointerId === null || event.pointerId !== pointerId) {
+          return;
+        }
+        const dx = event.clientX - originX;
+        const dy = event.clientY - originY;
+        if (!moved && Math.hypot(dx, dy) < 6) {
+          return;
+        }
+        if (!moved) {
+          moved = true;
+          handle.classList.add("is-dragging");
+          if (target === launcher) {
+            launcherDragged = true;
+          }
+        }
+        event.preventDefault();
+        const width = target.offsetWidth || 0;
+        const height = target.offsetHeight || 0;
+        const x = Math.min(Math.max(startX + dx, 0), Math.max(0, window.innerWidth - width));
+        const y = Math.min(Math.max(startY + dy, 0), Math.max(0, window.innerHeight - height));
+        target.style.left = Math.round(x) + "px";
+        target.style.right = "auto";
+        target.style.top = Math.round(y) + "px";
+      });
+
+      handle.addEventListener("pointerup", finish);
+      handle.addEventListener("pointercancel", finish);
+    }
+
+    function showTutorPanel(focusInput) {
+      panel.hidden = false;
+      launcher.setAttribute("aria-expanded", "true");
+      launcher.classList.remove("is-minimized");
+      document.body.classList.add("cl-tutor-front");
+      document.body.classList.remove("cl-graph-front");
+      placeTutorElement(launcher, "launcher");
+      placeTutorElement(panel, "panel");
+      if (focusInput) {
+        input.focus();
+      }
+    }
+
+    function hideTutorPanel(minimize) {
+      panel.hidden = true;
+      launcher.setAttribute("aria-expanded", "false");
+      launcher.classList.toggle("is-minimized", Boolean(minimize));
+      placeTutorElement(launcher, "launcher");
+    }
+
+    placeTutorElement(launcher, "launcher");
+    enableTutorDrag(launcher, launcher, "launcher");
+    enableTutorDrag(panel.querySelector(".cl-tutor-head"), panel, "panel", "button, a, input, select, textarea");
+    window.addEventListener("resize", function () {
+      placeTutorElement(launcher, "launcher");
+      placeTutorElement(panel, "panel");
+    });
+
+    // Chặn sự kiện click mở panel nếu người dùng vừa kéo launcher.
+    launcher.addEventListener("click", function (event) {
+      if (!launcherDragged) {
+        return;
+      }
+      launcherDragged = false;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }, true);
+
     const sourceEl = panel.querySelector("#clTutorSource");
     const settingsToggle = panel.querySelector("#clTutorSettingsToggle");
     const settingsPanel = panel.querySelector("#clTutorSettings");
@@ -1990,6 +2165,8 @@ window.CLModules.tutor = (function () {
         sourceEl.textContent = "Nguồn dữ liệu: máy chủ dùng chung" + (status.online === false ? " (tạm mất kết nối)" : "");
       } else if (status.mode === "json-server") {
         sourceEl.textContent = "Nguồn dữ liệu: JSON Server";
+      } else if (status.mode === "supabase") {
+        sourceEl.textContent = "Nguồn dữ liệu: Supabase" + (status.online === false ? " (tạm mất kết nối)" : "");
       } else {
         sourceEl.textContent = "Nguồn dữ liệu: đang kết nối…";
       }
@@ -2401,9 +2578,8 @@ window.CLModules.tutor = (function () {
 
     launcher.addEventListener("click", function () {
       const opening = panel.hidden;
-      panel.hidden = !opening;
-      launcher.setAttribute("aria-expanded", String(opening));
       if (opening) {
+        showTutorPanel(false);
         updateHistoryCount();
         if (!input.value.trim()) {
           setStages(0, -1);
@@ -2411,12 +2587,18 @@ window.CLModules.tutor = (function () {
         window.setTimeout(function () {
           input.focus();
         }, 30);
+      } else {
+        hideTutorPanel(false);
       }
     });
 
     panel.querySelector(".cl-tutor-close").addEventListener("click", function () {
-      panel.hidden = true;
-      launcher.setAttribute("aria-expanded", "false");
+      hideTutorPanel(false);
+      launcher.focus();
+    });
+
+    panel.querySelector("#clTutorMinimize").addEventListener("click", function () {
+      hideTutorPanel(true);
       launcher.focus();
     });
 
@@ -2468,8 +2650,7 @@ window.CLModules.tutor = (function () {
 
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape" && !panel.hidden) {
-        panel.hidden = true;
-        launcher.setAttribute("aria-expanded", "false");
+        hideTutorPanel(false);
         launcher.focus();
       }
     });
@@ -2594,13 +2775,13 @@ window.CLModules.tutor = (function () {
 
     return {
       open: function () {
-        panel.hidden = false;
-        launcher.setAttribute("aria-expanded", "true");
-        input.focus();
+        showTutorPanel(true);
       },
       close: function () {
-        panel.hidden = true;
-        launcher.setAttribute("aria-expanded", "false");
+        hideTutorPanel(false);
+      },
+      minimize: function () {
+        hideTutorPanel(true);
       },
       analyze: analyze
     };

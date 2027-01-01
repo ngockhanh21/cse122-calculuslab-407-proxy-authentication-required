@@ -9,6 +9,7 @@ window.CLModules.dataSource = (function () {
   ];
   const SERVER_MARKER = "calculuslab-server";
   const POLL_INTERVAL = 2000;
+  const SUPABASE_POLL_INTERVAL = 6000;
   const WAIT_TIMEOUT = 7000;
   const PROBE_TIMEOUT = 2500;
   const DB_TIMEOUT = 15000;
@@ -35,6 +36,25 @@ window.CLModules.dataSource = (function () {
   let pollTimer = 0;
   let pollBusy = false;
   let pollHooked = false;
+  let lastSupabaseSignature = "";
+
+  function supabaseAdapter() {
+    if (typeof window === "undefined" || !window.CLSupabase || !window.CLSupabaseAdapter) {
+      return null;
+    }
+    if (typeof window.CLSupabase.enabled !== "function" || !window.CLSupabase.enabled()) {
+      return null;
+    }
+    return window.CLSupabaseAdapter;
+  }
+
+  function supabaseDetail() {
+    return "Đã kết nối Supabase. Thay đổi từ thiết bị khác được tự động cập nhật sau ~6 giây.";
+  }
+
+  function pollInterval() {
+    return status.mode === "supabase" ? SUPABASE_POLL_INTERVAL : POLL_INTERVAL;
+  }
 
   function copy(value) {
     return JSON.parse(JSON.stringify(value));
@@ -246,9 +266,24 @@ window.CLModules.dataSource = (function () {
    */
   function applyRemote(data, label, base, info) {
     const options = info || {};
-    const shared = Boolean(base);
+    const supabaseMode = options.mode === "supabase";
+    const shared = Boolean(base) || supabaseMode;
     const time = isoNow();
-    if (shared) {
+    if (supabaseMode) {
+      // Supabase là nguồn chuẩn: thay toàn bộ collection đã nạp (kể cả accounts rỗng khi chưa đăng nhập).
+      Object.keys(data).forEach(function (name) {
+        const rows = data[name];
+        if (name === "systemConfig" && rows && typeof rows === "object" && !Array.isArray(rows)) {
+          // adminInviteCode chỉ đọc/ghi qua RPC private_config, không nằm trong payload công khai.
+          CLStore.write("systemConfig", Object.assign({}, (window.CL_DATA && CL_DATA.systemConfig) || {}, rows, { adminInviteCode: "" }));
+        } else if ((name === "progress" || name === "analytics") && rows && typeof rows === "object" && !Array.isArray(rows)) {
+          CLStore.write(name, Object.assign({}, (window.CL_DATA && CL_DATA[name]) || {}, rows));
+        } else if (Array.isArray(rows)) {
+          CLStore.setCollection(name, rows);
+        }
+      });
+      CLStore.setCollection("grading-submissions", Array.isArray(data.submissions) ? data.submissions : []);
+    } else if (shared) {
       const previousRemoteIds = remoteAccountIdSet();
       Object.keys(data).forEach(function (name) {
         const rows = data[name];
@@ -263,7 +298,7 @@ window.CLModules.dataSource = (function () {
     }
     CLStore.migrate(data);
     const rev = Number.isFinite(Number(options.rev)) ? Number(options.rev) : 0;
-    const mode = shared ? (options.server ? "server" : "json-server") : "db.json";
+    const mode = supabaseMode ? "supabase" : (shared ? (options.server ? "server" : "json-server") : "db.json");
     try {
       CLStore.write("data-source-meta", {
         mode: mode,
@@ -278,11 +313,13 @@ window.CLModules.dataSource = (function () {
       mode: mode,
       connected: true,
       label: label,
-      detail: options.detail || (shared
-        ? (options.server
-          ? "Đã kết nối máy chủ dùng chung. Thay đổi từ máy khác được tự động cập nhật sau ~2 giây."
-          : "Đã đồng bộ dữ liệu từ máy chủ, giữ tài khoản chỉ có trên trình duyệt.")
-        : "Đã bổ sung dữ liệu mẫu mà không thay đổi dữ liệu đã lưu."),
+      detail: options.detail || (supabaseMode
+        ? supabaseDetail()
+        : (shared
+          ? (options.server
+            ? "Đã kết nối máy chủ dùng chung. Thay đổi từ máy khác được tự động cập nhật sau ~2 giây."
+            : "Đã đồng bộ dữ liệu từ máy chủ, giữ tài khoản chỉ có trên trình duyệt.")
+          : "Đã bổ sung dữ liệu mẫu mà không thay đổi dữ liệu đã lưu.")),
       base: base,
       lastSync: time,
       rev: rev,
@@ -393,7 +430,7 @@ window.CLModules.dataSource = (function () {
     if (!pollHooked && typeof window !== "undefined" && typeof document !== "undefined") {
       pollHooked = true;
       const wake = function () {
-        if (!status.server || !status.connected) {
+        if (!status.connected || !(status.server || status.mode === "supabase")) {
           return;
         }
         pollOnce(generation, false);
@@ -414,13 +451,13 @@ window.CLModules.dataSource = (function () {
       window.clearTimeout(pollTimer);
       pollTimer = 0;
     }
-    if (gen !== generation || !status.server || !status.connected) {
+    if (gen !== generation || !status.connected || !(status.server || status.mode === "supabase")) {
       return;
     }
     pollTimer = window.setTimeout(function () {
       pollTimer = 0;
       pollOnce(gen, false);
-    }, POLL_INTERVAL);
+    }, pollInterval());
   }
 
   function serverDetail() {
@@ -442,11 +479,36 @@ window.CLModules.dataSource = (function () {
     if (status.online !== false) {
       return;
     }
-    setStatus({ online: true, detail: serverDetail() });
+    setStatus({ online: true, detail: status.mode === "supabase" ? supabaseDetail() : serverDetail() });
+  }
+
+  async function pollSupabase(gen) {
+    const adapter = supabaseAdapter();
+    if (!adapter) {
+      return;
+    }
+    let data;
+    try {
+      data = await adapter.loadAll();
+    } catch (error) {
+      markOffline(error);
+      return;
+    }
+    if (gen !== generation || status.mode !== "supabase") {
+      return;
+    }
+    markOnline();
+    const signature = JSON.stringify(data);
+    if (signature === lastSupabaseSignature) {
+      return;
+    }
+    lastSupabaseSignature = signature;
+    applyRemote(data, "Supabase", "", { mode: "supabase" });
+    emitChange({ origin: "remote", rev: 0 });
   }
 
   async function pollOnce(gen, force) {
-    if (gen !== generation || !status.server || !status.connected) {
+    if (gen !== generation || !status.connected || !(status.server || status.mode === "supabase")) {
       if (gen === generation) {
         schedulePoll(gen);
       }
@@ -457,6 +519,10 @@ window.CLModules.dataSource = (function () {
     }
     pollBusy = true;
     try {
+      if (status.mode === "supabase") {
+        await pollSupabase(gen);
+        return;
+      }
       if (!force) {
         let meta;
         try {
@@ -500,8 +566,13 @@ window.CLModules.dataSource = (function () {
   }
 
   function refresh() {
-    if (!status.server || !status.connected) {
+    if (!status.connected || !(status.server || status.mode === "supabase")) {
       return Promise.resolve(copy(status));
+    }
+    if (status.mode === "supabase") {
+      return pollOnce(generation, true).then(function () {
+        return copy(status);
+      });
     }
     return pollOnce(generation, true).then(function () {
       return copy(status);
@@ -523,12 +594,46 @@ window.CLModules.dataSource = (function () {
   }
 
   // ---------- kết nối ----------
+  function fromSupabase(gen) {
+    const adapter = supabaseAdapter();
+    const active = function () {
+      return gen === generation;
+    };
+    return Promise.resolve().then(function () {
+      return adapter.init();
+    }).then(function () {
+      return adapter.loadAll();
+    }).then(function (data) {
+      if (!active()) {
+        return copy(status);
+      }
+      lastSupabaseSignature = JSON.stringify(data);
+      const applied = applyRemote(data, "Supabase", "", { mode: "supabase" });
+      startPolling(gen);
+      return applied;
+    });
+  }
+
   function tryRemote(base, source, gen) {
     if (source) {
       return Promise.resolve(localFallback("Chế độ ?source=" + source + " — dùng LocalStorage + mock-data.js."));
     }
+    if (supabaseAdapter()) {
+      return fromSupabase(gen).catch(function (error) {
+        if (gen !== generation) {
+          return copy(status);
+        }
+        const reason = error && error.message ? error.message : "lỗi không xác định";
+        return tryLegacyRemote(base, source, gen, "Không kết nối được Supabase (" + reason + "). ");
+      });
+    }
+    return tryLegacyRemote(base, source, gen, "");
+  }
+
+  function tryLegacyRemote(base, source, gen, prefix) {
+    const lead = prefix || "";
     if (location.protocol === "file:") {
-      return Promise.resolve(localFallback("Trang đang chạy bằng file:// — dùng seed mock-data.js và LocalStorage, không gọi mạng."));
+      return Promise.resolve(localFallback(lead + "Trang đang chạy bằng file:// — dùng seed mock-data.js và LocalStorage, không gọi mạng."));
     }
     const active = function () {
       return gen === generation;
@@ -581,7 +686,7 @@ window.CLModules.dataSource = (function () {
           });
         })
         .catch(function () {
-          return fromLocal("Không kết nối được máy chủ " + base + ". Đã thử đọc db.json");
+          return fromLocal(lead + "Không kết nối được máy chủ " + base + ". Đã thử đọc db.json");
         });
     }
 
@@ -598,7 +703,7 @@ window.CLModules.dataSource = (function () {
       }
       return fromFile();
     }).catch(function (error) {
-      return fromLocal("Không kết nối được dữ liệu máy chủ (" + (error && error.message ? error.message : "lỗi mạng") + "). Đã thử đọc db.json");
+      return fromLocal(lead + "Không kết nối được dữ liệu máy chủ (" + (error && error.message ? error.message : "lỗi mạng") + "). Đã thử đọc db.json");
     });
   }
 
@@ -646,6 +751,14 @@ window.CLModules.dataSource = (function () {
     return pendingConnection || Promise.resolve(copy(status));
   }
 
+  // Kết nối lại từ đầu (dùng sau khi đăng nhập / đăng xuất để nạp dữ liệu theo phiên mới).
+  function reload() {
+    pendingConnection = null;
+    connectKey = "";
+    lastSupabaseSignature = "";
+    return connect();
+  }
+
   function setBase(value) {
     const base = normalizeBase(value);
     CLStore.write("api-base", base);
@@ -656,6 +769,7 @@ window.CLModules.dataSource = (function () {
   return {
     connect: connect,
     ready: ready,
+    reload: reload,
     refresh: refresh,
     subscribe: subscribe,
     onChange: onChange,

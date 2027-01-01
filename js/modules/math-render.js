@@ -1,5 +1,7 @@
 (function () {
-  const ignored = 'script,style,textarea,pre,code,input,option,.math-inline,.math-block,.katex';
+  // Chỉ bỏ qua phần đã render (KaTeX/fallback); không bỏ qua cả .math-inline /
+  // .math-block vì HTML tĩnh có thể dùng các lớp này làm chỗ chứa mã LaTeX gốc.
+  const ignored = 'script,style,textarea,pre,code,input,option,.katex,.katex-display,.math-fallback';
   const expressions = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([^\n]+?)\\\)|\$([^\n$]+?)\$/g;
   const replacement = { frac: '', dfrac: '', tfrac: '', int: '∫', iint: '∬', iiint: '∭', lim: 'lim', sqrt: '√', sum: '∑', prod: '∏', partial: '∂', nabla: '∇', infty: '∞', to: '→', cdot: '·', times: '×', le: '≤', ge: '≥', pi: 'π', left: '', right: '' };
   function clean(source) {

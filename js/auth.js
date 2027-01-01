@@ -93,7 +93,71 @@ window.CL_AUTH = (function () {
     }) || null;
   }
 
+  function supabaseAdapter() {
+    if (typeof window === "undefined" || !window.CLSupabase || !window.CLSupabaseAdapter) {
+      return null;
+    }
+    if (typeof window.CLSupabase.enabled !== "function" || !window.CLSupabase.enabled()) {
+      return null;
+    }
+    return window.CLSupabaseAdapter;
+  }
+
+  function reloadDataSource() {
+    const source = window.CLModules && window.CLModules.dataSource;
+    if (!source || typeof source.reload !== "function") {
+      return Promise.resolve(null);
+    }
+    return Promise.resolve(source.reload()).catch(function () {
+      return null;
+    });
+  }
+
+  async function supabaseLogin(adapter, credentials) {
+    let result;
+    try {
+      result = await adapter.login(credentials || {});
+    } catch (error) {
+      return {
+        ok: false,
+        code: "network",
+        message: error && error.message ? error.message : "Không kết nối được Supabase. Vui lòng kiểm tra mạng rồi thử lại."
+      };
+    }
+    if (!result || !result.ok) {
+      return result || { ok: false, code: "credentials", message: "Thông tin đăng nhập chưa đúng." };
+    }
+    if (!CLStore.write("session", result.session)) {
+      try {
+        await adapter.logout();
+      } catch (error) {
+        // bỏ qua lỗi đăng xuất khi không lưu được phiên
+      }
+      return {
+        ok: false,
+        code: "storage",
+        message: "Trình duyệt không cho phép lưu phiên đăng nhập. Vui lòng kiểm tra chế độ riêng tư hoặc bật lưu trữ trang web rồi thử lại."
+      };
+    }
+    // Đưa hồ sơ vào cache để currentUser()/requireRole() hoạt động ngay, rồi nạp lại dữ liệu theo RLS.
+    const cached = CLStore.getCollection("accounts", []);
+    const publicAccount = getPublicAccount(result.account);
+    if (!cached.some(function (item) { return item && item.id === publicAccount.id; })) {
+      CLStore.setCollection("accounts", cached.concat([publicAccount]));
+    }
+    await reloadDataSource();
+    return {
+      ok: true,
+      account: publicAccount,
+      session: result.session
+    };
+  }
+
   function login(credentials) {
+    const adapter = supabaseAdapter();
+    if (adapter) {
+      return supabaseLogin(adapter, credentials);
+    }
     const account = findAccount(credentials.identifier);
     if (!account || account.password !== credentials.password) {
       return {
@@ -189,6 +253,18 @@ window.CL_AUTH = (function () {
 
   function logout() {
     CLStore.remove("session");
+    const adapter = supabaseAdapter();
+    if (adapter) {
+      try {
+        Promise.resolve(adapter.logout()).catch(function () {
+          return null;
+        }).then(function () {
+          return reloadDataSource();
+        });
+      } catch (error) {
+        // bỏ qua lỗi đăng xuất Supabase; phiên cục bộ đã bị xóa
+      }
+    }
   }
 
   function homeForRole(role) {
