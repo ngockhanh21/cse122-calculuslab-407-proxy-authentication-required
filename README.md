@@ -44,7 +44,7 @@ Xem [báo cáo bàn giao và nghiệm thu](docs/ban-giao.md) để biết các k
 Repo đã có sẵn cấu hình để đưa giao diện tĩnh lên **Vercel** và dùng **Supabase** (Postgres + Auth + RLS + Storage) làm nguồn dữ liệu dùng chung thay cho `server.py`/`db.json`:
 
 - `vercel.json`: web tĩnh nhiều trang, header bảo mật và cache (không cần bước build).
-- `supabase/schema.sql`, `supabase/storage-and-rls.sql`, `supabase/seed.sql`: bảng, RLS, Auth trigger/RPC, bucket private `calculuslab-files`, dữ liệu mẫu (idempotent). Dự án đã chạy SQL từ trước mà giáo viên không tạo được bản nháp bài tập/đề: chạy thêm `supabase/fix-teacher-draft-policies.sql`.
+- `supabase/schema.sql`, `supabase/storage-and-rls.sql`, `supabase/seed.sql`: bảng, RLS, Auth trigger/RPC, bucket private `calculuslab-files`, dữ liệu mẫu (idempotent). Dự án đã chạy SQL từ trước mà giáo viên không tạo/lưu được bản nháp bài tập/đề (RLS báo từ chối khi tạo mới): chạy thêm `supabase/fix-teacher-draft-policies.sql` — tệp này sửa cả policy INSERT (bỏ điều kiện `status = 'published'`) lẫn policy SELECT (kiểm tra trực tiếp `author_id`/`course_id`, không tra ngược bảng nên `INSERT ... RETURNING` của Supabase JS chạy đúng với bản nháp).
 - `js/supabase-config.js`: **mặc định tắt** (`enabled: false`). Khi tắt/thiếu cấu hình, ứng dụng giữ nguyên hành vi cũ (`server.py` / `json-server` → `db.json` → `localStorage`). Khi bật, khung Gia sư AI hiện “Nguồn dữ liệu: Supabase”.
 
 Hướng dẫn 5 bước (tạo dự án Supabase region Singapore `ap-southeast-1`, chạy SQL đúng thứ tự, tạo 3 tài khoản Auth demo, điền URL + anon/publishable key, deploy Vercel preset `Other` root `./`, checklist kiểm tra 2 thiết bị): [docs/vercel-supabase-deploy.md](docs/vercel-supabase-deploy.md).

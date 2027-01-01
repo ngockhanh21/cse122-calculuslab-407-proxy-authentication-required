@@ -526,11 +526,22 @@ drop policy if exists demo_accounts_select on public.demo_accounts;
 create policy demo_accounts_select on public.demo_accounts for select to anon, authenticated using (true);
 
 -- ---------- exams ----------
+-- Lưu ý: các policy SELECT/UPDATE/DELETE kiểm tra trực tiếp cột author_id /
+-- course_id của dòng, KHÔNG gọi is_exam_instructor(id) (hàm tra ngược bảng
+-- exams). Với INSERT ... RETURNING (Supabase JS upsert(...).select("*")), hàm
+-- STABLE tra cùng bảng không thấy dòng vừa chèn nên bản nháp draft bị RLS chặn
+-- dù policy INSERT đã đúng. Cách viết trực tiếp này giống class_lectures.
 drop policy if exists exams_select on public.exams;
 create policy exams_select on public.exams for select to anon, authenticated using (
   (status = 'published' and (course_id is null or public.is_course_public(course_id)))
   or public.is_admin()
-  or (public.current_user_role() = 'teacher' and public.is_exam_instructor(id))
+  or (
+    public.current_user_role() = 'teacher'
+    and (
+      author_id = public.current_profile_id()
+      or (course_id is not null and public.is_course_instructor(course_id))
+    )
+  )
 );
 drop policy if exists exams_insert on public.exams;
 create policy exams_insert on public.exams for insert to authenticated with check (
@@ -543,7 +554,16 @@ create policy exams_insert on public.exams for insert to authenticated with chec
 );
 drop policy if exists exams_update on public.exams;
 create policy exams_update on public.exams for update to authenticated
-  using (public.is_admin() or (public.current_user_role() = 'teacher' and public.is_exam_instructor(id)))
+  using (
+    public.is_admin()
+    or (
+      public.current_user_role() = 'teacher'
+      and (
+        author_id = public.current_profile_id()
+        or (course_id is not null and public.is_course_instructor(course_id))
+      )
+    )
+  )
   with check (
     public.is_admin()
     or (
@@ -556,14 +576,31 @@ create policy exams_update on public.exams for update to authenticated
   );
 drop policy if exists exams_delete on public.exams;
 create policy exams_delete on public.exams for delete to authenticated
-  using (public.is_admin() or (public.current_user_role() = 'teacher' and public.is_exam_instructor(id)));
+  using (
+    public.is_admin()
+    or (
+      public.current_user_role() = 'teacher'
+      and (
+        author_id = public.current_profile_id()
+        or (course_id is not null and public.is_course_instructor(course_id))
+      )
+    )
+  );
 
 -- ---------- assignments ----------
+-- Cùng lý do như exams_select ở trên: tránh is_assignment_instructor(id) trong
+-- RETURNING để giáo viên tạo được bản nháp qua upsert(...).select("*").
 drop policy if exists assignments_select on public.assignments;
 create policy assignments_select on public.assignments for select to anon, authenticated using (
   (status = 'published' and public.is_course_public(course_id))
   or public.is_admin()
-  or (public.current_user_role() = 'teacher' and public.is_assignment_instructor(id))
+  or (
+    public.current_user_role() = 'teacher'
+    and (
+      author_id = public.current_profile_id()
+      or (course_id is not null and public.is_course_instructor(course_id))
+    )
+  )
 );
 drop policy if exists assignments_insert on public.assignments;
 create policy assignments_insert on public.assignments for insert to authenticated with check (
@@ -576,7 +613,16 @@ create policy assignments_insert on public.assignments for insert to authenticat
 );
 drop policy if exists assignments_update on public.assignments;
 create policy assignments_update on public.assignments for update to authenticated
-  using (public.is_admin() or (public.current_user_role() = 'teacher' and public.is_assignment_instructor(id)))
+  using (
+    public.is_admin()
+    or (
+      public.current_user_role() = 'teacher'
+      and (
+        author_id = public.current_profile_id()
+        or (course_id is not null and public.is_course_instructor(course_id))
+      )
+    )
+  )
   with check (
     public.is_admin()
     or (
@@ -589,7 +635,16 @@ create policy assignments_update on public.assignments for update to authenticat
   );
 drop policy if exists assignments_delete on public.assignments;
 create policy assignments_delete on public.assignments for delete to authenticated
-  using (public.is_admin() or (public.current_user_role() = 'teacher' and public.is_assignment_instructor(id)));
+  using (
+    public.is_admin()
+    or (
+      public.current_user_role() = 'teacher'
+      and (
+        author_id = public.current_profile_id()
+        or (course_id is not null and public.is_course_instructor(course_id))
+      )
+    )
+  );
 
 -- ---------- assignment_submissions ----------
 drop policy if exists assignment_submissions_select on public.assignment_submissions;
