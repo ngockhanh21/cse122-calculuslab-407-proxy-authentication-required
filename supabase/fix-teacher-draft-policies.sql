@@ -69,8 +69,13 @@ create policy assignments_insert on public.assignments for insert to authenticat
 
 commit;
 
--- Kiểm tra sau khi chạy (mong đợi with_check KHÔNG còn điều kiện status = 'published'):
--- select tablename, policyname, cmd, with_check
--- from pg_policies
--- where schemaname = 'public' and tablename in ('exams', 'assignments') and cmd = 'INSERT'
--- order by tablename;
+-- 3) Hiển thị kết quả để đối chiếu ngay trong SQL Editor.
+--    Mong đợi đúng 2 dòng exams_insert / assignments_insert và cột with_check KHÔNG
+--    còn chứa "published". Nếu vẫn thấy "published" => đang chạy nhầm dự án Supabase
+--    hoặc câu lệnh phía trên chưa được chạy (hãy bấm Ctrl+A rồi Run lại toàn bộ tệp).
+select tablename, policyname, cmd, with_check
+from pg_policies
+where schemaname = 'public'
+  and tablename in ('exams', 'assignments')
+  and cmd = 'INSERT'
+order by tablename;
