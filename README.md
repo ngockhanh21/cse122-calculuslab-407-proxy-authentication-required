@@ -39,6 +39,16 @@ Nếu trình duyệt chặn `localStorage` khi mở bằng `file://`, hãy dùng
 
 Xem [báo cáo bàn giao và nghiệm thu](docs/ban-giao.md) để biết các kịch bản đã kiểm tra và giới hạn môi trường.
 
+### Triển khai nhiều máy qua Vercel + Supabase (tùy chọn)
+
+Repo đã có sẵn cấu hình để đưa giao diện tĩnh lên **Vercel** và dùng **Supabase** (Postgres + Auth + RLS + Storage) làm nguồn dữ liệu dùng chung thay cho `server.py`/`db.json`:
+
+- `vercel.json`: web tĩnh nhiều trang, header bảo mật và cache (không cần bước build).
+- `supabase/schema.sql`, `supabase/storage-and-rls.sql`, `supabase/seed.sql`: bảng, RLS, Auth trigger/RPC, bucket private `calculuslab-files`, dữ liệu mẫu (idempotent).
+- `js/supabase-config.js`: **mặc định tắt** (`enabled: false`). Khi tắt/thiếu cấu hình, ứng dụng giữ nguyên hành vi cũ (`server.py` / `json-server` → `db.json` → `localStorage`). Khi bật, khung Gia sư AI hiện “Nguồn dữ liệu: Supabase”.
+
+Hướng dẫn 5 bước (tạo dự án Supabase region Singapore `ap-southeast-1`, chạy SQL đúng thứ tự, tạo 3 tài khoản Auth demo, điền URL + anon/publishable key, deploy Vercel preset `Other` root `./`, checklist kiểm tra 2 thiết bị): [docs/vercel-supabase-deploy.md](docs/vercel-supabase-deploy.md).
+
 ## Tài khoản demo
 
 | Vai trò | Mã đăng nhập | Email | Mật khẩu |
@@ -48,6 +58,8 @@ Xem [báo cáo bàn giao và nghiệm thu](docs/ban-giao.md) để biết các k
 | Quản trị viên | `demo.admin` | `minhan@example.com` | `123456` |
 
 Có thể đăng nhập bằng mã tài khoản hoặc email. Tài khoản chờ duyệt và tài khoản đã hủy sẽ bị chặn đăng nhập để minh họa nghiệp vụ.
+
+Ở chế độ Supabase, 3 tài khoản demo dùng email `demo.sv@calculuslab.edu.vn`, `demo.gv@calculuslab.edu.vn`, `demo.admin@calculuslab.edu.vn` (xem bước 3 trong [docs/vercel-supabase-deploy.md](docs/vercel-supabase-deploy.md)).
 
 ## Chương trình Giải tích 1 & 2
 
