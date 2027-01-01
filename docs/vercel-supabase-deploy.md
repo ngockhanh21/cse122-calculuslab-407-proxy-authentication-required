@@ -70,6 +70,11 @@ Mở **SQL Editor → New query** trong Supabase Dashboard, dán nội dung từ
 
 Cả 3 tệp đều **idempotent**: chạy lại không lỗi, không nhân đôi dữ liệu.
 
+> **Dự án đã chạy SQL từ trước?** Khi cập nhật code có thay đổi policy, hãy chạy lại
+> `supabase/storage-and-rls.sql` (idempotent). Riêng lỗi giáo viên không tạo được bản
+> nháp bài tập / đề kiểm tra (RLS chặn `status = 'draft'`), chỉ cần chạy
+> `supabase/fix-teacher-draft-policies.sql` trong SQL Editor.
+
 Kiểm tra nhanh sau khi chạy (chạy trong SQL Editor):
 
 ```sql
@@ -318,6 +323,7 @@ phải chỉ `localStorage` của một máy). Chờ ~6 giây (chu kỳ đồng 
 | “Hồ sơ … đang ở trạng thái Chờ duyệt” | Tài khoản `pending` — admin cần duyệt ở `admin-users.html`. |
 | “Tài khoản này không thuộc vai trò đã chọn” | Đang chọn sai tab vai trò ở trang đăng nhập; bấm nút chuyển vai trò hoặc chọn đúng tab. |
 | Lưu thất bại với thông báo quyền (RLS) | Tài khoản không có quyền trên bản ghi đó theo ma trận RLS: ví dụ giáo viên sửa bài của khóa mình không phụ trách, học sinh tự sửa hồ sơ/điểm, hoặc chưa chạy đủ 3 tệp SQL. |
+| Giáo viên đã được phân công khóa học nhưng tạo bản nháp bài tập/đề vẫn báo RLS | Policy INSERT trên dự án live còn bản cũ, chỉ cho giáo viên chèn `status = 'published'` (bản nháp `draft` bị chặn). Chạy `supabase/fix-teacher-draft-policies.sql` (hoặc chạy lại `supabase/storage-and-rls.sql`) trong SQL Editor rồi thử lại. |
 | Tải tệp báo “chưa được hỗ trợ” | Bucket chỉ nhận PDF/DOC/DOCX/PNG/JPG/WEBP/TXT/ZIP ≤ 10 MB; tệp `.md` hoặc tệp khác bị từ chối (có chủ đích). |
 | Đăng ký xong không vào được ngay | Nếu bật Confirm email: cần bấm link trong email. Nếu đã xác nhận: hồ sơ mới đang `pending` chờ admin duyệt. |
 | Đăng ký admin báo “Mã mời chưa đúng” | Dùng đúng mã trong `private_config` (seed mặc định `CL-ADMIN-2026`), không phân biệt hoa/thường khi so khớp. |
