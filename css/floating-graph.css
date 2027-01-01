@@ -22,3 +22,10 @@
   .navbar[data-nav-role="student"] .nav-toggle, .navbar[data-nav-role="teacher"] .nav-toggle { display: inline-flex; }
   .navbar[data-nav-role="student"].is-open .nav-drawer, .navbar[data-nav-role="teacher"].is-open .nav-drawer { display: block; }
 }
+
+/* Hai lớp nổi (đồ thị 2D/3D và Gia sư AI): lớp nào vừa được focus hoặc nhận
+   thao tác thì nổi lên trên lớp còn lại. */
+body.cl-graph-front .cl-floating-graph,
+body.cl-graph-front .cl-floating-graph-button { z-index: 1211; }
+body.cl-tutor-front .cl-tutor-panel,
+body.cl-tutor-front .cl-tutor-launcher { z-index: 1212; }

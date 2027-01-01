@@ -25,7 +25,7 @@ window.CLFloatingGraph = (function () {
     handle.addEventListener('pointerdown', event => {
       if (event.button !== 0 || (event.target !== handle && event.target.closest('button,select'))) return;
       pointer = event.pointerId; origin = [event.clientX, event.clientY]; moved = false; start();
-      handle.setPointerCapture(pointer);
+      try { handle.setPointerCapture(pointer); } catch (error) { /* bỏ qua nếu pointer không còn hoạt động */ }
     });
     handle.addEventListener('pointermove', event => {
       if (event.pointerId !== pointer) return;
@@ -50,6 +50,10 @@ window.CLFloatingGraph = (function () {
   function display(status, focus = false) {
     if (graph) { save(); graph.destroy(); graph = null; }
     state.status = status;
+    if (status === 'open') {
+      document.body.classList.add('cl-graph-front');
+      document.body.classList.remove('cl-tutor-front');
+    }
     panel.hidden = status !== 'open'; button.hidden = status === 'open';
     button.classList.toggle('is-minimized', status === 'minimized');
     mode.value = state.mode; input.value = state.expressions[state.mode];
@@ -106,20 +110,24 @@ window.CLFloatingGraph = (function () {
     });
     const draw = () => { save(); redraw(); };
     const calculate = () => { tools.open = true; panel.querySelector('[data-action=calculate]').click(); };
-    const toggle2D = name => {
-      tools.open = true;
-      const control = settings.elements.namedItem(name);
-      if (state.mode === '2d' && !control.checked) control.click();
-      calculate();
-    };
-    const integral = () => toggle2D('shadeIntegral');
-    toolbar = CLMathToolbar.mount(input, {
-      graph: true, open: state.toolbarOpen, apply: draw,
-      shortcuts: { '∫': integral, '∫ₐᵇ': integral, lim: calculate, 'lim⁺': calculate, 'lim⁻': calculate,
-        'd/dx': () => toggle2D('tangent'), '∂/∂x': calculate, '∂/∂y': calculate }
-    });
+    toolbar = CLMathToolbar.mount(input, { graph: true, open: state.toolbarOpen, apply: draw });
     toolbar.addEventListener('toggle', () => { state.toolbarOpen = toolbar.open; save(); });
     document.body.append(button, panel);
+    // Hai lớp nổi (đồ thị và Gia sư AI) có thể chồng nhau: lớp nào vừa được
+    // focus hoặc nhận thao tác chuột/chạm sẽ nổi lên trên lớp còn lại.
+    function trackFrontLayer(target) {
+      if (!target || typeof target.closest !== 'function') return;
+      if (target.closest('.cl-floating-graph, .cl-floating-graph-button')) {
+        document.body.classList.add('cl-graph-front');
+        document.body.classList.remove('cl-tutor-front');
+      } else if (target.closest('.cl-tutor-panel, .cl-tutor-launcher')) {
+        document.body.classList.add('cl-tutor-front');
+        document.body.classList.remove('cl-graph-front');
+      }
+    }
+    for (const type of ['pointerdown', 'focusin']) {
+      document.addEventListener(type, event => trackFrontLayer(event.target), true);
+    }
     button.addEventListener('click', () => display('open', true));
     input.addEventListener('input', () => { state.expressions[state.mode] = input.value; save(false); });
     mode.addEventListener('change', () => { save(); if (graph) graph.destroy(); graph = null; state.mode = mode.value; display('open'); });
