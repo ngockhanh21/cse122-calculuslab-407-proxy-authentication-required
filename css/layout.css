@@ -82,6 +82,22 @@
   font-weight: 600;
 }
 
+/* Thanh điều hướng của giảng viên có 7 mục nên cần gọn hơn để không đè lên
+   nút thông báo / tài khoản ở các màn hình 1200–1440px. */
+.navbar[data-nav-role="teacher"] .navbar-inner {
+  gap: 20px;
+}
+
+.navbar[data-nav-role="teacher"] .nav-links {
+  gap: 2px;
+  overflow: hidden;
+}
+
+.navbar[data-nav-role="teacher"] .nav-link {
+  padding: 8px 9px;
+  font-size: 13.5px;
+}
+
 .nav-group {
   position: relative;
 }
