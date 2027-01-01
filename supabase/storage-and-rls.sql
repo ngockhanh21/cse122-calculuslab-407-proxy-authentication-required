@@ -548,8 +548,10 @@ create policy exams_update on public.exams for update to authenticated
     public.is_admin()
     or (
       public.current_user_role() = 'teacher'
-      and (course_id is null or public.is_course_instructor(course_id))
-      and author_id = public.current_profile_id()
+      and (
+        author_id = public.current_profile_id()
+        or (course_id is not null and public.is_course_instructor(course_id))
+      )
     )
   );
 drop policy if exists exams_delete on public.exams;
@@ -579,8 +581,10 @@ create policy assignments_update on public.assignments for update to authenticat
     public.is_admin()
     or (
       public.current_user_role() = 'teacher'
-      and (course_id is null or public.is_course_instructor(course_id))
-      and author_id = public.current_profile_id()
+      and (
+        author_id = public.current_profile_id()
+        or (course_id is not null and public.is_course_instructor(course_id))
+      )
     )
   );
 drop policy if exists assignments_delete on public.assignments;
@@ -664,13 +668,23 @@ create policy lectures_insert on public.lectures for insert to authenticated wit
   public.is_admin()
   or (
     public.current_user_role() = 'teacher'
+    and author_id = public.current_profile_id()
     and (course_id is null or public.is_course_instructor(course_id))
   )
 );
 drop policy if exists lectures_update on public.lectures;
 create policy lectures_update on public.lectures for update to authenticated
   using (public.is_admin() or (public.current_user_role() = 'teacher' and public.is_course_instructor(course_id)))
-  with check (public.is_admin() or (public.current_user_role() = 'teacher' and (course_id is null or public.is_course_instructor(course_id))));
+  with check (
+    public.is_admin()
+    or (
+      public.current_user_role() = 'teacher'
+      and (
+        (course_id is not null and public.is_course_instructor(course_id))
+        or (course_id is null and author_id = public.current_profile_id())
+      )
+    )
+  );
 drop policy if exists lectures_delete on public.lectures;
 create policy lectures_delete on public.lectures for delete to authenticated
   using (public.is_admin() or (public.current_user_role() = 'teacher' and public.is_course_instructor(course_id)));

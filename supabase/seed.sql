@@ -9,8 +9,10 @@
 --         demo.gv@calculuslab.edu.vn      (username demo.gv)
 --         demo.admin@calculuslab.edu.vn   (username demo.admin)
 --   2) Trigger public.handle_new_user() tự gán auth user đó vào profiles trùng email
---      (profiles.user_id), giữ nguyên vai trò/trạng thái đã seed. Nếu tạo user TRƯỚC
---      khi chạy seed.sql, câu UPDATE ở cuối file này sẽ liên kết lại.
+--      (profiles.user_id), giữ nguyên vai trò/trạng thái đã seed. Nếu lỡ tạo user TRƯỚC
+--      khi chạy seed.sql, trigger đã sinh hồ sơ tạm (student/pending) cho email đó: khối
+--      DELETE ngay dưới đây gỡ hồ sơ tạm ấy, rồi câu UPDATE cuối phần profiles liên kết
+--      lại user Auth với hồ sơ seed (id cố định).
 --   3) profiles.id là uuid cố định suy ra từ id cũ (xem bảng _seed_account_map bên dưới):
 --         u-001 → 1d053999-adfa-2d92-964f-eab7d81054ff  (demo.sv, student)
 --         u-002 → d9e062cd-0687-1606-a6ae-8e90e4de5b1e  (demo.gv, teacher)
@@ -38,6 +40,22 @@ begin;
 --   u-106    -> e8f435ab-aedd-a5c0-87f2-dbb5c041cc7c
 --   u-108    -> 0ca9b8bd-833c-c58e-9976-050d71050dd3
 --   u-109    -> 0cc0ff1e-124e-317c-ceef-93b591b6930c
+
+-- Dọn hồ sơ tạm do trigger handle_new_user sinh ra nếu 3 user Auth demo đã được tạo
+-- TRƯỚC khi chạy seed (id khác id cố định của seed): chỉ áp dụng cho đúng 3 email demo.
+-- Chạy bằng role postgres/service_role trong SQL Editor nên bỏ qua RLS.
+delete from public.profiles p
+where p.user_id is not null
+  and lower(p.email) in (
+    'demo.sv@calculuslab.edu.vn',
+    'demo.gv@calculuslab.edu.vn',
+    'demo.admin@calculuslab.edu.vn'
+  )
+  and p.id not in (
+    '1d053999-adfa-2d92-964f-eab7d81054ff'::uuid,
+    'd9e062cd-0687-1606-a6ae-8e90e4de5b1e'::uuid,
+    '6b41b6b7-295f-78cd-f0b5-4556ca29143e'::uuid
+  );
 
 insert into public.profiles (id, user_id, username, email, full_name, role, status, joined_at, student_code, class_name, target_course_ids, learning_goal, learning_goal_label, teacher_code, department, academic_title, teaching_subjects, admin_department, invite_verified, approved_at, cancelled_at, cancelled_reason, created_at, updated_at) values
   ('1d053999-adfa-2d92-964f-eab7d81054ff', null, 'demo.sv', 'demo.sv@calculuslab.edu.vn', 'Nguyễn Văn A', 'student', 'active', '2026-01-08'::timestamptz, '2551361617', '67TTNT1', $cljson$["c1"]$cljson$::jsonb, 'good', 'Nắm chắc để đạt điểm khá', null, null, null, $cljson$[]$cljson$::jsonb, null, false, '2026-01-08T00:00:00.000Z'::timestamptz, null, null, '2026-01-08T00:00:00.000Z'::timestamptz, '2026-01-08T00:00:00.000Z'::timestamptz),
@@ -672,6 +690,16 @@ insert into public.flashcards (id, topic, front, back, example) values
   ('f-c2-06-2', 'Tích phân mặt & trường', 'Thông lượng qua mặt đồ thị hướng lên — phát biểu hoặc viết công thức?', '∬_S F·n dS = ∬_D (−P z_x − Q z_y + R)dxdy', 'D là hình chiếu của S xuống mặt xy.'),
   ('f-c2-06-3', 'Tích phân mặt & trường', 'Đúng hay sai: Pháp tuyến của mặt z = z(x; y) hướng lên là (z_x; z_y; 1).', 'Sai. Nhớ dấu trừ: mặt càng dốc lên theo x thì pháp tuyến càng chúc về phía −x.', 'Pháp tuyến đúng là (−z_x; −z_y; 1): từ tích có hướng r_x × r_y = (1; 0; z_x) × (0; 1; z_y). Với z = $x^{2}$ + $y^{2}$, pháp tuyến đúng là (−2x; −2y; 1) chứ không phải (2x; 2y; 1).')
 on conflict (id) do nothing;
+
+-- Gán tác giả mẫu (demo.gv) cho bài giảng / ngân hàng câu hỏi không có authorId trong db.json.
+-- Cần thiết để RLS cho phép giảng viên demo sửa các câu hỏi không gắn khóa học (course_id null):
+-- question_bank_update dùng điều kiện author_id = current_profile_id() khi course_id null.
+update public.lectures
+   set author_id = 'd9e062cd-0687-1606-a6ae-8e90e4de5b1e'::uuid
+ where author_id is null;
+update public.question_bank
+   set author_id = 'd9e062cd-0687-1606-a6ae-8e90e4de5b1e'::uuid
+ where author_id is null;
 
 insert into public.notifications (id, role, title, description, time_label, read, course_id, user_id, created_by, created_at) values
   ('n1', 'teacher', '5 bài nộp mới cần chấm', 'Kiểm tra Giữa kỳ · Giải tích 1 — lớp CTK46A', '10 phút trước', false, null, null, null, '2026-12-20T02:00:00.000Z'::timestamptz),
