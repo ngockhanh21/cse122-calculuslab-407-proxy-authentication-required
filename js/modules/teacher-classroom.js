@@ -193,14 +193,18 @@
   }
   function grading(root) {
     const [tasks,people,editor]=U.columns(root,true);
-    tasks.append(el('h2','Bài tập'));
+    const tasksList=el('div',null,{class:'cl-select'});
+    tasks.append(el('h2','Bài tập'),tasksList);
     let selected=new URLSearchParams(location.search).get('assignmentId'), selectedWork;
     function render() {
-      tasks.replaceChildren(el('h2','Bài tập'));
+      tasks.replaceChildren(el('h2','Bài tập'),tasksList);
+      tasksList.replaceChildren();
       const available=C.rows('assignments').filter(row=>CLAPI.canManageCourse(row.courseId)&&row.authorId);
       for (const row of available) {
         const entries=C.rows('assignmentSubmissions').filter(item=>item.assignmentId===row.id);
-        tasks.append(button(row.title+' · '+entries.length+' đã nộp · '+entries.filter(a=>a.status!=='graded').length+' chưa chấm',()=>{selected=row.id;selectedWork=null;render();}));
+        const item=button(row.title+' · '+entries.length+' đã nộp · '+entries.filter(a=>a.status!=='graded').length+' chưa chấm',()=>{selected=row.id;selectedWork=null;render();});
+        item.setAttribute('aria-current',row.id===selected?'true':'false');
+        tasksList.append(item);
       }
       people.replaceChildren(el('h2','Bài nộp')); editor.replaceChildren(el('p','Chọn bài nộp để xem và chấm.'));
       const task=available.find(row=>row.id===selected);
