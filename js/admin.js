@@ -388,7 +388,7 @@ window.CLAdmin = (function () {
       CLUI.setButtonLoading(button, approving ? "Đang duyệt…" : "Đang hủy…");
       CLAPI.run(function () {
         return true;
-      }, { min: 260, max: 520 }).then(function () {
+      }, { min: 260, max: 520 }).then(async function () {
         const all = CL_AUTH.getAccounts();
         const target = all.find(function (item) {
           return item.id === id;
@@ -396,30 +396,33 @@ window.CLAdmin = (function () {
         let assignedCount = 0;
         if (target) {
           const nowIso = new Date().toISOString();
-          target.status = status;
+          const updated = Object.assign({}, target, { status: status });
           if (approving) {
-            target.approvedAt = nowIso;
-            target.cancelledAt = null;
-            target.cancelledReason = "";
+            updated.approvedAt = nowIso;
+            updated.cancelledAt = null;
+            updated.cancelledReason = "";
           } else {
-            target.cancelledAt = nowIso;
-            target.cancelledReason = decision.reason;
+            updated.cancelledAt = nowIso;
+            updated.cancelledReason = decision.reason;
           }
+          // Ghi lên nguồn dữ liệu thật (Supabase/HTTP) trước khi cập nhật giao diện.
+          const savedAccount = await CLAPI.writeRecord("accounts", updated);
+          Object.assign(target, savedAccount && typeof savedAccount === "object" ? savedAccount : updated);
           CLStore.setCollection("accounts", all);
           if (approving && target.role === "teacher" && decision.courseIds.length) {
             const storedCourses = CLStore.getCollection("courses", CL_DATA.courses || []);
-            storedCourses.forEach(function (course) {
+            for (const course of storedCourses) {
               if (decision.courseIds.indexOf(course.id) === -1) {
-                return;
+                continue;
               }
-              if (!Array.isArray(course.instructorIds)) {
-                course.instructorIds = [];
-              }
-              if (course.instructorIds.indexOf(target.id) === -1) {
-                course.instructorIds.push(target.id);
+              const ids = Array.isArray(course.instructorIds) ? course.instructorIds.slice() : [];
+              if (ids.indexOf(target.id) === -1) {
+                ids.push(target.id);
+                const savedCourse = await CLAPI.writeRecord("courses", Object.assign({}, course, { instructorIds: ids }));
+                course.instructorIds = savedCourse && Array.isArray(savedCourse.instructorIds) ? savedCourse.instructorIds : ids;
                 assignedCount += 1;
               }
-            });
+            }
             CLStore.setCollection("courses", storedCourses);
           }
         }
@@ -431,9 +434,10 @@ window.CLAdmin = (function () {
         } else {
           CLUI.toast("Đã hủy quyền truy cập của " + account.name + ".", "success");
         }
-      }).catch(function () {
+      }).catch(function (error) {
         CLUI.resetButton(button);
-        CLUI.toast("Không cập nhật được tài khoản. Vui lòng thử lại.", "error");
+        const reason = error && error.message ? " (" + error.message + ")" : "";
+        CLUI.toast("Không cập nhật được tài khoản" + reason + ". Vui lòng thử lại.", "error");
       });
     }
 
@@ -702,7 +706,7 @@ window.CLAdmin = (function () {
       CLUI.setButtonLoading(submitButton, "Đang lưu…");
       CLAPI.run(function () {
         return true;
-      }, { min: 280, max: 540 }).then(function () {
+      }, { min: 280, max: 540 }).then(async function () {
         const code = document.getElementById("c-code").value.trim().toUpperCase();
         const name = document.getElementById("c-name").value.trim();
         const teacher = document.getElementById("c-teacher").value;
@@ -739,10 +743,13 @@ window.CLAdmin = (function () {
               closedAt: course.closedAt || null,
               updatedAt: todayIso()
             });
+            const saved = await CLAPI.writeRecord("courses", course);
+            if (saved && typeof saved === "object") Object.assign(course, saved);
           }
+          CLStore.setCollection("courses", courses);
           CLUI.toast("Đã cập nhật khóa học " + name + ".", "success");
         } else {
-          courses.unshift({
+          const created = {
             id: "c" + Date.now(),
             code: code,
             title: name,
@@ -758,17 +765,20 @@ window.CLAdmin = (function () {
             archivedAt: status === "archived" ? new Date().toISOString() : null,
             closedAt: null,
             updatedAt: todayIso()
-          });
+          };
+          const saved = await CLAPI.writeRecord("courses", created);
+          courses.unshift(saved && typeof saved === "object" ? saved : created);
+          CLStore.setCollection("courses", courses);
           page = 1;
           CLUI.toast("Đã thêm khóa học " + name + ".", "success");
         }
-        CLStore.setCollection("courses", courses);
         CLUI.resetButton(submitButton);
         modal.close();
         renderAll();
-      }).catch(function () {
+      }).catch(function (error) {
         CLUI.resetButton(submitButton);
-        CLUI.toast("Không lưu được khóa học. Vui lòng thử lại.", "error");
+        const reason = error && error.message ? " (" + error.message + ")" : "";
+        CLUI.toast("Không lưu được khóa học" + reason + ". Vui lòng thử lại.", "error");
       });
     }
 
@@ -791,16 +801,18 @@ window.CLAdmin = (function () {
       CLUI.setButtonLoading(button, "Đang duyệt…");
       CLAPI.run(function () {
         return true;
-      }, { min: 260, max: 520 }).then(function () {
-        course.status = "open";
-        course.updatedAt = todayIso();
+      }, { min: 260, max: 520 }).then(async function () {
+        const updated = Object.assign({}, course, { status: "open", updatedAt: todayIso() });
+        const saved = await CLAPI.writeRecord("courses", updated);
+        Object.assign(course, saved && typeof saved === "object" ? saved : updated);
         CLStore.setCollection("courses", courses);
         CLUI.resetButton(button);
         renderAll();
         CLUI.toast("Đã duyệt và xuất bản khóa học " + course.title + ".", "success");
-      }).catch(function () {
+      }).catch(function (error) {
         CLUI.resetButton(button);
-        CLUI.toast("Không duyệt được khóa học. Vui lòng thử lại.", "error");
+        const reason = error && error.message ? " (" + error.message + ")" : "";
+        CLUI.toast("Không duyệt được khóa học" + reason + ". Vui lòng thử lại.", "error");
       });
     }
 
@@ -1024,20 +1036,21 @@ window.CLAdmin = (function () {
       CLUI.setButtonLoading(saveButton, "Đang lưu…");
       CLAPI.run(function () {
         return true;
-      }, { min: 260, max: 520 }).then(function () {
-        config = mergedConfig({
+      }, { min: 260, max: 520 }).then(async function () {
+        const patch = {
           systemName: name,
           supportEmail: email,
           timezone: document.getElementById("config-timezone").value,
           allowRegistration: document.getElementById("config-registration").checked,
           maintenanceMode: document.getElementById("config-maintenance").checked
-        });
-        CLStore.write("systemConfig", config);
+        };
+        config = mergedConfig(await CLAPI.updateSystemConfig(patch));
         CLUI.resetButton(saveButton);
         CLUI.toast("Đã lưu cấu hình hệ thống.", "success");
-      }).catch(function () {
+      }).catch(function (error) {
         CLUI.resetButton(saveButton);
-        CLUI.toast("Không lưu được cấu hình. Vui lòng thử lại.", "error");
+        const reason = error && error.message ? " (" + error.message + ")" : "";
+        CLUI.toast("Không lưu được cấu hình" + reason + ". Vui lòng thử lại.", "error");
       });
     }
 

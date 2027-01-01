@@ -1,0 +1,27 @@
+/*
+ * Sao chép tệp này thành js/supabase-config.local.js (KHÔNG commit — đã có trong .gitignore)
+ * rồi điền URL dự án và anon (publishable) key lấy từ
+ * Supabase Dashboard → Project Settings → API.
+ *
+ * Chỉ dùng anon/publishable key. KHÔNG bao giờ đặt service_role key ở phía trình duyệt.
+ *
+ * CÁCH DÙNG (chọn 1):
+ *  A) Triển khai chính thức (Vercel): điền thẳng window.CL_SUPABASE_CONFIG trong
+ *     js/supabase-config.js (xem docs/vercel-supabase-deploy.md bước 4).
+ *  B) Giữ khóa ngoài Git khi phát triển cục bộ: chép tệp này thành
+ *     js/supabase-config.local.js (đã nằm trong .gitignore), rồi thêm dòng
+ *     <script defer src="js/supabase-config.local.js"></script> NGAY TRƯỚC thẻ
+ *     js/supabase-config.js trong các trang HTML bạn muốn bật (đừng commit thay đổi
+ *     HTML đó nếu không muốn trang gọi tới tệp không tồn tại trên máy người khác).
+ *  C) Test nhanh trên một trình duyệt, không sửa tệp: mở Console và chạy
+ *     localStorage.setItem("calculuslab:supabase-config", JSON.stringify({
+ *       enabled: true, url: "https://<project-ref>.supabase.co", anonKey: "<key>" }));
+ *     rồi tải lại trang. Xóa bằng localStorage.removeItem("calculuslab:supabase-config").
+ */
+window.CL_SUPABASE_LOCAL_CONFIG = {
+  enabled: true,
+  url: "https://<project-ref>.supabase.co",
+  anonKey: "<anon-publishable-key>",
+  bucket: "calculuslab-files",
+  usernameEmailDomain: "calculuslab.edu.vn"
+};

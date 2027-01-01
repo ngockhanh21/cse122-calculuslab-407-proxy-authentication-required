@@ -134,8 +134,35 @@ window.CLAPI = (function () {
     });
   }
 
+  function supabaseModeOf(source) {
+    return Boolean(source && source.mode === "supabase");
+  }
+
+  function requireSupabaseAdapter() {
+    const adapter = window.CLSupabaseAdapter;
+    if (!adapter || typeof adapter.enabled !== "function" || !adapter.enabled()) {
+      throw new Error("Supabase chưa được bật hoặc chưa sẵn sàng. Vui lòng tải lại trang rồi thử lại.");
+    }
+    return adapter;
+  }
+
   function saveOwnedCollection(name, items, courseIds) {
     requireInstructor(courseIds);
+    const live = window.CLModules && window.CLModules.dataSource;
+    const current = live && typeof live.status === "function" ? live.status() : null;
+    if (supabaseModeOf(current)) {
+      // Ghi thật lên Supabase trước, chỉ cập nhật cache khi máy chủ chấp nhận.
+      return Promise.resolve().then(function () {
+        return requireSupabaseAdapter().saveOwnedCollection(name, items, courseIds);
+      }).then(function () {
+        CLStore.setCollection(name, items);
+        if (name === "submissions" || name === "grading-submissions") {
+          CLStore.setCollection("submissions", items);
+          CLStore.setCollection("grading-submissions", items);
+        }
+        return items;
+      });
+    }
     CLStore.setCollection(name, items);
     return items;
   }
@@ -176,8 +203,11 @@ window.CLAPI = (function () {
           throw new Error("Không tìm thấy bài học cần lưu.");
         }
         requireInstructor([current.courseId, updated.courseId]);
-        const endpoint = source && source.connected && source.base;
-        const saved = endpoint ? serverFetch(endpoint + "/lessons/" + encodeURIComponent(current.id), {
+        const supabaseMode = supabaseModeOf(source);
+        const endpoint = !supabaseMode && source && source.connected && source.base;
+        const saved = supabaseMode ? Promise.resolve().then(function () {
+          return requireSupabaseAdapter().saveRecord("lessons", updated);
+        }) : endpoint ? serverFetch(endpoint + "/lessons/" + encodeURIComponent(current.id), {
           method: "PATCH",
           headers: { "Content-Type": "application/json", Accept: "application/json" },
           body: JSON.stringify(updated)
@@ -385,13 +415,24 @@ window.CLAPI = (function () {
 
   async function writeRecord(name, record, remove = false) {
     const source = await lessonsSource();
-    const shared = Boolean(source && source.connected && source.base);
+    const supabaseMode = supabaseModeOf(source);
+    const shared = !supabaseMode && Boolean(source && source.connected && source.base);
     const list = CLStore.getCollection(name, CL_DATA[name] || []);
     const exists = name === 'accounts' && shared
       ? CLStore.read('remote-account-ids', []).map(String).includes(String(record.id))
       : list.some(item => item.id === record.id);
     let saved = record;
-    if (shared) {
+    if (supabaseMode) {
+      // Ghi thật lên Supabase (RLS + trigger quyết định); không lưu cục bộ giả nếu bị từ chối.
+      const adapter = requireSupabaseAdapter();
+      if (remove) {
+        await adapter.saveRecord(name, record, true);
+        saved = record;
+      } else {
+        const result = await adapter.saveRecord(name, record, false);
+        saved = result && typeof result === "object" ? result : record;
+      }
+    } else if (shared) {
       // Ghi lên máy chủ trước; nếu máy chủ không nhận thì báo lỗi luôn, KHÔNG lưu cục bộ giả.
       const url = source.base + '/' + name + (remove || exists ? '/' + encodeURIComponent(record.id) : '');
       const response = await serverFetch(url, {
@@ -437,12 +478,25 @@ window.CLAPI = (function () {
       next = [...current, saved];
     }
     if (!CLStore.setCollection(name, next)) throw new Error('Không thể lưu dữ liệu trong trình duyệt.');
+    if (name === 'submissions' || name === 'grading-submissions') {
+      CLStore.setCollection('submissions', next);
+      CLStore.setCollection('grading-submissions', next);
+    }
     return saved;
   }
 
   async function updateSystemConfig(patch) {
     const source = await lessonsSource();
     if (CL_AUTH.currentUser()?.role !== 'admin') throw new Error('Chỉ quản trị viên được lưu cấu hình hệ thống.');
+    if (supabaseModeOf(source)) {
+      const adapter = requireSupabaseAdapter();
+      const latest = CLStore.getObject('systemConfig', CL_DATA.systemConfig);
+      const merged = { ...latest, ...patch };
+      const saved = await adapter.saveRecord('systemConfig', merged);
+      const next = { ...merged, ...(saved && typeof saved === 'object' ? saved : {}), adminInviteCode: merged.adminInviteCode || '' };
+      if (!CLStore.write('systemConfig', next)) throw new Error('Không lưu được cấu hình.');
+      return next;
+    }
     if (source?.base && source.connected) {
       const response = await serverFetch(source.base + '/systemConfig', {
         method: 'PATCH', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(patch)

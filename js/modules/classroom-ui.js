@@ -55,11 +55,11 @@ window.CLClassUI = (function () {
       const ext = meta.name.split('.').pop().toLowerCase();
       const imageType = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp' }[ext];
       if (!download && ['txt','md'].includes(ext)) {
-        const blob = await CLFileVault.getFileBlob(meta.id);
+        const blob = await CLFileVault.getFileBlob(meta);
         if (!blob) throw new Error('Tệp chỉ khả dụng trên trình duyệt đã tải lên.');
         preview.append(el('pre', await blob.text())); return;
       }
-      const url = await CLFileVault.getFileUrl(meta.id, download ? 'application/octet-stream' : imageType || 'application/pdf');
+      const url = await CLFileVault.getFileUrl(meta, download ? 'application/octet-stream' : imageType || 'application/pdf');
       if (!url) throw new Error('Không tìm thấy tệp trên trình duyệt này.');
       if (download) { el('a', null, { href: url.url, download: meta.name }).click(); setTimeout(url.revoke, 30000); return; }
       release = url.revoke;
@@ -83,13 +83,14 @@ window.CLClassUI = (function () {
     return render;
   }
   function upload(parent, files, options = {}) {
-    const initial = new Set(files.map(file => file.id));
+    // Giữ cả metadata (không chỉ id) để tệp Supabase còn xóa được từ thiết bị khác khi bấm Hủy.
+    const initial = new Map(files.map(file => [file.id, file]));
     const drop = el('label', 'Kéo thả hoặc chọn tệp', { class: 'cl-drop' });
     const input = el('input', null, { type: 'file', multiple: '' });
     drop.append(input); parent.append(drop);
     const render = filesPanel(parent, () => files, async file => {
       files.splice(files.indexOf(file), 1);
-      if (!initial.has(file.id)) await CLFileVault.clearFilesByIds([file.id]);
+      if (!initial.has(file.id)) await CLFileVault.clearFilesByIds([file]);
     });
     async function add(selected) {
       for (const file of selected) {
@@ -101,7 +102,7 @@ window.CLClassUI = (function () {
     input.addEventListener('change', () => add([...input.files]));
     drop.addEventListener('dragover', event => event.preventDefault());
     drop.addEventListener('drop', event => { event.preventDefault(); add([...event.dataTransfer.files]); });
-    return async () => CLFileVault.clearFilesByIds([...initial].filter(id => !files.some(file => file.id === id)));
+    return async () => CLFileVault.clearFilesByIds([...initial.values()].filter(file => !files.some(item => item.id === file.id)));
   }
   function graphPanel(parent, config) {
     const box = el('div', null, { class: 'cl-graph-card' });

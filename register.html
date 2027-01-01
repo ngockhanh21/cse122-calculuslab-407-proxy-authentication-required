@@ -316,6 +316,9 @@
 
   <div class="toast-region" id="toast-region" aria-live="polite"></div>
 
+  <script defer src="js/supabase-config.js"></script>
+  <script defer src="js/modules/supabase-client.js"></script>
+  <script defer src="js/modules/supabase-adapter.js"></script>
   <script defer src="js/mock-data.js"></script>
   <script defer src="js/store.js"></script>
   <script defer src="js/auth.js"></script>
@@ -611,7 +614,142 @@
         return [nameInput, emailInput, passwordInput, confirmInput, adminDepartmentInput, adminInviteInput];
       }
 
-      form.addEventListener("submit", function (event) {
+      function supabaseRegistrationAdapter() {
+        try {
+          if (window.CLSupabase && typeof CLSupabase.enabled === "function" && CLSupabase.enabled() &&
+            window.CLSupabaseAdapter && typeof CLSupabaseAdapter.enabled === "function" && CLSupabaseAdapter.enabled()) {
+            return CLSupabaseAdapter;
+          }
+        } catch (error) {
+          // bỏ qua, dùng luồng cục bộ
+        }
+        return null;
+      }
+
+      function showSupabaseSuccess(email, fullName, role, toastMessage, tipMessage) {
+        submitting = false;
+        CLUI.resetButton(submitButton);
+        form.hidden = true;
+        alertBox.hidden = true;
+        successEmail.textContent = email;
+        successName.textContent = fullName;
+        successRole.textContent = ROLE_LABELS[role];
+        if (storageTip) {
+          if (tipMessage) {
+            storageTip.textContent = tipMessage;
+            storageTip.hidden = false;
+          } else {
+            storageTip.hidden = true;
+          }
+        }
+        demoButton.textContent = "Trải nghiệm ngay bằng tài khoản demo " + ROLE_LABELS[role];
+        successBox.hidden = false;
+        successBox.scrollIntoView({ block: "nearest" });
+        CLUI.toast(toastMessage, "success", 5200);
+      }
+
+      async function registerWithSupabase(adapter) {
+        const email = emailInput.value.trim().toLowerCase();
+        const fullName = nameInput.value.trim();
+        const password = passwordInput.value;
+        const metadata = { role: activeRole, full_name: fullName };
+        let detail = "";
+        if (activeRole === "student") {
+          const courseIds = checkedValues("targetCourse");
+          const courseTitles = { c1: "Giải tích 1", c2: "Giải tích 2", c6: "Ôn tập Giải tích THPT" };
+          metadata.username = "sv." + studentCodeInput.value.trim().toLowerCase();
+          metadata.student_code = studentCodeInput.value.trim();
+          metadata.class_name = classNameInput.value.trim();
+          metadata.target_course_ids = courseIds;
+          metadata.learning_goal = learningGoalSelect.value;
+          metadata.learning_goal_label = GOAL_LABELS[learningGoalSelect.value] || learningGoalSelect.value;
+          detail = "Học sinh · Lớp " + metadata.class_name + " · Mã SV " + metadata.student_code +
+            " · Môn học: " + courseIds.map(function (id) { return courseTitles[id] || id; }).join(", ") +
+            " · Mục tiêu: " + (GOAL_LABELS[metadata.learning_goal] || metadata.learning_goal);
+        } else if (activeRole === "teacher") {
+          metadata.username = "gv." + teacherCodeInput.value.trim().toLowerCase();
+          metadata.teacher_code = teacherCodeInput.value.trim();
+          metadata.department = departmentInput.value.trim();
+          metadata.academic_title = academicTitleSelect.value;
+          metadata.teaching_subjects = checkedValues("teachingSubject");
+          detail = "Giáo viên · " + metadata.academic_title + " " + metadata.department + " · Mã GV " + metadata.teacher_code +
+            " · Môn dự kiến: " + metadata.teaching_subjects.join(", ");
+        } else {
+          metadata.username = "admin." + String(Date.now()).slice(-6);
+          metadata.admin_department = adminDepartmentInput.value.trim();
+          metadata.invite_code = adminInviteInput.value.trim();
+          detail = "Quản trị viên · " + metadata.admin_department + " · Đã xác thực mã mời nội bộ";
+        }
+        submitting = true;
+        CLUI.setButtonLoading(submitButton, "Đang tạo tài khoản…");
+        if (activeRole === "admin") {
+          // Mã mời không nằm công khai trong dữ liệu: xác thực bằng RPC boolean verify_admin_invite_code.
+          let inviteOk = false;
+          try {
+            inviteOk = await adapter.verifyAdminInviteCode(metadata.invite_code);
+          } catch (error) {
+            inviteOk = false;
+          }
+          if (!inviteOk) {
+            submitting = false;
+            CLUI.resetButton(submitButton);
+            CLValidate.showError(adminInviteInput, "Mã mời quản trị chưa đúng. Vui lòng liên hệ quản trị viên để lấy mã mời hợp lệ.");
+            showAlert("Mã mời quản trị không khớp. Hồ sơ quản trị viên chỉ được tạo khi có mã mời nội bộ hợp lệ.");
+            adminInviteInput.focus();
+            return;
+          }
+        }
+        let result;
+        try {
+          result = await adapter.signUp({ email: email, password: password, metadata: metadata });
+        } catch (error) {
+          submitting = false;
+          CLUI.resetButton(submitButton);
+          showAlert("Không thể tạo tài khoản trên Supabase: " + (error && error.message ? error.message : "lỗi không xác định") + " Vui lòng thử lại.");
+          return;
+        }
+        const account = result && result.account ? result.account : null;
+        if (!result || !result.session) {
+          showSupabaseSuccess(email, fullName, activeRole,
+            "Đăng ký thành công. Vui lòng kiểm tra email và chờ quản trị viên phê duyệt trước khi đăng nhập.",
+            "Tài khoản đã được tạo trên Supabase. Hãy mở hộp thư để xác nhận email (nếu hệ thống yêu cầu) và chờ quản trị viên phê duyệt trước khi đăng nhập.");
+          return;
+        }
+        if (!account) {
+          try { await adapter.logout(); } catch (error) { /* bỏ qua */ }
+          showSupabaseSuccess(email, fullName, activeRole,
+            "Đăng ký thành công. Hồ sơ tài khoản đang được khởi tạo, vui lòng đăng nhập lại sau ít phút.",
+            "Tài khoản đã được tạo. Vui lòng đăng nhập lại sau ít phút để hệ thống hoàn tất hồ sơ.");
+          return;
+        }
+        if (account.status === "active" || account.status === "approved") {
+          const session = { userId: account.id, role: account.role, loginAt: new Date().toISOString() };
+          if (!CLStore.write("session", session)) {
+            try { await adapter.logout(); } catch (error) { /* bỏ qua */ }
+            submitting = false;
+            CLUI.resetButton(submitButton);
+            showAlert("Tài khoản đã được tạo nhưng trình duyệt không cho lưu phiên đăng nhập. Vui lòng đăng nhập tại trang Đăng nhập.");
+            return;
+          }
+          if (window.CLModules && CLModules.dataSource && typeof CLModules.dataSource.reload === "function") {
+            try { await CLModules.dataSource.reload(); } catch (error) { /* bỏ qua */ }
+          }
+          submitting = false;
+          CLUI.resetButton(submitButton);
+          const target = CL_AUTH.resolvePostLoginUrl(account.role, "");
+          CLUI.toast("Đăng ký thành công. Đang vào không gian làm việc…", "success", 3200);
+          window.location.assign(CLStore.syncUrl(target));
+          return;
+        }
+        // Hồ sơ chờ duyệt / chưa kích hoạt: không giữ phiên Supabase Auth.
+        try { await adapter.logout(); } catch (error) { /* bỏ qua */ }
+        showSupabaseSuccess(email, fullName, activeRole,
+          "Đăng ký thành công. Tài khoản đang chờ quản trị viên phê duyệt trước khi đăng nhập.",
+          "Hồ sơ đã được tạo trên Supabase và đang ở trạng thái Chờ duyệt. Bạn chưa thể đăng nhập cho tới khi quản trị viên phê duyệt.");
+        return detail;
+      }
+
+      form.addEventListener("submit", async function (event) {
         event.preventDefault();
         if (submitting || isLocked()) {
           return;
@@ -642,6 +780,12 @@
           if (firstInvalid) {
             firstInvalid.focus();
           }
+          return;
+        }
+
+        const supabaseAdapter = supabaseRegistrationAdapter();
+        if (supabaseAdapter) {
+          await registerWithSupabase(supabaseAdapter);
           return;
         }
 
@@ -770,19 +914,20 @@
         }
       }
 
-      demoButton.addEventListener("click", function () {
+      demoButton.addEventListener("click", async function () {
         if (CLStore.storageMode === "memory") {
           CLUI.toast("Trình duyệt đang chặn hoàn toàn bộ nhớ cục bộ nên không thể đăng nhập. Hãy mở trực tiếp tệp index.html bằng Chrome hoặc Edge.", "error", 5000);
           return;
         }
-        const result = CL_AUTH.login({ identifier: demoCode, password: "123456", role: activeRole });
-        if (result.ok) {
+        // Ở chế độ Supabase, CL_AUTH.login là async và trả về Promise.
+        const result = await CL_AUTH.login({ identifier: demoCode, password: "123456", role: activeRole });
+        if (result && result.ok) {
           const target = CL_AUTH.getHomeUrlByRole(result.account.role);
           logDev(result.account.role, target);
           window.location.assign(CLStore.syncUrl(target));
           return;
         }
-        CLUI.toast("Không thể đăng nhập tài khoản demo. Vui lòng thử lại từ trang Đăng nhập.", "error", 4500);
+        CLUI.toast(result && result.message ? result.message : "Không thể đăng nhập tài khoản demo. Vui lòng thử lại từ trang Đăng nhập.", "error", 5000);
       });
 
       function renderSessionNotice() {
@@ -797,8 +942,8 @@
         sessionNotice.hidden = false;
       }
 
-      sessionLogout.addEventListener("click", function () {
-        CL_AUTH.logout();
+      sessionLogout.addEventListener("click", async function () {
+        await CL_AUTH.logout();
         CLUI.toast("Đã đăng xuất. Bạn có thể đăng ký tài khoản mới.", "info", 3200);
         renderSessionNotice();
       });

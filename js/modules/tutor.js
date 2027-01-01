@@ -1990,6 +1990,8 @@ window.CLModules.tutor = (function () {
         sourceEl.textContent = "Nguồn dữ liệu: máy chủ dùng chung" + (status.online === false ? " (tạm mất kết nối)" : "");
       } else if (status.mode === "json-server") {
         sourceEl.textContent = "Nguồn dữ liệu: JSON Server";
+      } else if (status.mode === "supabase") {
+        sourceEl.textContent = "Nguồn dữ liệu: Supabase" + (status.online === false ? " (tạm mất kết nối)" : "");
       } else {
         sourceEl.textContent = "Nguồn dữ liệu: đang kết nối…";
       }

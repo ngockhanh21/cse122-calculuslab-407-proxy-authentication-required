@@ -21,7 +21,13 @@ docs/.qoder-office-pptx-locks/
 .vscode/
 .idea/
 .env
+.env.local
 .env.*
+!.env.example
+
+# Cấu hình Supabase cục bộ (chứa URL + anon key thật của dự án)
+js/supabase-config.local.js
+js/supabase-config.local.*.js
 
 # Tệp hệ thống (Windows / macOS)
 Thumbs.db

@@ -59,6 +59,34 @@ window.CLFileVault = (function () {
     try { await transaction('readwrite', store => store.delete(id)); } catch (_) { /* bỏ qua */ }
   }
 
+  function supabaseAdapter() {
+    try {
+      if (window.CLSupabase && typeof window.CLSupabase.enabled === 'function' && window.CLSupabase.enabled() &&
+        window.CLSupabaseAdapter && typeof window.CLSupabaseAdapter.enabled === 'function' && window.CLSupabaseAdapter.enabled()) {
+        return window.CLSupabaseAdapter;
+      }
+    } catch (_) { /* bỏ qua */ }
+    return null;
+  }
+
+  function isSupabaseSource() {
+    const source = window.CLModules && CLModules.dataSource;
+    const state = source && typeof source.status === 'function' ? source.status() : null;
+    return Boolean(state && state.mode === 'supabase' && supabaseAdapter());
+  }
+
+  function fileId(reference) {
+    return reference && typeof reference === 'object' ? reference.id : reference;
+  }
+
+  function supabaseMeta(reference) {
+    if (reference && typeof reference === 'object' && reference.storage === 'supabase') return reference;
+    const adapter = supabaseAdapter();
+    if (!adapter || typeof adapter.resolveFileMeta !== 'function') return null;
+    const meta = adapter.resolveFileMeta(reference);
+    return meta && meta.storage === 'supabase' ? meta : null;
+  }
+
   async function saveFile(file, options = {}) {
     const config = CLStore.getObject('systemConfig', CL_DATA.systemConfig);
     if (config.allowFileUpload === false) throw new Error('Hệ thống đã tắt tải tệp.');
@@ -68,6 +96,10 @@ window.CLFileVault = (function () {
       throw new Error('Định dạng tệp không được phép: ' + file.name);
     }
     if (file.size > limit * 1024 * 1024) throw new Error('Tệp vượt giới hạn ' + limit + ' MB: ' + file.name);
+    if (isSupabaseSource()) {
+      // Supabase Storage: bucket private, tải lên theo phân quyền RLS của tài khoản đang đăng nhập.
+      return supabaseAdapter().uploadFile(file, options || {});
+    }
     const id = 'file-' + (crypto.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2));
     const savedLocally = await localSave(id, file);
     const meta = { id, name: file.name, mime: file.type, size: file.size, storage: savedLocally ? 'idb' : 'memory', uploadedAt: new Date().toISOString() };
@@ -99,7 +131,13 @@ window.CLFileVault = (function () {
     return meta;
   }
 
-  async function getFileBlob(id) {
+  async function getFileBlob(reference) {
+    const supabase = supabaseMeta(reference);
+    if (supabase) {
+      const adapter = supabaseAdapter();
+      return adapter && typeof adapter.signedBlob === 'function' ? adapter.signedBlob(supabase) : null;
+    }
+    const id = fileId(reference);
     if (cache.has(id)) return cache.get(id);
     const local = await localRead(id);
     if (local) return local;
@@ -118,14 +156,21 @@ window.CLFileVault = (function () {
     }
   }
 
-  async function getFileUrl(id, mime) {
-    const blob = await getFileBlob(id);
+  async function getFileUrl(reference, mime) {
+    const blob = await getFileBlob(reference);
     if (!blob) return null;
     const url = URL.createObjectURL(mime ? blob.slice(0, blob.size, mime) : blob);
     return { url, revoke: () => URL.revokeObjectURL(url) };
   }
 
-  async function deleteFile(id) {
+  async function deleteFile(reference) {
+    const supabase = supabaseMeta(reference);
+    if (supabase) {
+      const adapter = supabaseAdapter();
+      if (adapter && typeof adapter.removeFile === 'function') await adapter.removeFile(supabase);
+      return;
+    }
+    const id = fileId(reference);
     await localDelete(id);
     const base = await serverBase();
     if (base) {
