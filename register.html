@@ -552,7 +552,11 @@
       ];
 
       allInputs.forEach(function (input) {
-        CLValidate.attach(input, rulesFor(input));
+        // Truyền hàm để luôn lấy lại luật mới nhất (đặc biệt là luật "match"
+        // của ô xác nhận mật khẩu phải so với giá trị mật khẩu hiện tại).
+        CLValidate.attach(input, function () {
+          return rulesFor(input);
+        });
       });
 
       passwordInput.addEventListener("input", function () {

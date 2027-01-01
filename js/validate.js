@@ -32,7 +32,7 @@ window.CLValidate = (function () {
           return rule.message || "Ngày không được ở quá khứ.";
         }
       }
-      if (rule.type === "match" && text !== rule.value) {
+      if (rule.type === "match" && String(value == null ? "" : value) !== String(rule.value == null ? "" : rule.value)) {
         return rule.message || "Giá trị chưa khớp.";
       }
     }
@@ -63,8 +63,12 @@ window.CLValidate = (function () {
     input.removeAttribute("aria-invalid");
   }
 
+  function readRules(input, rules) {
+    return typeof rules === "function" ? rules(input) : rules;
+  }
+
   function validateInput(input, rules) {
-    const message = firstError(input.value, rules);
+    const message = firstError(input.value, readRules(input, rules));
     if (message) {
       showError(input, message);
       return false;
