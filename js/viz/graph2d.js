@@ -78,6 +78,7 @@ window.CLViz2D = (function () {
     let height = 0;
     let controlsEl = null;
     let readoutEl = null;
+    let legendEl = null;
     let lastReadout = null;
     let playButton = null;
     let destroyed = false;
@@ -356,6 +357,33 @@ window.CLViz2D = (function () {
       readoutEl.setAttribute("aria-live", "polite");
       const anchor = stage || canvas;
       anchor.parentNode.insertBefore(readoutEl, anchor.nextSibling);
+    }
+
+    function ensureLegend() {
+      if (legendEl || destroyed) {
+        return;
+      }
+      if (curves.length < 2 || config.mode === "polar" || config.mode === "parametric") {
+        return;
+      }
+      legendEl = document.createElement("div");
+      legendEl.className = "viz-legend";
+      legendEl.setAttribute("aria-label", "Chú thích màu đồ thị");
+      curves.forEach(function (curve) {
+        const item = document.createElement("span");
+        item.className = "viz-legend-item";
+        const swatch = document.createElement("i");
+        swatch.className = "viz-legend-swatch";
+        swatch.style.background = curve.color;
+        const text = document.createElement("span");
+        const expression = curve.expression || "";
+        text.textContent = curve.label || ((config.mode === "sequence" ? "aₙ = " : "y = ") + expression);
+        item.appendChild(swatch);
+        item.appendChild(text);
+        legendEl.appendChild(item);
+      });
+      const anchor = readoutEl || stage || canvas;
+      anchor.parentNode.insertBefore(legendEl, anchor.nextSibling);
     }
 
     function setReadout(text) {
@@ -1439,6 +1467,7 @@ window.CLViz2D = (function () {
     compileAll();
     ensureControls();
     ensureReadout();
+    ensureLegend();
     bindEvents();
     canvas.style.cursor = config.interactive ? "grab" : "default";
     canvas.style.touchAction = "none";
@@ -1469,6 +1498,9 @@ window.CLViz2D = (function () {
       }
       if (readoutEl && readoutEl.parentNode) {
         readoutEl.parentNode.removeChild(readoutEl);
+      }
+      if (legendEl && legendEl.parentNode) {
+        legendEl.parentNode.removeChild(legendEl);
       }
     }
 
